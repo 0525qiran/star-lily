@@ -1,0 +1,1811 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#01010a">
+<meta name="color-scheme" content="dark">
+<!-- 全屏相关：安卓首次触摸会自动进全屏；iOS 必须「添加到主屏幕」才会全屏 -->
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="星河">
+<meta name="format-detection" content="telephone=no">
+<!-- manifest.json / icon-192.png / icon-512.png 都在同目录，是「添加到主屏幕」用的 -->
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%2301010a'/%3E%3Ccircle cx='32' cy='32' r='18' fill='%23ffc45e' opacity='.18'/%3E%3Ccircle cx='32' cy='32' r='7' fill='%23ffe4a8'/%3E%3C/svg%3E">
+<title>给你的星河</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  :root{
+    /* 刘海 / 挖孔 / 手势条的安全区 */
+    --sat:env(safe-area-inset-top,0px);
+    --sab:env(safe-area-inset-bottom,0px);
+    --sal:env(safe-area-inset-left,0px);
+    --sar:env(safe-area-inset-right,0px);
+    --ink:#eae7e0;
+    --gold:rgba(255,205,130,.86);
+  }
+  html,body{margin:0;height:100%;height:100dvh;background:#01010a;overflow:hidden;
+    overscroll-behavior:none;-webkit-user-select:none;user-select:none;
+    -webkit-text-size-adjust:100%;text-size-adjust:100%;
+    font-family:-apple-system,BlinkMacSystemFont,"HarmonyOS Sans SC","PingFang SC","Microsoft YaHei",sans-serif}
+  #c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+
+  /* 暗角：手机屏小，压太黑会显脏，收一点；边缘再压一层极淡的暖色，像镜头镀膜 */
+  .vig{position:fixed;inset:0;pointer-events:none;z-index:2;
+    background:
+      radial-gradient(130% 100% at 50% 50%,transparent 38%,rgba(255,180,90,.05) 74%,rgba(255,150,60,.025) 90%,transparent 100%),
+      radial-gradient(125% 95% at 50% 48%,transparent 42%,rgba(0,0,0,.30) 78%,rgba(0,0,0,.50) 100%)}
+
+  /* 极淡的胶片颗粒：打散暗部色带、去"塑料感"。
+     纯静态层，不动也不重绘，几乎不耗性能。 */
+  .grain{position:fixed;inset:0;pointer-events:none;z-index:3;opacity:.07;
+    mix-blend-mode:overlay;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='.6'/%3E%3C/svg%3E");
+    background-size:160px 160px}
+
+  #hint{position:fixed;left:0;right:0;bottom:calc(7% + var(--sab));text-align:center;z-index:4;
+    color:rgba(178,203,248,.58);
+    font-size:clamp(12px,3.4vw,14px);letter-spacing:.32em;padding:0 18px;
+    text-shadow:0 0 18px rgba(90,130,220,.30);
+    animation:hintBreathe 3.8s ease-in-out infinite;
+    transition:opacity 1.4s;pointer-events:none}
+  /* 呼吸只动 text-shadow，不动 opacity —— 否则会和 .gone 的淡出打架 */
+  @keyframes hintBreathe{
+    0%,100%{text-shadow:0 0 16px rgba(90,130,220,.22)}
+    50%{text-shadow:0 0 26px rgba(150,190,255,.55)}
+  }
+  #hint.gone{opacity:0}
+
+  /* ---------- 照片卡（跟着光点走，毛玻璃浮在星空上） ---------- */
+  #card{position:fixed;inset:0;z-index:10;
+    background:transparent;
+    opacity:0;pointer-events:none;transition:opacity .34s ease}
+  #card.show{opacity:1;pointer-events:auto}
+  .card-in{position:absolute;left:0;top:0;width:min(78vw,310px);
+    border-radius:16px;overflow:hidden;
+    background:linear-gradient(160deg,rgba(21,25,38,.82),rgba(8,10,16,.88));
+    backdrop-filter:blur(16px) saturate(118%);-webkit-backdrop-filter:blur(16px) saturate(118%);
+    border:1px solid rgba(255,206,130,.32);
+    box-shadow:inset 0 0 0 .5px rgba(255,222,172,.14),
+               0 0 90px rgba(255,175,70,.24),
+               0 26px 60px rgba(0,0,0,.70);
+    transform:scale(.92) translateY(8px);opacity:0;transform-origin:50% 50%;
+    transition:transform .52s cubic-bezier(.2,.9,.25,1.06),opacity .30s ease}
+  #card.show .card-in{transform:scale(1) translateY(0);opacity:1}
+
+  /* 照片区：比例自适应，不再写死 150px（小屏会显矮，大屏会显扁） */
+  .ph{position:relative;aspect-ratio:4/3;max-height:42vh;display:grid;place-items:center;
+    color:rgba(255,255,255,.35);background:#0d1220 center/cover no-repeat}
+  .ph::after{content:'';position:absolute;inset:0;pointer-events:none;
+    box-shadow:inset 0 -30px 40px -22px rgba(0,0,0,.85)}
+  .phn{font-family:Georgia,"Times New Roman",serif;font-size:clamp(30px,9vw,40px);
+    color:rgba(255,214,150,.28);letter-spacing:.08em}
+  .bd{padding:13px 16px 15px}
+  .cap{font-size:clamp(10.5px,2.9vw,11.5px);letter-spacing:.17em;color:var(--gold);margin:0 0 7px}
+  .txt{margin:0;font-size:clamp(13.5px,3.7vw,15px);line-height:1.72;color:var(--ink);
+    min-height:2.7em;letter-spacing:.015em;text-wrap:pretty}
+  .bar{margin-top:12px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+  .idx{font-family:Georgia,"Times New Roman",serif;font-size:10.5px;
+    letter-spacing:.2em;color:rgba(255,205,130,.38)}
+  .bar button{background:none;border:1px solid rgba(255,205,130,.30);color:rgba(255,222,175,.90);
+    font-size:clamp(11px,3vw,12px);letter-spacing:.18em;padding:6px 14px;border-radius:999px;
+    cursor:pointer;font-family:inherit}
+  .bar button:active{background:rgba(255,205,130,.12)}
+
+  /* ---------- 文字浮层（不弹卡片） ---------- */
+  #letter{position:fixed;inset:0;z-index:11;display:grid;place-items:center;
+    padding:calc(var(--sat) + 26px) 0 calc(var(--sab) + 26px);
+    /* 中间透一点，让画布上那颗正在放大的光点透出来当"光源" */
+    background:radial-gradient(circle at 50% 50%,rgba(2,3,10,.56) 0%,rgba(2,3,10,.40) 55%,rgba(2,3,10,.14) 100%);
+    opacity:0;pointer-events:none;transition:opacity .75s ease}
+  #letter.show{opacity:1;pointer-events:auto}
+  /* 情话用衬线体，比黑体更像"信"；字号跟着屏幕走，小屏也不憋屈 */
+  #letter .line{max-width:min(84vw,21em);text-align:center;
+    font-size:clamp(17px,4.9vw,21px);line-height:2.05;
+    font-family:"Songti SC","Source Han Serif SC","Noto Serif CJK SC",Georgia,serif;
+    color:#f1ede4;letter-spacing:.09em;padding:0 14px;
+    text-shadow:0 0 26px rgba(255,200,130,.26),0 0 70px rgba(120,160,255,.24);
+    transform:translateY(12px);filter:blur(3px);
+    transition:transform 1.1s cubic-bezier(.2,.8,.2,1),filter .9s ease,
+               letter-spacing 1.1s cubic-bezier(.2,.8,.2,1)}
+  #letter.show .line{transform:translateY(0);filter:blur(0);letter-spacing:.11em}
+
+  /* 掉帧兜底：关掉颗粒层（整屏混合，最费合成）和提示的呼吸动画 */
+  body.lite .grain{display:none}
+  body.lite #hint{animation:none}
+
+  @media (prefers-reduced-motion: reduce){
+    #card,#card .card-in,#letter,#letter .line,#hint{transition-duration:.01s}
+  }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div class="vig"></div>
+<div class="grain"></div>
+<div id="hint">轻 触 ，让 星 河 散 开</div>
+
+<div id="card">
+  <div class="card-in">
+    <div class="ph" id="ph"></div>
+    <div class="bd">
+      <p class="cap" id="cap"></p>
+      <p class="txt" id="txt"></p>
+      <div class="bar"><span class="idx" id="idx"></span><button id="close">收 起</button></div>
+    </div>
+  </div>
+</div>
+
+<div id="letter"><div class="line" id="letterText"></div></div>
+
+<script>
+(function(){
+'use strict';
+
+/* =====================================================================
+   1. 内容
+   ---------------------------------------------------------------------
+   照片：把图放 photos/01.jpg ~ photos/10.jpg 即可，缺图自动显示占位
+   文字：随便改，多少条都行
+   ===================================================================== */
+const PHOTO_WORDS = [
+  { cap:'第一次一起熬夜', txt:'你说再写十分钟就睡。结果我们看见天亮。' },
+  { cap:'那家关门了的烧烤店', txt:'老板记得我们，因为每次都点十串茄子。' },
+  { cap:'毕业那天的雨',    txt:'伞只有一把，你半边肩膀全湿了，还说没事。' },
+  { cap:'你教我骑车',      txt:'你松手的时候我还在喊别松，回头你已经离得很远。' },
+  { cap:'凌晨三点的便利店', txt:'关东煮只剩萝卜，我们蹲在门口分着吃完。' },
+  { cap:'冬天那条很长很长的路', txt:'走到最后谁都没说话，但谁也没先转身。' },
+  { cap:'你做饭那次',      txt:'盐放成了糖，我们还是吃完了。' },
+  { cap:'第一次看海',      txt:'你说海好吵，然后又站了半小时没走。' },
+  { cap:'去年今天',        txt:'你说明年也要一起过。所以有了这个。' },
+  { cap:'今年',            txt:'想说的都在这儿了。圣诞快乐，明年也一起。' }
+];
+
+const TEXT_LINES = [
+  '有些话一直没找到合适的时机说。',
+  '谢谢你在我最不像样的时候没有走。',
+  '你大概不记得了，但我记得很清楚。',
+  '那天你说“没事”，我信了很久。',
+  '我们好像总是在很晚的时候才说真话。',
+  '希望你以后少熬夜一点。',
+  '你值得所有好的事情，真的。',
+  '如果有一天走散了，记得抬头看星星。',
+  '我存了很多你的照片，你不知道。',
+  '其实我一直很羡慕你。',
+  '别怕，慢慢来。',
+  '圣诞快乐。这句是认真的。'
+];
+
+/* =====================================================================
+   2. 参数
+   ===================================================================== */
+const N_STAR   = 780;                     // 普通星数量（手机友好）
+const N_PHOTO  = PHOTO_WORDS.length;      // 照片光点
+const N_TEXT   = TEXT_LINES.length;       // 文字光点
+const N_ALL    = N_STAR + N_PHOTO + N_TEXT;
+
+const R_GALAXY = 1.15;      // 星系盘半径（世界单位）
+const R_SKY    = 1.58;      // 星空球半径
+const CAM_Z    = 2.75;      // 相机距离
+const FOCAL    = 1.00;
+
+const TILT_GALAXY = 1.02;   // 星系：盘面倾斜（弧度，约 58°）
+const TILT_SKY    = 0.20;   // 星空：几乎正视
+
+const BURST_SEC = 2.0;      // 炸开时长
+const BORN_SEC  = 1.5;      // 生成时长
+const RETRACT_SEC = 1.8;    // 收回时长
+
+/* =====================================================================
+   3. 画布
+   ===================================================================== */
+const cv = document.getElementById('c');
+/* alpha:false：画布不透明，合成更快、黑也更纯（我们每帧都铺满背景） */
+const ctx = cv.getContext('2d', { alpha: false });
+let W = 0, H = 0, DPR = 1, SCALE = 200;
+
+const DEV_DPR  = Math.max(1, window.devicePixelRatio || 1);
+const DEV_WEAK = (navigator.deviceMemory || 4) <= 3 ||
+                 (navigator.hardwareConcurrency || 8) <= 4;
+
+/* 像素预算：防止 2K/3K 屏把帧率吃光（1080×2400 ≈ 2.6M，1440×3200 ≈ 4.6M） */
+const PIXEL_BUDGET = DEV_WEAK ? 2.1e6 : 4.8e6;
+
+/* ---- 关键改动 ----
+   原来 DPR 被硬压到 1.8 / 2。1080P 手机真实 DPR≈2.75，
+   压到 1.8 等于先渲染 707px 再放大到 1080px —— 星点、文字边缘就是这么糊的。
+   现在尽量贴着屏幕真实像素比走，只在超出像素预算时按比例降，
+   真卡了再由帧率监测接力下调。 */
+const DPR_HI = 3.0;                    // 上限：贴着屏幕原生像素比（1080P 屏约 2.75）
+/* 贴图的生成精度和"渲染分辨率"分开：贴图一次就按高清做，
+   之后画布从低分辨率往上爬时，背景/星云不会跟着糊。 */
+const TEXQ = Math.max(1, Math.min(DEV_DPR, 2));
+const Q_MAX   = Math.min(DEV_DPR, DEV_WEAK ? 2.0 : DPR_HI);
+const Q_MIN   = Math.min(Q_MAX, 2.0);     // 清晰度地板：再卡也不低于 2.0
+const Q_START = Math.min(Q_MAX, 2.2);     // 起步档：一进来就不糊，再往上爬
+const Q_STEP  = 0.35;
+const Q_WIN   = 24;                       // 24 帧 ≈ 0.4 秒
+/* 进场先跑最低档：保证最开始几秒绝对不掉帧。
+   之后每半秒试一档，抬不上去就退回并锁定 —— 最终停在最稳的那一档。 */
+let DPR_TARGET = Q_START;
+
+
+
+/* 预生成一张噪声表：逐像素抖动时查表，比每次都调 Math.random() 快好几倍。
+   启动时那张百万像素的星云贴图，全靠它把耗时压下来。 */
+const NOISE = (function(){
+  const n = new Float32Array(4096);
+  for (let i = 0; i < 4096; i++) n[i] = Math.random() * 2 - 1;
+  return n;
+})();
+
+/* 光斑贴图：中心一个硬核（保证低分辨率下也"锐"），外面裹柔光 */
+function makeSprite(r, g, b){
+  const s = 96, c = document.createElement('canvas');
+  c.width = c.height = s;
+  const x = c.getContext('2d');
+  const rg = x.createRadialGradient(s/2, s/2, 0, s/2, s/2, s/2);
+  rg.addColorStop(0,    'rgba(255,255,255,1)');
+  rg.addColorStop(.11,  'rgba(255,255,255,.99)');   // 硬核：一个实心小点
+  rg.addColorStop(.22,  'rgba(' + r + ',' + g + ',' + b + ',.92)');
+  rg.addColorStop(.42,  'rgba(' + r + ',' + g + ',' + b + ',.26)');
+  rg.addColorStop(1,    'rgba(' + r + ',' + g + ',' + b + ',0)');
+  x.fillStyle = rg;
+  x.fillRect(0, 0, s, s);
+  return c;
+}
+const SPR_COOL   = makeSprite(160, 200, 255);
+const SPR_PURPLE = makeSprite(198, 180, 255);
+const SPR_GOLD   = makeSprite(255, 202, 116);
+const SPR_WHITE  = makeSprite(255, 236, 196);   // 中心亮球用
+
+/* 散景：中间柔、边缘略亮一圈，看起来像相机镜头的光斑 */
+function makeBokeh(r, g, b){
+  const S = 128, c = document.createElement('canvas');
+  c.width = c.height = S;
+  const g2 = c.getContext('2d');
+  const rg = g2.createRadialGradient(S/2, S/2, 0, S/2, S/2, S/2);
+  rg.addColorStop(0,    'rgba(' + r + ',' + g + ',' + b + ',0.46)');
+  rg.addColorStop(0.55, 'rgba(' + r + ',' + g + ',' + b + ',0.30)');
+  rg.addColorStop(0.82, 'rgba(' + r + ',' + g + ',' + b + ',0.38)');
+  rg.addColorStop(1,    'rgba(' + r + ',' + g + ',' + b + ',0)');
+  g2.fillStyle = rg;
+  g2.fillRect(0, 0, S, S);
+  return c;
+}
+const SPR_BOKEH   = makeBokeh(176, 202, 255);
+const SPR_BOKEH_W = makeBokeh(255, 214, 168);
+
+/* 十字星芒：柔边、两端渐隐。画直线会很硬，所以预渲染成贴图 */
+const SPR_FLARE = (function(){
+  const S = 160, c = document.createElement('canvas');
+  c.width = c.height = S;
+  const g = c.getContext('2d');
+  g.globalCompositeOperation = 'lighter';
+
+  function bar(horizontal){
+    const grad = horizontal
+      ? g.createLinearGradient(0, 0, S, 0)
+      : g.createLinearGradient(0, 0, 0, S);
+    grad.addColorStop(0,    'rgba(255,255,255,0)');
+    grad.addColorStop(.18,  'rgba(255,255,255,.30)');
+    grad.addColorStop(.50,  'rgba(255,255,255,1)');
+    grad.addColorStop(.82,  'rgba(255,255,255,.30)');
+    grad.addColorStop(1,    'rgba(255,255,255,0)');
+    g.fillStyle = grad;
+    for (let i = 6; i >= 1; i--){        // 多层窄条叠出柔边
+      g.globalAlpha = 0.16;
+      const h = i * 1.9;
+      if (horizontal) g.fillRect(0, S/2 - h/2, S, h);
+      else            g.fillRect(S/2 - h/2, 0, h, S);
+    }
+  }
+  bar(true); bar(false);
+  return c;
+})();
+
+/* =====================================================================
+   4. 粒子
+   ===================================================================== */
+const rnd = (a, b) => a + Math.random() * (b - a);
+const gauss = () => (Math.random() + Math.random() + Math.random() - 1.5) * 0.7;
+
+const ARMS = 3;
+let parts = [];
+
+/* 星系里的位置：核心 + 三条旋臂 */
+function galaxyPos(){
+  if (Math.random() < 0.16){
+    // 核心球（比例别太高，否则中心一片死白，核球的渐变就看不出来了）
+    const u = Math.random() * 2 - 1;
+    const phi = Math.random() * Math.PI * 2;
+    const rr = Math.pow(Math.random(), 1.2) * 0.28 * R_GALAXY;
+    const st = Math.sqrt(Math.max(0, 1 - u * u));
+    return [rr * st * Math.cos(phi), rr * u * 0.55, rr * st * Math.sin(phi)];
+  }
+  const arm = Math.floor(Math.random() * ARMS);
+  const t = Math.pow(Math.random(), 0.72);
+  const r = (0.16 + t * 0.84) * R_GALAXY;
+  const ang = arm * (Math.PI * 2 / ARMS) + t * Math.PI * 2.1 + gauss() * 0.34;
+  const spread = 0.012 + t * 0.06;
+  return [
+    Math.cos(ang) * r + gauss() * spread,
+    gauss() * 0.030 * (1 - t * 0.55),
+    Math.sin(ang) * r + gauss() * spread
+  ];
+}
+
+/* 球面均匀分布（Fibonacci），用来摆照片/文字光点 */
+function fibSphere(i, n, r){
+  const y = 1 - (i / Math.max(1, n - 1)) * 2;
+  const rad = Math.sqrt(Math.max(0, 1 - y * y));
+  const th = i * Math.PI * (3 - Math.sqrt(5));
+  return [Math.cos(th) * rad * r, y * r, Math.sin(th) * rad * r];
+}
+
+function buildParts(){
+  parts = [];
+  const nSpecial = N_PHOTO + N_TEXT;
+
+  for (let i = 0; i < N_ALL; i++){
+    let kind = 'star', idx = -1;
+    if (i < N_PHOTO){ kind = 'photo'; idx = i; }
+    else if (i < N_PHOTO + N_TEXT){ kind = 'text'; idx = i - N_PHOTO; }
+
+    // ---- 星系位置 ----
+    let gx, gy, gz;
+    if (kind === 'star'){
+      const p = galaxyPos();
+      gx = p[0]; gy = p[1]; gz = p[2];
+    } else {
+      // 特殊点绕盘均匀摆一圈，半径分三层
+      const k = kind === 'photo' ? idx : (N_PHOTO + idx);
+      const ang = k * (Math.PI * 2 / nSpecial) + 0.4;
+      const rr = (0.34 + (k % 3) * 0.24) * R_GALAXY;
+      gx = Math.cos(ang) * rr;
+      gz = Math.sin(ang) * rr;
+      gy = (kind === 'photo' ? 1 : -1) * 0.018;
+    }
+
+    // ---- 星空位置 ----
+    let sx, sy, sz;
+    if (kind === 'star'){
+      const u = Math.random() * 2 - 1;
+      const phi = Math.random() * Math.PI * 2;
+      const rr = Math.cbrt(Math.random()) * R_SKY;
+      const st = Math.sqrt(Math.max(0, 1 - u * u));
+      sx = rr * st * Math.cos(phi);
+      sy = rr * u;
+      sz = rr * st * Math.sin(phi);
+      // 15% 放球壳，保证边缘也有星
+      if (Math.random() < 0.15){
+        const m = R_SKY / Math.max(1e-4, Math.hypot(sx, sy, sz));
+        sx *= m; sy *= m; sz *= m;
+      }
+    } else {
+      const k = kind === 'photo' ? idx : (N_PHOTO + idx);
+      const f = fibSphere(k, nSpecial, 1);
+      const rr = R_SKY * rnd(0.40, 0.76);
+      sx = f[0] * rr; sy = f[1] * rr; sz = f[2] * rr;
+    }
+
+    parts.push({
+      kind: kind,
+      idx: idx,
+      gx: gx, gy: gy, gz: gz,
+      sx: sx, sy: sy, sz: sz,
+      // 视觉
+      size: kind === 'photo' ? rnd(2.9, 3.5)
+          : kind === 'text'  ? rnd(1.7, 2.3)
+          // 少量"大星"撑起层次，其余压小，密而不糊
+          : (Math.random() < 0.07 ? rnd(2.6, 3.6) : rnd(0.95, 2.2)),
+      spr:  kind === 'photo' ? SPR_GOLD
+          : kind === 'text'  ? SPR_COOL
+          : (Math.random() < 0.08 ? SPR_WHITE
+             : Math.random() < 0.25 ? SPR_PURPLE : SPR_COOL),
+      // 锐化用的"实心核"颜色：跟着光斑的色温走，纯白会让整片星丢层次
+      tint: kind === 'photo' ? '255,228,170'
+          : kind === 'text'  ? '206,226,255'
+          : '214,232,255',
+      ph:   Math.random() * Math.PI * 2,
+      bd:   Math.random() * 0.42,          // 生成 / 炸开的延迟
+      tw:   rnd(0.6, 1.8),                 // 闪烁速度
+      bright: Math.random() < 0.09,        // 少数"亮星"，用来拉高对比度
+      // 运行时
+      px: 0, py: 0, ez: 1, a: 0, rs: 0
+    });
+  }
+}
+
+/* =====================================================================
+   4.5 星云贴图 + 中心亮球团
+   ===================================================================== */
+
+/* 整屏星云：一次生成一整张，铺满屏幕、没有边界。
+   用半分辨率生成（雾本来就糊，看不出来），再放大 1.1 倍绘制，
+   配合缓慢漂移，看起来就是连续的、一直在流动的气体。 */
+function makeCloudTex(){
+  /* 按「设备像素」级别的分辨率生成，再缩放到 1.1 倍屏宽绘制。
+     原来按 CSS 像素生成（432×2772 展到 1080 宽的屏上），
+     噪点和云的细节会被放大 2.5 倍，暗部就成了糊块。 */
+  const q  = Math.min(TEXQ, 1.6);
+  const cw = Math.max(64, Math.round(W * 1.10 * q));
+  const ch = Math.max(64, Math.round(H * 1.10 * q));
+  const c = document.createElement('canvas');
+  c.width = cw; c.height = ch;
+  const g = c.getContext('2d');
+  g.globalCompositeOperation = 'lighter';
+
+  const pal = [
+    [120, 150, 255],
+    [90, 200, 235],
+    [200, 125, 225],
+    [255, 178, 118]
+  ];
+  const big = Math.max(cw, ch);
+
+  // 层1：大块底色（很淡，只是给黑底一点"气体感"）
+  for (let i = 0; i < 46; i++){
+    const p = pal[i % pal.length];
+    const x = Math.random() * cw;
+    const y = Math.random() * ch;
+    const r = (0.12 + Math.random() * 0.34) * big;
+    const a = 0.009 + Math.random() * 0.016;
+    const rg = g.createRadialGradient(x, y, 0, x, y, r);
+    rg.addColorStop(0, 'rgba(' + p[0] + ',' + p[1] + ',' + p[2] + ',' + a + ')');
+    rg.addColorStop(1, 'rgba(' + p[0] + ',' + p[1] + ',' + p[2] + ',0)');
+    g.fillStyle = rg;
+    g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill();
+  }
+
+  // 层2：细丝，让云有结构而不是一团糊
+  for (let i = 0; i < 34; i++){
+    const p = pal[i % pal.length];
+    const x = Math.random() * cw;
+    const y = Math.random() * ch;
+    const r = (0.020 + Math.random() * 0.070) * big;
+    const a = 0.014 + Math.random() * 0.026;
+    const rg = g.createRadialGradient(x, y, 0, x, y, r);
+    rg.addColorStop(0, 'rgba(' + p[0] + ',' + p[1] + ',' + p[2] + ',' + a + ')');
+    rg.addColorStop(1, 'rgba(' + p[0] + ',' + p[1] + ',' + p[2] + ',0)');
+    g.fillStyle = rg;
+    g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill();
+  }
+
+  // 层3：暗尘带 —— 反向挖掉一些，星云才有"沟壑"，不至于糊成一团亮雾
+  g.globalCompositeOperation = 'destination-out';
+  for (let i = 0; i < 16; i++){
+    const x = Math.random() * cw;
+    const y = Math.random() * ch;
+    const r = (0.020 + Math.random() * 0.090) * big;
+    const a = 0.10 + Math.random() * 0.22;
+    const rg = g.createRadialGradient(x, y, 0, x, y, r);
+    rg.addColorStop(0, 'rgba(0,0,0,' + a + ')');
+    rg.addColorStop(1, 'rgba(0,0,0,0)');
+    g.fillStyle = rg;
+    g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill();
+  }
+  g.globalCompositeOperation = 'lighter';
+
+  // 抖动：星云整体只有十几级灰度，8bit 下会出明显色带（横条纹）。
+  // 给每个像素加 ±2 的随机噪声，把色阶打碎；分辨率越高，噪点越细，越像胶片。
+  try {
+    const img = g.getImageData(0, 0, cw, ch);
+    const dd = img.data;
+    for (let i = 0; i < dd.length; i += 4){
+      if (dd[i] === 0 && dd[i+1] === 0 && dd[i+2] === 0) continue;
+      const n = NOISE[(i >> 2) & 4095] * 2;
+      let v;
+      v = dd[i] + n;     dd[i]   = v < 0 ? 0 : v > 255 ? 255 : v;
+      v = dd[i+1] + n;   dd[i+1] = v < 0 ? 0 : v > 255 ? 255 : v;
+      v = dd[i+2] + n;   dd[i+2] = v < 0 ? 0 : v > 255 ? 255 : v;
+    }
+    g.putImageData(img, 0, 0);
+  } catch (e) {}
+
+  return c;
+}
+
+/* 中心那一团"明显更亮"的球：各自绕着不同倾角的轨道，绕核心转 */
+const ORB_N = 14;
+let orbs = [];
+const _rot3 = [0, 0, 0];
+
+function buildOrbs(){
+  orbs = [];
+  for (let i = 0; i < ORB_N; i++){
+    // 随机单位向量当旋转轴
+    const u = Math.random() * 2 - 1;
+    const phi = Math.random() * Math.PI * 2;
+    const st = Math.sqrt(Math.max(0, 1 - u * u));
+    const ax = st * Math.cos(phi), ay = u, az = st * Math.sin(phi);
+
+    // 取一个和轴垂直的向量当初始位置
+    let px, py, pz;
+    if (Math.abs(ay) < 0.85){ px = -az; py = 0; pz = ax; }
+    else { px = 0; py = -az; pz = ay; }
+    const L = Math.hypot(px, py, pz) || 1;
+    px /= L; py /= L; pz /= L;
+
+    // 环绕核球的粒子：半径要推开，不然会把核球糊住
+    const r = 0.155 + Math.pow(Math.random(), 0.60) * 0.26;
+    orbs.push({
+      ax: ax, ay: ay, az: az,
+      vx: px * r, vy: py * r, vz: pz * r,
+      ang: Math.random() * Math.PI * 2,
+      spd: (0.70 + Math.random() * 1.60) * (Math.random() < 0.5 ? 1 : -1),
+      size: 1.7 + Math.random() * 2.2,
+      ph: Math.random() * Math.PI * 2,
+      gold: Math.random() < 0.55,
+      flare: Math.random() < 0.45,         // 只让一部分带十字星芒
+      trail: []                            // 屏幕坐标尾迹
+    });
+  }
+}
+
+/* 罗德里格旋转：向量 v 绕单位轴 k 转 a 弧度 */
+function rotVec(vx, vy, vz, kx, ky, kz, a, out){
+  const c = Math.cos(a), s = Math.sin(a);
+  const dot = vx * kx + vy * ky + vz * kz;
+  out[0] = vx * c + (ky * vz - kz * vy) * s + kx * dot * (1 - c);
+  out[1] = vy * c + (kz * vx - kx * vz) * s + ky * dot * (1 - c);
+  out[2] = vz * c + (kx * vy - ky * vx) * s + kz * dot * (1 - c);
+  return out;
+}
+
+/* 核球外围的球状星团：一大堆很小的点，绕着核球环流 */
+const HALO_N = 90;
+let halo = [];
+
+function buildHalo(){
+  halo = [];
+  for (let i = 0; i < HALO_N; i++){
+    const u = Math.random() * 2 - 1;
+    const ph = Math.random() * Math.PI * 2;
+    const st = Math.sqrt(Math.max(0, 1 - u * u));
+    const r = 0.075 + Math.pow(Math.random(), 0.62) * 0.245;
+    halo.push({
+      bx: st * Math.cos(ph) * r,
+      by: u * r * 0.78,                      // 压成椭球，跟盘面走向一致
+      bz: st * Math.sin(ph) * r,
+      size: 0.7 + Math.random() * 1.6,
+      ph: Math.random() * Math.PI * 2,
+      ang: Math.random() * Math.PI * 2,
+      spd: (0.22 + Math.random() * 0.55) * (u > 0 ? 1 : -1)
+    });
+  }
+}
+
+/* 盘面尘埃：大颗的柔光点，把旋臂糊成一片雾。
+   星星是"粒子"，没有它旋臂看起来就是一圈撒开的芝麻。 */
+const DUST_N = 170;
+let dust = [];
+
+function buildDust(){
+  dust = [];
+  for (let i = 0; i < DUST_N; i++){
+    const p = galaxyPos();
+    dust.push({
+      x: p[0], y: p[1], z: p[2],
+      rr: 0.036 + Math.pow(Math.random(), 1.8) * 0.100,   // 世界单位半径
+      a: 0.040 + Math.random() * 0.090,
+      warm: Math.random() < 0.14,
+      ph: Math.random() * Math.PI * 2
+    });
+  }
+}
+
+/* 近场浮尘 + 大颗散景
+   它们分布在一个大球壳里、还有几颗贴在镜头前，跟着同样的 3D 旋转走。
+   作用有两个：一是让上下左右的空白不空，二是旋转时提供视差，画面有纵深。 */
+const FORE_DUST = 120, FORE_BOKEH = 18;
+let fore = [];
+
+function buildFore(){
+  fore = [];
+
+  /* 直接在"相机坐标"里生成：u/v 是屏幕上的相对位置（半屏为 1），d 是离相机多远。
+     绘制时只跟着水平旋转（yaw）走 —— 也就是你左右拖动转动的那个轴，
+     这样不管星系还是星空、怎么倾斜，它们都均匀铺满整屏。 */
+  for (let i = 0; i < FORE_BOKEH; i++){
+    const d = 1.10 + Math.random() * 1.10;
+    const u = (Math.random() * 2 - 1) * 1.20;
+    const v = (Math.random() * 2 - 1) * 1.42;
+    const k = (FOCAL / d) * SCALE;
+    fore.push({
+      kind: 'bok',
+      x: u * (W * 0.5) / k,
+      y: v * (H * 0.5) / k,
+      z: d - CAM_Z,
+      vr: 0.003 + Math.random() * 0.006,
+      sz: 0.085 + Math.random() * 0.150,
+      a:  0.060 + Math.random() * 0.080,
+      warm: Math.random() < 0.22,
+      ph: Math.random() * Math.PI * 2
+    });
+  }
+
+  /* 细尘：更远、更小、更密，填缝 */
+  for (let i = 0; i < FORE_DUST; i++){
+    const d = 1.60 + Math.random() * 1.90;
+    const u = (Math.random() * 2 - 1) * 1.45;
+    const v = (Math.random() * 2 - 1) * 1.55;
+    const k = (FOCAL / d) * SCALE;
+    fore.push({
+      kind: 'dust',
+      x: u * (W * 0.5) / k,
+      y: v * (H * 0.5) / k,
+      z: d - CAM_Z,
+      vr: 0.0015 + Math.random() * 0.0035,
+      sz: 0.0090 + Math.random() * 0.0160,
+      a:  0.18 + Math.random() * 0.32,
+      warm: Math.random() < 0.22,
+      ph: Math.random() * Math.PI * 2
+    });
+  }
+}
+
+/* =====================================================================
+   5. 状态
+   ===================================================================== */
+let phase = 'born';     // born → galaxy → burst → sky → retract → galaxy
+let bornP = 0, burstP = 0, retractP = 0, flash = 0;
+let yaw = 0, tilt = TILT_GALAXY;
+let userTilt = 0;       // 手指拖动叠加的倾角
+let yawVel = 0;         // 松手后的惯性角速度
+let viewing = false;    // 正在看卡片/文字：整体放慢 5 倍，但不停止
+let tSlow = 0;          // 被 slowK 拉慢的时间轴，所有环境动画都吃它
+let focus = null;       // { p, t } 被放大的那个光点
+let lastT = performance.now(), T0 = lastT;
+let fpsN = 0, fpsAcc = 0, _tick = 0;
+
+const clamp01 = v => v < 0 ? 0 : v > 1 ? 1 : v;
+const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
+const easeOut = p => 1 - Math.pow(1 - p, 3);
+const lerp = (a, b, t) => a + (b - a) * t;
+
+/* 手电筒 */
+const ptr = { on: false, x: 0, y: 0, r2: 105 * 105, fade: 0 };
+
+/* 流星：十几秒来一颗，星空就有了"时间在走"的感觉 */
+const meteor = { on: false, x: 0, y: 0, vx: 0, vy: 0, len: 0, t: 0, dur: 1,
+                 next: 2 + Math.random() * 2 };
+
+function spawnMeteor(){
+  const left = Math.random() < 0.5;
+  const sp  = Math.min(W, H) * rnd(0.75, 1.15);
+  const ang = rnd(0.24, 0.46);
+  meteor.x  = left ? W * rnd(0.70, 1.02) : W * rnd(-0.02, 0.30);
+  meteor.y  = H * rnd(0.05, 0.36);
+  meteor.vx = (left ? -1 : 1) * sp * Math.cos(ang);
+  meteor.vy = sp * Math.sin(ang);
+  meteor.len  = Math.min(W, H) * rnd(0.18, 0.32);
+  meteor.dur  = rnd(1.0, 1.7);
+  meteor.t    = 0;
+  meteor.on   = true;
+}
+
+/* 柔和的光环：宽而淡的一层打底，窄而亮的一层勾边。
+   直接画细线会像 UI 圆圈，这样才像光。 */
+function glowRing(x, y, r, rgb, a, w){
+  if (a <= 0.004 || r <= 0) return;
+  ctx.strokeStyle = 'rgba(' + rgb + ',1)';
+  ctx.globalAlpha = a * 0.16;
+  ctx.lineWidth = w * 4;
+  ctx.beginPath(); ctx.arc(x, y, r, 0, 6.2832); ctx.stroke();
+  ctx.globalAlpha = a;
+  ctx.lineWidth = w;
+  ctx.beginPath(); ctx.arc(x, y, r, 0, 6.2832); ctx.stroke();
+}
+
+/* 切场冲击波：炸开时从中心荡开两圈光环，收回时倒着收进去 */
+function drawShock(p01, dir){
+  const grow = p01 < 0 ? 0 : p01 > 1 ? 1 : p01;
+  for (let i = 0; i < 2; i++){
+    const q = (grow - i * 0.14) / (1 - i * 0.14);
+    if (q <= 0 || q >= 1) continue;
+    const e  = easeOut(q);
+    const rad = dir > 0 ? (0.06 + 0.94 * e) * Math.min(W, H)
+                        : (1.00 - 0.94 * e) * Math.min(W, H);
+    const al = Math.sin(Math.PI * q) * (dir > 0 ? 0.17 : 0.13) * (1 - i * 0.45);
+    glowRing(W * 0.5, H * 0.5, rad * (0.9 + i * 0.28), '255,232,190', al, 1.5 - i * 0.5);
+  }
+  ctx.globalAlpha = 1;
+}
+
+function drawMeteor(dt, galA){
+  if (galA > 0.55){
+    meteor.next -= dt;
+    if (!meteor.on && meteor.next <= 0) spawnMeteor();
+  }
+  if (!meteor.on) return;
+
+  meteor.t += dt;
+  const k = meteor.t / meteor.dur;
+  if (k >= 1){ meteor.on = false; meteor.next = 2.6 + Math.random() * 3.4; return; }
+
+  const x = meteor.x + meteor.vx * meteor.t;
+  const y = meteor.y + meteor.vy * meteor.t;
+  const vl = Math.hypot(meteor.vx, meteor.vy) || 1;
+  const tx = x - meteor.vx / vl * meteor.len;
+  const ty = y - meteor.vy / vl * meteor.len;
+  const fade = Math.sin(Math.PI * Math.min(1, k * 1.12)) * galA;
+
+  const g = ctx.createLinearGradient(x, y, tx, ty);
+  g.addColorStop(0,    'rgba(255,250,238,' + (0.92 * fade) + ')');
+  g.addColorStop(0.30, 'rgba(188,214,255,' + (0.32 * fade) + ')');
+  g.addColorStop(1,    'rgba(120,160,255,0)');
+  ctx.strokeStyle = g;
+  ctx.lineWidth = 1.5;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(x, y);
+  ctx.lineTo(tx, ty);
+  ctx.stroke();
+
+  // 头部一小团柔光，比单纯的点更有"划过去"的感觉
+  const hg = 9;
+  ctx.globalAlpha = 0.30 * fade;
+  ctx.drawImage(SPR_COOL, x - hg, y - hg, hg * 2, hg * 2);
+  ctx.globalAlpha = 0.95 * fade;
+  ctx.fillStyle = 'rgba(255,252,244,1)';
+  ctx.beginPath();
+  ctx.arc(x, y, 1.6, 0, 6.2832);
+  ctx.fill();
+  ctx.globalAlpha = 1;
+}
+
+/* =====================================================================
+   6. 尺寸
+   ===================================================================== */
+/* 视口尺寸：优先用 visualViewport（地址栏伸缩时 innerHeight 会撒谎） */
+function viewportSize(){
+  const vv = window.visualViewport;
+  const w = Math.round((vv && vv.width)  || window.innerWidth  || document.documentElement.clientWidth  || 360);
+  const h = Math.round((vv && vv.height) || window.innerHeight || document.documentElement.clientHeight || 640);
+  return { w: Math.max(1, w), h: Math.max(1, h) };
+}
+
+let _lastRzW = 0, _lastRzH = 0, _rzRAF = 0, _needSize = false;
+
+function resize(){
+  /* 这里只做便宜的事：改 canvas 尺寸和分辨率。
+     贴图重建很贵（那张星云贴图要逐像素扫一遍），所以推迟到"没有动画在跑"的时候，
+     否则第一次点屏幕（同时触发全屏 + 尺寸变化）就会卡一下。 */
+  const vp = viewportSize();
+  W = vp.w; H = vp.h;
+
+  // 真实像素比与像素预算取小，且不低于 1
+  const budgetDpr = Math.sqrt(PIXEL_BUDGET / (W * H));
+  DPR = Math.max(1, Math.min(DPR_TARGET, budgetDpr));
+
+  /* canvas 的 CSS 尺寸要显式写死：
+     地址栏伸缩时，inset:0 的布局视口和 innerHeight 会差一截，
+     只改 backing store 会让整个画面被纵向拉伸（手机上最常见的"变形"来源）。 */
+  cv.style.width  = W + 'px';
+  cv.style.height = H + 'px';
+  cv.width  = Math.round(W * DPR);
+  cv.height = Math.round(H * DPR);
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+
+  // 世界半径 1 在 z=0 处投到 min(W,H)*1.15 像素
+  SCALE = Math.min(W, H) * 1.15;
+  ptr.r2 = Math.pow(Math.min(W, H) * 0.24, 2);
+
+  // 只有"明显"的尺寸变化才值得重建贴图（进全屏那种 3~6% 的变化，缩一下看不出来）
+  const sizeChanged = !bgTex ||
+        (_lastRzW && (Math.abs(W - _lastRzW) / _lastRzW > 0.10 ||
+                      Math.abs(H - _lastRzH) / _lastRzH > 0.10)) ||
+        (!_lastRzW && Math.abs(H - _lastRzH) >= 2);
+  _lastRzW = W; _lastRzH = H;
+
+  /* 只换 DPR 不用重建贴图：那些都是柔和的渐变/雾，被重采样一下看不出来。
+     真正要重建的只有"屏幕尺寸变了"这一种情况。 */
+  if (sizeChanged) _needSize = true;
+}
+
+/* 贴图重建的唯一入口：要等动画结束、并且成功切场 0.9 秒之后才跑 */
+let _phaseAt = 0, _lastPhase = 'born';
+
+function flushStatic(){
+  if (!_needSize) return;
+  if (phase === 'burst' || phase === 'retract' || phase === 'born') return;
+  if (viewing || focus) return;
+  if (performance.now() - _phaseAt < 900) return;
+  _needSize = false;
+  buildStatic(true);
+}
+
+/* resize 合并到下一帧：地址栏伸缩一次会触发几十个 resize 事件 */
+function queueResize(){
+  if (_rzRAF) return;
+  _rzRAF = requestAnimationFrame(function(){ _rzRAF = 0; resize(); });
+}
+
+/* 安全区（刘海 / 手势条），卡片定位要用 */
+function safeInset(side){
+  const v = parseFloat(getComputedStyle(document.documentElement)
+              .getPropertyValue('--sa' + side));
+  return isFinite(v) ? v : 0;
+}
+
+/* ---------------------------------------------------------------------
+   静态图层：背景 / 银河光带 / 核心光晕
+   关键优化——以前这三样是每帧 new 一个渐变再全屏填充，手机上这一项
+   就吃掉一半性能。现在只在尺寸变化时画一次，之后每帧只 drawImage。
+   --------------------------------------------------------------------- */
+let bgTex = null, nebTex = null, coreTex = null, bulgeTex = null, cloudTex = null;
+let nebR = 100, coreR = 50, bulgeR = 22;
+
+function makeRadialTex(radius, stops){
+  // 渐变本身很平滑，不需要满分辨率；上限 2 倍，省内存也省启动时间
+  const q  = Math.min(TEXQ, 1.6);
+  const px = Math.max(2, Math.round(radius * 2 * q));
+  const c = document.createElement('canvas');
+  c.width = c.height = px;
+  const g = c.getContext('2d');
+  const k = px / (radius * 2);
+  g.scale(k, k);
+  const rg = g.createRadialGradient(radius, radius, 0, radius, radius, radius);
+  for (let i = 0; i < stops.length; i++) rg.addColorStop(stops[i][0], stops[i][1]);
+  g.fillStyle = rg;
+  g.fillRect(0, 0, radius * 2, radius * 2);
+
+  /* 撒盐：大面积暗部渐变最容易出色带（手机上一圈一圈的同心圆）。
+     逐像素加 ±2.5 的噪声把色阶打碎，比叠噪声贴图可靠。 */
+  try {
+    const img = g.getImageData(0, 0, px, px);
+    const dd = img.data;
+    for (let i = 0; i < dd.length; i += 4){
+      if (dd[i+3] === 0) continue;
+      const n = NOISE[(i >> 2) & 4095] * 2.5;
+      let v = dd[i] + n;   dd[i]   = v < 0 ? 0 : v > 255 ? 255 : v;
+      v = dd[i+1] + n;     dd[i+1] = v < 0 ? 0 : v > 255 ? 255 : v;
+      v = dd[i+2] + n;     dd[i+2] = v < 0 ? 0 : v > 255 ? 255 : v;
+    }
+    g.putImageData(img, 0, 0);
+  } catch (e) {}
+
+  return c;
+}
+
+function buildStatic(rebuildCloud){
+  // 背景
+  bgTex = document.createElement('canvas');
+  bgTex.width  = Math.max(1, Math.round(W * TEXQ));
+  bgTex.height = Math.max(1, Math.round(H * TEXQ));
+  const g = bgTex.getContext('2d');
+  g.scale(TEXQ, TEXQ);
+  const rg = g.createRadialGradient(W * .5, H * .5, 0, W * .5, H * .5, Math.max(W, H) * .78);
+  rg.addColorStop(0, '#04050d');
+  rg.addColorStop(1, '#000004');
+  g.fillStyle = rg;
+  g.fillRect(0, 0, W, H);
+
+  // 整屏星云层（重建很贵，只有真的换尺寸才重做）
+  if (rebuildCloud || !cloudTex) cloudTex = makeCloudTex();
+
+  _needSize = false;
+
+  // 银河光带
+  nebR = SCALE * (FOCAL / CAM_Z) * R_GALAXY * 1.15;
+  nebTex = makeRadialTex(nebR, [
+    [0,   'rgba(166,196,255,0.22)'],
+    [.45, 'rgba(126,158,246,0.09)'],
+    [1,   'rgba(100,130,230,0)']
+  ]);
+
+  // 核心光晕（暖色大光晕，压扁后贴在盘面上）
+  coreR = Math.min(W, H) * 0.21;
+  coreTex = makeRadialTex(coreR, [
+    [0,   'rgba(255,246,224,0.22)'],
+    [.20, 'rgba(255,226,168,0.15)'],
+    [.48, 'rgba(255,198,120,0.065)'],
+    [1,   'rgba(240,170,90,0)']
+  ]);
+
+  // 核球本体：一颗暖黄色的实心球，不压扁（球体投影就是圆的）
+  // 原来中心 1.0 不透明 + 光晕叠加，手机上会糊成一坨白饼；这里留出渐变
+  bulgeR = Math.min(W, H) * 0.105;
+  bulgeTex = makeRadialTex(bulgeR, [
+    [0,   'rgba(255,252,240,0.94)'],
+    [.16, 'rgba(255,244,212,0.86)'],
+    [.34, 'rgba(255,228,172,0.56)'],
+    [.56, 'rgba(255,206,134,0.26)'],
+    [.78, 'rgba(246,182,110,0.08)'],
+    [1,   'rgba(232,162,92,0)']
+  ]);
+}
+
+/* =====================================================================
+   6.5 画质自适应（清晰度优先）
+   ---------------------------------------------------------------------
+   目标：能多清晰就多清晰，只有"真的在掉帧"才降。
+   · 每 24 帧（约 0.4 秒）看一次最近这些帧的间隔，用"迟到帧的个数"判断，
+     而不是平均值 —— 偶发一次抖动不该把整段拖成"卡"
+   · 迟到 ≤2 帧：往上抬 0.35 档
+   · 迟到 3~9 帧：分辨率不动，只关掉颗粒层这类"锦上添花"的开销
+   · 迟到 ≥10 帧：才真降一档，而且有清晰度地板（不低于 2.0）
+   ===================================================================== */
+let dtBuf   = new Float32Array(Q_WIN);   // 帧间隔
+let workBuf = new Float32Array(Q_WIN);   // 本帧实际绘制耗时
+let dtN = 0;
+let perfWork = 0;                        // 上一帧的绘制耗时（帧末记录）
+let qCeil = Q_MAX;          // 认为做得到的上限
+let qLocked = false;
+let qGood = 0;              // 连续"顺"的轮数
+let qMid = 0;               // 连续"轻微迟到"的轮数
+let qRetry = 0;             // 锁档后重试的次数
+
+function liteOn(){  document.body.classList.add('lite'); }
+function liteOff(){ document.body.classList.remove('lite'); }
+
+function qEval(){
+  if (dtN < Q_WIN - 2) return;
+
+  /* 迟到 = 比 60Hz 的一个刷新周期还长。
+     用绝对阈值，是因为"整场都在 33ms"时，拿窗口里最快的一帧当基准会看不出慢。 */
+  let late = 0, workSum = 0;
+  for (let i = 0; i < dtN; i++){
+    if (dtBuf[i] > 0.022) late++;
+    workSum += workBuf[i];
+  }
+  const workAvg = workSum / dtN;          // 本机绘制一帧的平均耗时（ms）
+
+  const heavy  = late >= 9 || workAvg > 13.5;          // 明显跟不上
+  const smooth = late <= 2 && workAvg < 8.5;           // 还有余量
+
+  /* 真卡了：降一档（有地板），降不动就锁住 */
+  if (heavy){
+    if (DPR_TARGET > Q_MIN + 0.01){
+      DPR_TARGET = Math.max(Q_MIN, DPR_TARGET - Q_STEP);
+      qCeil = DPR_TARGET;
+      resize();
+    } else {
+      qLocked = true;            // 已经在地板上，不再往下
+    }
+    liteOn();
+    qGood = 0;
+    return;
+  }
+
+  /* 很顺：继续往上抬，直到上限 */
+  if (smooth){
+    qGood++; qMid = 0;
+    if (DPR_TARGET < qCeil - 0.02){
+      DPR_TARGET = Math.min(qCeil, DPR_TARGET + Q_STEP);
+      resize();
+      qGood = 0;
+      return;
+    }
+    if (qGood >= 3){                 // 连稳三轮：收工，把精简模式关掉
+      qLocked = true;
+      liteOff();
+    }
+    if (qLocked && qGood >= 8 && qRetry < 1 && DPR_TARGET < Q_MAX - 0.5){
+      // 锁了很久一直很顺：再试一次更高的档
+      qRetry++;
+      qCeil = Q_MAX;
+      qLocked = false;
+      qGood = 0;
+    }
+    return;
+  }
+
+  /* 轻微迟到：先做减法（关颗粒层），分辨率不动。
+     连着几轮都这样，就再往上试一次 —— 宁可试错也别停在偏低的一档。 */
+  liteOn();
+  qGood = 0;
+  if (++qMid >= 3 && DPR_TARGET < qCeil - 0.02){
+    qMid = 0;
+    DPR_TARGET = Math.min(qCeil, DPR_TARGET + Q_STEP);
+    resize();
+  }
+}
+
+/* =====================================================================
+   7. 主循环
+   ===================================================================== */
+function frame(now){
+  const tRender = performance.now();
+  const dt = Math.min((now - lastT) / 1000, 0.05);
+  lastT = now;
+  const t = (now - T0) / 1000;
+
+  if (phase !== _lastPhase){ _lastPhase = phase; _phaseAt = now; }
+
+  /* --- 状态推进 --- */
+  if (phase === 'born'){
+    bornP = Math.min(1, bornP + dt / BORN_SEC);
+    if (bornP >= 1) phase = 'galaxy';
+  } else if (phase === 'burst'){
+    burstP = Math.min(1, burstP + dt / BURST_SEC);
+    if (burstP >= 1){
+      phase = 'sky';
+      hint.textContent = '拖 动 旋 转 · 点 空 白 收 回';
+      hint.classList.remove('gone');
+      setTimeout(function(){ hint.classList.add('gone'); }, 4200);
+    }
+  } else if (phase === 'retract'){
+    retractP = Math.min(1, retractP + dt / RETRACT_SEC);
+    if (retractP >= 1){
+      phase = 'galaxy';
+      retractP = 0;
+      hint.textContent = '轻 触 ，让 星 河 散 开';
+      hint.classList.remove('gone');
+      setTimeout(function(){ hint.classList.add('gone'); }, 4200);
+    }
+  }
+  flash = Math.max(0, flash - dt * 2.2);
+
+  // 手电筒余晖
+  if (ptr.on){
+    ptr.fade = Math.min(1, ptr.fade + dt * 9);
+  } else {
+    ptr.fade = Math.max(0, ptr.fade - dt * 2.0);
+  }
+
+  // 帧率统计（调试用）
+  fpsN++; fpsAcc += dt;
+  if (fpsAcc >= 1){
+    if (window.__dbg) window.__dbg.fps = Math.round(fpsN / fpsAcc);
+    fpsN = 0; fpsAcc = 0;
+  }
+
+  /* 画质自适应：收集最近 24 帧的间隔，每 24 帧评估一次 */
+  if (now > 600 && dtN < Q_WIN){ dtBuf[dtN] = dt; workBuf[dtN] = perfWork; dtN++; }
+  if (dtN >= Q_WIN){
+    /* 正在切场 / 正在看卡片 —— 这两种情况别动分辨率 */
+    if (!viewing && now - _phaseAt > 300 &&
+        phase !== 'burst' && phase !== 'retract'){
+      qEval();
+    }
+    dtN = 0;
+  }
+
+  /* --- 时间缩放：看内容时整体放慢 5 倍，但不停止 --- */
+  const slowK = viewing ? 0.2 : 1;
+  const mdt = dt * slowK;
+  tSlow += mdt;
+
+  /* --- 旋转（可拖拽 + 惯性） --- */
+  let spd = 0.11;
+  if (phase === 'burst') spd = lerp(0.11, 0.26, easeOut(burstP));
+  else if (phase === 'sky') spd = 0.26;
+  else if (phase === 'retract') spd = lerp(0.26, 0.11, easeOut(retractP));
+
+  yaw += mdt * (spd + yawVel);
+  yawVel *= Math.exp(-3.2 * slowK * dt);
+  if (Math.abs(yawVel) < 0.002) yawVel = 0;
+
+  /* --- 倾角 --- */
+  tilt = phase === 'burst'   ? lerp(TILT_GALAXY, TILT_SKY, easeOut(burstP))
+       : phase === 'sky'     ? TILT_SKY
+       : phase === 'retract' ? lerp(TILT_SKY, TILT_GALAXY, easeOut(retractP))
+       : TILT_GALAXY;
+  tilt = clamp(tilt + userTilt, -1.35, 1.35);
+
+  /* --- 切场的"发力"：炸开时整片星空多甩一点，收回时倒着甩回来 --- */
+  const spinOff = phase === 'burst'   ? 0.62 * easeOut(burstP)
+                : phase === 'sky'     ? 0.62
+                : phase === 'retract' ? 0.62 * (1 - easeOut(retractP))
+                : 0;
+  /* 推镜：起手放大一点点再落回去，画面就有了"冲出去"的劲儿 */
+  const zP = phase === 'burst' ? burstP : phase === 'retract' ? retractP : 0;
+  const zoom = 1 + 0.085 * Math.sin(Math.PI * zP);
+
+  const ct = Math.cos(tilt), st = Math.sin(tilt);
+  const cyw = Math.cos(yaw + spinOff), syw = Math.sin(yaw + spinOff);
+
+  /* 看内容时场景被放慢 5 倍，隔帧画完全看不出（顺带救一下 backdrop-filter 的开销） */
+  _tick ^= 1;
+  if (viewing && _tick){ requestAnimationFrame(frame); return; }
+
+  /* --- 背景（预渲染贴图，1:1 贴上去） --- */
+  ctx.globalAlpha = 1;
+  ctx.drawImage(bgTex, 0, 0, W, H);
+
+  ctx.globalCompositeOperation = 'lighter';
+
+  const cx = W * 0.5, cyh = H * 0.5;
+
+  /* --- 星系阶段的整体可见度（生成时淡入、炸开时淡出） --- */
+  const galA = phase === 'sky' ? 0
+             : phase === 'burst' ? Math.max(0, 1 - burstP * 1.4)
+             : phase === 'retract' ? easeOut(retractP)
+             : phase === 'born' ? bornP
+             : 1;
+
+  /* --- 星空阶段的整体可见度（流星只在星空里飞） --- */
+  const skyA = phase === 'sky' ? 1
+             : phase === 'burst' ? easeOut(burstP)
+             : phase === 'retract' ? 1 - easeOut(retractP)
+             : 0;
+
+  /* --- 推镜 + 起手的那一下震屏：把整个场景包进 transform 里 --- */
+  ctx.save();
+  if (flash > 0.02){
+    const sh = flash * 5.5;
+    ctx.translate((Math.random() - 0.5) * sh, (Math.random() - 0.5) * sh);
+  }
+  if (zoom !== 1){
+    ctx.translate(cx, cyh);
+    ctx.scale(zoom, zoom);
+    ctx.translate(-cx, -cyh);
+  }
+
+  /* --- 整屏星云：铺满、无边界、缓慢漂移 ---
+     星空阶段也留一层薄雾，不然炸开后就是一块死黑，没有"深空"的纵深 */
+  const cloudA = Math.max(galA * 0.72, skyA * 0.50);
+  if (cloudA > 0.01 && cloudTex){
+    const ox = Math.sin(tSlow * 0.055) * W * 0.020;
+    const oy = Math.cos(tSlow * 0.042) * H * 0.016;
+    const sc = 1.04 + 0.030 * Math.sin(tSlow * 0.075);
+    const dw = W * 1.10 * sc;
+    const dh = H * 1.10 * sc;
+    ctx.globalAlpha = cloudA;
+    ctx.drawImage(cloudTex, (W - dw) / 2 + ox, (H - dh) / 2 + oy, dw, dh);
+    ctx.globalAlpha = 1;
+  }
+
+  /* --- 银河光带：把旋臂垫成一片雾 --- */
+  const nebFade = phase === 'sky' ? 0
+                : phase === 'burst' ? Math.max(0, 1 - burstP)
+                : phase === 'retract' ? easeOut(retractP)
+                : 1;
+  const nebA = Math.max(nebFade, skyA * 0.38);
+  if (nebA > 0.01){
+    ctx.save();
+    ctx.translate(cx, cyh);
+    ctx.scale(1, Math.cos(tilt));
+    ctx.globalAlpha = nebA;
+    ctx.drawImage(nebTex, -nebR, -nebR, nebR * 2, nebR * 2);
+    /* --- 近场浮尘 + 散景：跟着 3D 一起转，把空的地方填起来 --- */
+  if (fore.length){
+    const foreDim = focus ? 1 - 0.45 * focus.t : 1;
+    for (let i = 0; i < fore.length; i++){
+      const f = fore[i];
+      const ang = tSlow * f.vr * 60;
+      const ca2 = Math.cos(ang), sa2 = Math.sin(ang);
+      const wx = f.x * ca2 - f.z * sa2;
+      const wz = f.x * sa2 + f.z * ca2;
+
+      // 只跟水平旋转（yaw），不跟俯仰 —— 保证整屏均匀，不会被倾斜压到底部
+      const x2 = wx * cyw - wz * syw;
+      const z2 = wx * syw + wz * cyw;
+
+      const ez = z2 + CAM_Z;
+      if (ez < 0.28) continue;
+      const sc = FOCAL / ez;
+      const px = cx + x2 * sc * SCALE;
+      const py = cyh + f.y * sc * SCALE;
+      const rsz = f.sz * sc * SCALE * 2;
+      if (rsz < 1.2) continue;
+      if (px < -120 || px > W + 120 || py < -120 || py > H + 120) continue;
+
+      const tw = 0.78 + 0.22 * Math.sin(tSlow * 0.55 + f.ph);
+      ctx.globalAlpha = Math.min(1, f.a * tw * foreDim);
+      const spr = f.kind === 'bok'
+        ? (f.warm ? SPR_BOKEH_W : SPR_BOKEH)
+        : (f.warm ? SPR_GOLD : SPR_COOL);
+      ctx.drawImage(spr, px - rsz * 0.5, py - rsz * 0.5, rsz, rsz);
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  ctx.restore();
+    ctx.globalAlpha = 1;
+  }
+
+  /* --- 星系核心：暖色光晕 + 核球本体 --- */
+  const coreA = phase === 'sky' ? 0.0 : (phase === 'burst' ? 1 - burstP : 1);
+  if (coreA > 0.01){
+    // 盘面上的暖光晕：跟着盘面一起压扁
+    const cr = coreR * (0.88 + 0.12 * Math.sin(tSlow * 1.1));
+    ctx.save();
+    ctx.translate(cx, cyh);
+    ctx.scale(1, Math.max(0.34, Math.cos(tilt)));
+    ctx.globalAlpha = coreA;
+    ctx.drawImage(coreTex, -cr, -cr, cr * 2, cr * 2);
+    ctx.restore();
+
+    // 核球本体：一颗球，不压扁
+    const br = bulgeR * (1 + 0.035 * Math.sin(tSlow * 1.7));
+    ctx.globalAlpha = coreA * 0.96;
+    ctx.drawImage(bulgeTex, cx - br, cyh - br, br * 2, br * 2);
+  }
+
+  /* --- 盘面尘埃：旋臂的"雾"，画在星点下面 --- */
+  if (galA > 0.01 && dust.length){
+    for (let i = 0; i < dust.length; i++){
+      const d = dust[i];
+      const y1 = d.y * ct - d.z * st;
+      const z1 = d.y * st + d.z * ct;
+      const x2 = d.x * cyw - z1 * syw;
+      const z2 = d.x * syw + z1 * cyw;
+      const ez = z2 + CAM_Z;
+      if (ez < 0.30) continue;
+      const s = FOCAL / ez;
+      const px = cx + x2 * s * SCALE;
+      const py = cyh + y1 * s * SCALE;
+      if (px < -60 || px > W + 60 || py < -60 || py > H + 60) continue;
+      const rsz = d.rr * s * SCALE * 2;
+      ctx.globalAlpha = Math.min(1, d.a * galA *
+                         (0.85 + 0.15 * Math.sin(tSlow * 0.7 + d.ph)));
+      ctx.drawImage(d.warm ? SPR_GOLD : SPR_COOL, px - rsz * 0.5, py - rsz * 0.5, rsz, rsz);
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  /* --- 核球外围的球状星团 --- */
+  if (galA > 0.01){
+    for (let i = 0; i < halo.length; i++){
+      const h = halo[i];
+      h.ang += h.spd * mdt;
+      const ca = Math.cos(h.ang), sa = Math.sin(h.ang);
+      const wx = h.bx * ca - h.bz * sa;
+      const wz = h.bx * sa + h.bz * ca;
+      const wy = h.by;
+
+      const y1 = wy * ct - wz * st;
+      const z1 = wy * st + wz * ct;
+      const x2 = wx * cyw - z1 * syw;
+      const z2 = wx * syw + z1 * cyw;
+      const ez = z2 + CAM_Z;
+      if (ez < 0.30) continue;
+
+      const s = FOCAL / ez;
+      const px = cx + x2 * s * SCALE;
+      const py = cyh + y1 * s * SCALE;
+      const rsz = h.size * s * 5.2;
+      const dep = clamp01((CAM_Z + 0.85 - ez) / 1.7);
+      ctx.globalAlpha = Math.min(1, (0.26 + 0.44 * dep) * galA);
+      ctx.drawImage(SPR_COOL, px - rsz / 2, py - rsz / 2, rsz, rsz);
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  /* --- 中心亮球：绕着核心做球面旋绕（这是整个画面最亮的东西） --- */
+  if (galA > 0.01){
+    for (let i = 0; i < orbs.length; i++){
+      const o = orbs[i];
+      o.ang += o.spd * mdt;
+      const p3 = rotVec(o.vx, o.vy, o.vz, o.ax, o.ay, o.az, o.ang, _rot3);
+
+      const y1 = p3[1] * ct - p3[2] * st;
+      const z1 = p3[1] * st + p3[2] * ct;
+      const x2 = p3[0] * cyw - z1 * syw;
+      const z2 = p3[0] * syw + z1 * cyw;
+      const ez = z2 + CAM_Z;
+      if (ez < 0.35) continue;
+
+      const s = FOCAL / ez;
+      const px = cx + x2 * s * SCALE;
+      const py = cyh + y1 * s * SCALE;
+      if (px < -100 || px > W + 100 || py < -100 || py > H + 100) continue;
+
+      const pulse = 0.80 + 0.20 * Math.sin(tSlow * 2.2 + o.ph);
+      const rsz = o.size * s * 7 * pulse;
+      const a = (0.52 + 0.30 * pulse) * galA;
+
+      /* 尾迹：让它看起来真的是"在绕"，而不是随机闪烁的点 */
+      o.trail.push(px, py);
+      if (o.trail.length > 22) o.trail.splice(0, 2);
+      if (o.trail.length >= 6 && galA > 0.2){
+        ctx.globalAlpha = Math.min(1, a * 0.16);
+        ctx.strokeStyle = o.gold ? 'rgba(255,214,140,1)' : 'rgba(200,222,255,1)';
+        ctx.lineWidth = Math.max(0.8, rsz * 0.35);
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(o.trail[0], o.trail[1]);
+        for (let k = 2; k < o.trail.length; k += 2) ctx.lineTo(o.trail[k], o.trail[k + 1]);
+        ctx.stroke();
+      }
+
+      // 外圈大光晕
+      ctx.globalAlpha = Math.min(1, a * 0.24);
+      ctx.drawImage(SPR_WHITE, px - rsz * 2.6, py - rsz * 2.6, rsz * 5.2, rsz * 5.2);
+      // 本体
+      ctx.globalAlpha = Math.min(1, a);
+      ctx.drawImage(o.gold ? SPR_GOLD : SPR_WHITE, px - rsz, py - rsz, rsz * 2, rsz * 2);
+
+      // 十字星芒：只给一部分球，柔边贴图，不画硬线
+      if (o.flare && rsz > 3.5){
+        const FS = rsz * (o.gold ? 7.5 : 6.2);
+        ctx.globalAlpha = Math.min(1, a * (o.gold ? 0.55 : 0.40));
+        ctx.drawImage(SPR_FLARE, px - FS / 2, py - FS / 2, FS, FS);
+      }
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  /* --- 逐粒子 --- */
+  const dimF = focus ? 1 - 0.30 * focus.t : 1;
+  for (let i = 0; i < parts.length; i++){
+    const p = parts[i];
+
+    /* 当前位置 */
+    let x, y, z, vis;
+    if (phase === 'born'){
+      const e = easeOut(clamp01((bornP - p.bd * 0.45) / 0.55));
+      x = p.gx * e; y = p.gy * e; z = p.gz * e;
+      vis = e;
+    } else if (phase === 'galaxy'){
+      x = p.gx; y = p.gy; z = p.gz; vis = 1;
+    } else if (phase === 'burst'){
+      const e = easeOut(clamp01((burstP - p.bd * 0.32) / 0.68));
+      x = lerp(p.gx, p.sx, e);
+      y = lerp(p.gy, p.sy, e);
+      z = lerp(p.gz, p.sz, e);
+      vis = 1;
+    } else if (phase === 'retract'){
+      const e = easeOut(clamp01((retractP - p.bd * 0.32) / 0.68));
+      x = lerp(p.sx, p.gx, e);
+      y = lerp(p.sy, p.gy, e);
+      z = lerp(p.sz, p.gz, e);
+      vis = 1;
+    } else {
+      x = p.sx; y = p.sy; z = p.sz; vis = 1;
+    }
+
+    /* 投影：先绕 X 倾斜，再绕 Y 自转 */
+    const y1 = y * ct - z * st;
+    const z1 = y * st + z * ct;
+    const x2 = x * cyw - z1 * syw;
+    const z2 = x * syw + z1 * cyw;
+
+    const ez = z2 + CAM_Z;
+    if (ez < 0.22){ p.a = 0; continue; }
+    const s = FOCAL / ez;
+    const px = cx + x2 * s * SCALE;
+    const py = cyh + y1 * s * SCALE;
+
+    if (px < -80 || px > W + 80 || py < -80 || py > H + 80){ p.a = 0; continue; }
+
+    p.px = px; p.py = py; p.ez = ez;
+
+    /* 深度：近亮远暗 */
+    const depth = clamp01((CAM_Z + R_SKY + 0.35 - ez) / (2 * R_SKY + 0.7));
+
+    let a, rsz;
+    if (p.kind === 'photo'){
+      const pulse = 0.72 + 0.28 * Math.sin(tSlow * 1.5 + p.ph);
+      rsz = p.size * s * 6.4 * pulse;
+      a  = (0.86 + 0.14 * pulse) * (0.78 + 0.22 * depth);
+    } else if (p.kind === 'text'){
+      rsz = p.size * s * 4.6;
+      a  = 0.26 + 0.44 * depth;                  // 本来就暗
+    } else {
+      // 双频闪烁：单一正弦太"电子"，两个频率叠加更像真的在呼吸
+      const twk = 0.80 + 0.13 * Math.sin(tSlow * p.tw + p.ph)
+                       + 0.07 * Math.sin(tSlow * p.tw * 2.7 + p.ph * 1.7);
+      const bm = p.bright ? 1.5 : 1;
+      rsz = p.size * s * 6.0 * bm;
+      a  = (0.55 + 0.45 * depth) * twk;
+      if (p.bright) a = Math.min(1, a * 1.35);
+    }
+
+    a *= vis * dimF;
+
+    /* 手电筒照亮（带余晖） */
+    if (ptr.fade > 0.01){
+      const dx = px - ptr.x, dy = py - ptr.y;
+      const d2 = dx * dx + dy * dy;
+      if (d2 < ptr.r2){
+        const k = (1 - d2 / ptr.r2) * ptr.fade;
+        a = Math.min(1, a + k * 0.95);
+        rsz *= 1 + k * 0.9;
+      }
+    }
+
+    p.a = a; p.rs = rsz;
+
+    // 正在放大的那颗星交给 focus 层单独画，避免出现"分身"
+    if (focus && focus.p === p) continue;
+
+    if (a <= 0.004) continue;
+
+    /* 照片点：外面再套一圈光晕，让它在一堆星里跳出来 */
+    if (p.kind === 'photo'){
+      const big = rsz * 2.6;
+      ctx.globalAlpha = Math.min(1, a * 0.42);
+      ctx.drawImage(p.spr, px - big * 0.5, py - big * 0.5, big, big);
+    }
+
+    ctx.globalAlpha = a > 1 ? 1 : a;
+    ctx.drawImage(p.spr, px - rsz * 0.5, py - rsz * 0.5, rsz, rsz);
+
+    /* 高 DPI 屏上的关键一笔：
+       1~4px 的光斑贴图缩放后会被双线性插值糊掉，星点就看不清。
+       补一颗"设备像素级"的实心核 —— 用 fillRect 而不是 arc，便宜得多；
+       只给不暗的星画，否则整片星会变成白色小圆点，丢了层次。 */
+    if (p.kind === 'star' && a > 0.46){
+      const cr0 = rsz * 0.17;
+      const cr = cr0 < 0.30 ? 0.30 : (cr0 > 0.70 ? 0.70 : cr0);
+      ctx.globalAlpha = Math.min(1, a * 0.72);
+      ctx.fillStyle = 'rgba(' + p.tint + ',1)';
+      ctx.beginPath();
+      ctx.arc(px, py, cr, 0, 6.2832);   // 圆弧有抗锯齿；fillRect 会变成小方块
+      ctx.fill();
+    }
+
+    /* 亮星给一点点十字星芒：整片天会"碎钻"起来 */
+    if (p.kind === 'star' && p.bright && rsz > 2.7){
+      const FS = rsz * 5.5;
+      ctx.globalAlpha = Math.min(1, a * 0.12);
+      ctx.drawImage(SPR_FLARE, px - FS * 0.5, py - FS * 0.5, FS, FS);
+    }
+
+    /* 照片点 / 文字点：光环用贴图叠一圈柔的，不画硬圆（硬圆在星空里像气泡） */
+    if (p.kind !== 'star'){
+      const halo = rsz * (p.kind === 'photo' ? 3.6 : 3.0);
+      ctx.globalAlpha = Math.min(1, a * (p.kind === 'photo' ? 0.20 : 0.12));
+      ctx.drawImage(p.spr, px - halo / 2, py - halo / 2, halo, halo);
+    }
+  }
+
+  /* --- 流星（很久一颗，路过时才知道这星空是活的） --- */
+  ctx.globalAlpha = 1;
+  drawMeteor(dt, skyA);
+
+  /* --- 切场冲击波 --- */
+  if (phase === 'burst') drawShock(burstP, 1);
+  else if (phase === 'retract') drawShock(retractP, -1);
+
+  ctx.restore();
+
+  /* --- 被点开的那颗光点：整个光点放大成一团光源，收回时倒着塌回一点 --- */
+  if (focus){
+    if (viewing) focus.t = Math.min(1, focus.t + dt / 0.42);
+    else {
+      focus.t = Math.max(0, focus.t - dt / 0.30);
+      if (focus.t <= 0) focus = null;
+    }
+  }
+  if (focus){
+    const fp = focus.p;
+    const k  = focus.t;
+    const ko = easeOut(k);
+    const R  = lerp(Math.max(fp.rs || 8, 8), Math.min(W, H) * 0.26, ko);
+    const fx = lerp(fp.px, focus.tx, ko);
+    const fy = lerp(fp.py, focus.ty, ko);
+    const warm = fp.kind !== 'text';
+    const spr  = warm ? SPR_GOLD : SPR_COOL;
+    const cA   = warm ? '255,214,150' : '176,208,255';
+
+    // 大光晕：两层叠出"这是个光源"的感觉
+    ctx.globalAlpha = 0.26 * ko;
+    ctx.drawImage(spr, fx - R * 2.3, fy - R * 2.3, R * 4.6, R * 4.6);
+    ctx.globalAlpha = 0.52 * ko;
+    ctx.drawImage(spr, fx - R, fy - R, R * 2, R * 2);
+
+    // 白热的核心：展开过程中慢慢"化"开
+    const core = R * (0.80 - 0.45 * ko);
+    ctx.globalAlpha = 0.80 * (1 - ko * 0.58);
+    ctx.drawImage(SPR_WHITE, fx - core, fy - core, core * 2, core * 2);
+
+    // 三层错开的扩散光环
+    for (let i = 0; i < 2; i++){
+      const q = (k - i * 0.18) / (1 - i * 0.18);
+      if (q <= 0 || q >= 1) continue;
+      const rad = lerp(R * 0.55, R * (1.10 + i * 0.26), easeOut(q));
+      const al  = Math.sin(Math.PI * q) * (0.26 - i * 0.10);
+      if (al <= 0.01) continue;
+      glowRing(fx, fy, rad, cA, al, 1.2 - i * 0.3);
+    }
+
+    // 照片点：一圈慢慢转的四芒星，起来之后才露出来
+    if (warm && ko > 0.30){
+      ctx.save();
+      ctx.translate(fx, fy);
+      ctx.rotate(tSlow * 0.22);
+      const FS = R * 3.2;
+      ctx.globalAlpha = 0.11 * ko;
+      ctx.drawImage(SPR_FLARE, -FS * 0.5, -FS * 0.5, FS, FS);
+      ctx.restore();
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  ctx.globalAlpha = 1;
+  ctx.globalCompositeOperation = 'source-over';
+
+  /* --- 炸开白闪 --- */
+  if (flash > 0.01){
+    ctx.fillStyle = 'rgba(255,236,208,' + (flash * 0.15) + ')';
+    ctx.fillRect(0, 0, W, H);
+  }
+
+  // 空闲时才重建贴图
+  flushStatic();
+
+  // 本帧绘制耗时：自适应用它判断"是不是快到预算上限了"
+  perfWork = performance.now() - tRender;
+  if (window.__dbg){
+    window.__dbg.ms = window.__dbg.ms ? window.__dbg.ms * 0.9 + perfWork * 0.1 : perfWork;
+  }
+
+  requestAnimationFrame(frame);
+}
+
+/* =====================================================================
+   8. 交互
+   ===================================================================== */
+const card   = document.getElementById('card');
+const cardIn = card.querySelector('.card-in');
+const phEl   = document.getElementById('ph');
+const capEl  = document.getElementById('cap');
+const txtEl  = document.getElementById('txt');
+const idxEl  = document.getElementById('idx');
+const letter = document.getElementById('letter');
+const letterText = document.getElementById('letterText');
+const hint   = document.getElementById('hint');
+
+const GRADS = [
+  'linear-gradient(150deg,#1b2440,#0a0e1a)',
+  'linear-gradient(150deg,#2a1a26,#0e0a12)',
+  'linear-gradient(150deg,#172a28,#0a1212)',
+  'linear-gradient(150deg,#2b2214,#100d08)',
+  'linear-gradient(150deg,#211a33,#0c0a14)',
+  'linear-gradient(150deg,#262617,#0f0f0a)'
+];
+
+function photoPath(i){
+  return 'photos/' + String(i + 1).padStart(2, '0') + '.jpg';
+}
+
+/* 卡片中心对准被点的那颗星，并夹在屏幕内（含刘海/手势条安全区）；返回最终中心点 */
+function placeCard(px, py){
+  const cw = Math.min(W * 0.78, 310);
+  cardIn.style.width = cw + 'px';
+
+  // 量一次真实高度：照片区是 4:3 自适应，原来写死 0.62 倍会长边算错、贴边的卡被截
+  const ch = cardIn.offsetHeight || (cw * 0.75 + 150);
+
+  const pl = 12 + safeInset('l'), pr = 12 + safeInset('r');
+  const pt = 12 + safeInset('t'), pb = 12 + safeInset('b');
+  const x = clamp(px - cw / 2, pl, Math.max(pl, W - cw - pr));
+  const y = clamp(py - ch / 2, pt, Math.max(pt, H - ch - pb));
+  cardIn.style.left = x + 'px';
+  cardIn.style.top = y + 'px';
+  return { x: x + cw / 2, y: y + ch / 2 };
+}
+
+function openPhoto(i, p){
+  const w = PHOTO_WORDS[i] || { cap:'', txt:'' };
+  capEl.textContent = w.cap || ('第 ' + (i + 1) + ' 张');
+  txtEl.textContent = w.txt || '';
+  idxEl.textContent = String(i + 1).padStart(2, '0') + ' / ' +
+                      String(PHOTO_WORDS.length).padStart(2, '0');
+
+  // 先放占位，图能加载再换
+  phEl.style.background = GRADS[i % GRADS.length];
+  phEl.innerHTML = '<span class="phn">' + String(i + 1).padStart(2, '0') + '</span>';
+  const im = new Image();
+  im.onload = function(){
+    phEl.style.background = 'url(' + photoPath(i) + ') center/cover no-repeat';
+    phEl.innerHTML = '';
+  };
+  im.src = photoPath(i);
+
+  focusOn(p, placeCard(lastTouchX, lastTouchY));
+  // 先让光点放大，卡片稍晚一点浮出来
+  setTimeout(function(){ card.classList.add('show'); }, 200);
+  hint.classList.add('gone');
+}
+
+function openLetter(i, p){
+  // 让光点飞到屏幕正中，在文字背后当光源
+  focusOn(p, { x: W * 0.5, y: H * 0.5 });
+  letterText.textContent = TEXT_LINES[i] || '';
+  letter.classList.add('show');
+  hint.classList.add('gone');
+}
+
+/* 把那个光点局部放大、摘出来固定在卡片中心；星空不停止，整体放慢 5 倍 */
+function focusOn(p, target){
+  if (!p) return;
+  viewing = true;
+  focus = {
+    p: p, t: 0,
+    tx: target ? target.x : p.px,
+    ty: target ? target.y : p.py
+  };
+}
+
+function unfreeze(){
+  viewing = false;
+  // focus 不清空，让它在渲染里自己缩回去
+}
+
+function pickAt(x, y){
+  let best = null, bestScore = 1e9;
+  for (let i = 0; i < parts.length; i++){
+    const p = parts[i];
+    if (p.kind === 'star' || p.a <= 0.01) continue;
+    const dx = p.px - x, dy = p.py - y;
+    const d = Math.sqrt(dx * dx + dy * dy);
+    // 照片点判定宽一些，文字点窄一些
+    const tol = p.kind === 'photo' ? 46 : 40;
+    if (d > tol) continue;
+    const score = d + p.ez * 6;      // 近的优先
+    if (score < bestScore){ bestScore = score; best = p; }
+  }
+  return best;
+}
+
+let downX = 0, downY = 0, downT = 0, lastTouchX = 0, lastTouchY = 0;
+let dragging = false, dragLX = 0, dragLY = 0, dragVelX = 0;
+
+/* ---------------------------------------------------------------------
+   全屏：浏览器规定必须由用户手势触发。
+   坑：Chrome 对「手势」的判定比规范更严——在 pointerdown 里调 requestFullscreen
+   会被静默忽略（不报错、不进全屏）。必须等 pointerdown+pointerup 都完成，
+   也就是 click 事件里调才稳。
+   --------------------------------------------------------------------- */
+let fsDone = false;
+
+function isStandalone(){
+  return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ||
+         window.navigator.standalone === true;
+}
+
+function goFullscreen(){
+  if (fsDone || isStandalone()) return;
+  if (document.fullscreenElement || document.webkitFullscreenElement){ fsDone = true; return; }
+  const el = document.documentElement;
+  const req = el.requestFullscreen || el.webkitRequestFullscreen ||
+              el.webkitRequestFullScreen || el.msRequestFullscreen;
+  if (!req) return;
+  try {
+    const p = req.call(el, { navigationUI: 'hide' });
+    if (p && p.then) p.catch(function(){});
+  } catch (e) {}
+}
+
+document.addEventListener('fullscreenchange', function(){
+  if (document.fullscreenElement) fsDone = true;
+});
+document.addEventListener('webkitfullscreenchange', function(){
+  if (document.webkitFullscreenElement) fsDone = true;
+});
+
+/* 用 click（手势已完成）而不是 pointerdown */
+cv.addEventListener('click', function(){ goFullscreen(); });
+
+cv.addEventListener('pointerdown', function(e){
+  downX = e.clientX; downY = e.clientY;
+  downT = performance.now();
+  lastTouchX = e.clientX; lastTouchY = e.clientY;
+  ptr.on = true; ptr.x = e.clientX; ptr.y = e.clientY;
+  dragging = true; dragLX = e.clientX; dragLY = e.clientY; dragVelX = 0;
+  hint.classList.add('gone');
+});
+
+cv.addEventListener('pointermove', function(e){
+  ptr.on = true;
+  ptr.x = e.clientX; ptr.y = e.clientY;
+
+  if (!dragging || viewing) return;
+  const dx = e.clientX - dragLX;
+  const dy = e.clientY - dragLY;
+  dragLX = e.clientX; dragLY = e.clientY;
+
+  // 横向拖 → 转动；纵向拖 → 俯仰
+  yaw += dx * 0.0068;
+  userTilt = clamp(userTilt + dy * 0.0050, -1.05, 1.05);
+  dragVelX = dx * 0.0068 * 32;
+});
+
+window.addEventListener('pointerup', function(e){
+  ptr.on = false;
+  dragging = false;
+  if (Math.abs(dragVelX) > 0.06 && !viewing) yawVel = dragVelX;
+
+  if (viewing) return;                                  // 正在看内容时只响应关闭
+  if (performance.now() - downT > 600) return;          // 长按不算点击
+  const dx = e.clientX - downX, dy = e.clientY - downY;
+  if (dx * dx + dy * dy > 24 * 24) return;              // 拖过就不算点击
+
+  if (phase === 'galaxy'){
+    startBurst();
+    return;
+  }
+  if (phase === 'sky'){
+    const hit = pickAt(e.clientX, e.clientY);
+    if (hit){
+      if (hit.kind === 'photo') openPhoto(hit.idx, hit);
+      else openLetter(hit.idx, hit);
+    } else {
+      startRetract();                                   // 点空白：收回成星系
+    }
+  }
+});
+
+function startBurst(){
+  phase = 'burst';
+  burstP = 0;
+  flash = 1;
+  userTilt = 0;
+  yawVel = 0;
+}
+
+function startRetract(){
+  phase = 'retract';
+  retractP = 0;
+  flash = 0.45;
+  userTilt = 0;
+  yawVel = 0;
+}
+
+/* 触摸离开：熄灭手电筒 */
+cv.addEventListener('pointercancel', function(){ ptr.on = false; });
+
+/* 关闭 */
+function closeCard(){
+  card.classList.remove('show');
+  unfreeze();
+}
+function closeLetter(){
+  letter.classList.remove('show');
+  unfreeze();
+}
+document.getElementById('close').addEventListener('click', closeCard);
+card.addEventListener('pointerdown', function(e){
+  if (e.target === card) closeCard();
+});
+letter.addEventListener('pointerdown', closeLetter);
+
+/* =====================================================================
+   9. 启动
+   ===================================================================== */
+/* 地址栏伸缩 / 旋转 / 分屏都会触发 resize：合并到下一帧，且尺寸没真变就不重建贴图 */
+window.addEventListener('resize', queueResize);
+window.addEventListener('orientationchange', function(){
+  setTimeout(function(){ resize(); }, 280);
+});
+if (window.visualViewport){
+  window.visualViewport.addEventListener('resize', queueResize);
+}
+
+// 画质开关：?low=1 老手机强制低清；?dpr=2.5 手动指定渲染像素比
+try {
+  const qs = new URLSearchParams(location.search);
+  if (qs.get('low') === '1'){ DPR_TARGET = 1.0; qLocked = true; }
+  const d = parseFloat(qs.get('dpr'));
+  if (isFinite(d) && d > 0){ DPR_TARGET = Math.min(3, d); qLocked = true; }
+  if (qs.get('high') === '1'){ DPR_TARGET = Math.min(DEV_DPR, 3); qLocked = true; }
+} catch (e) {}
+
+resize();
+buildStatic(true);          // 首屏必须马上有贴图
+buildParts();
+buildOrbs();
+buildHalo();
+buildDust();
+buildFore();
+
+// 调试钩子（截图脚本用，不影响正常使用）
+window.__dbg = { parts: parts, get phase(){ return phase; },
+                 get q(){ return { dpr: DPR_TARGET, ceil: qCeil, locked: qLocked }; } };
+
+// 演示/截图用：?phase=sky 直接看星空，?phase=galaxy 停在星系
+try {
+  const q = new URLSearchParams(location.search).get('phase');
+  if (q === 'sky'){
+    phase = 'sky'; bornP = 1; burstP = 1;
+    hint.textContent = '拖 动 旋 转 · 点 空 白 收 回';
+  } else if (q === 'galaxy'){
+    phase = 'galaxy'; bornP = 1;
+  }
+} catch (e) {}
+
+requestAnimationFrame(frame);
+
+})();
+</script>
+</body>
+</html>
