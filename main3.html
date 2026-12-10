@@ -23,8 +23,8 @@
   }
   @keyframes photoSway{
     0%,100%{ transform:scale(1) rotate(0deg); }
-    33%    { transform:scale(1.008) rotate(-0.35deg); }
-    66%    { transform:scale(1.006) rotate(0.25deg); }
+    33%    { transform:scale(1.012) rotate(-0.75deg); }
+    66%    { transform:scale(1.008) rotate(0.55deg); }
   }
 
   /* ═══════ 星轨层（叠加旋转） ═══════ */
@@ -62,8 +62,6 @@
       drop-shadow(0 2px 4px rgba(0,0,0,.35));
     transform:translateX(0) rotate(var(--rot,0deg)) skewX(var(--skx,0deg));
     will-change:transform;
-    animation: isleFloat var(--spd, 7s) ease-in-out infinite;
-    animation-delay: var(--delay, 0s);
   }
 
   /* 内层：真正的玻璃 */
@@ -123,11 +121,11 @@
   }
 
   /* 形状：每个方块倾斜角度、宽度都不同 */
-  .isle:nth-child(1){ width:88%;  --skx:-4.5deg; --amp:6px;  --spd:6.4s;  --dx:3px;  }
-  .isle:nth-child(2){ width:100%; --skx: 3.0deg; --amp:8px;  --spd:7.8s;  --dx:-4px; }
-  .isle:nth-child(3){ width:74%;  --skx:-2.4deg; --amp:5px;  --spd:5.6s;  --dx:2px;  }
-  .isle:nth-child(4){ width:94%;  --skx: 4.2deg; --amp:7px;  --spd:8.6s;  --dx:-3px; }
-  .isle:nth-child(5){ width:82%;  --skx:-3.2deg; --amp:9px;  --spd:6.9s;  --dx:4px;  }
+  .isle:nth-child(1){ width:88%;  --skx:-4.5deg; --amp:11px; --spd:5.6s;  --dx:5px;  }
+  .isle:nth-child(2){ width:100%; --skx: 3.0deg; --amp:14px; --spd:7.2s;  --dx:-7px; }
+  .isle:nth-child(3){ width:74%;  --skx:-2.4deg; --amp:9px;  --spd:4.8s;  --dx:4px;  }
+  .isle:nth-child(4){ width:94%;  --skx: 4.2deg; --amp:13px; --spd:8.0s;  --dx:-6px; }
+  .isle:nth-child(5){ width:82%;  --skx:-3.2deg; --amp:15px; --spd:6.4s;  --dx:8px;  }
 
   .isle:active .glass{
     background:linear-gradient(148deg, rgba(255,180,222,.20), rgba(180,120,170,.12));
@@ -199,6 +197,47 @@
 <script>
 (function () {
   'use strict';
+
+
+  /* ══════════════════════════════════════
+     方块漂浮（JS 驱动，每个不同）
+     ══════════════════════════════════════ */
+  (function () {
+    const els = Array.from(document.querySelectorAll('.isle'));
+    if (!els.length) return;
+
+    const items = els.map((el, i) => {
+      const cs = getComputedStyle(el);
+      const rot = parseFloat(el.style.getPropertyValue('--rot')) || 0;
+      const skx = parseFloat(el.style.getPropertyValue('--skx')) || 0;
+      return {
+        el,
+        rot,
+        skx,
+        // 每个方块的漂浮参数都不同
+        ampY: 7 + (i % 3) * 3.5,        // 7 / 10.5 / 14
+        ampX: 3 + (i % 2) * 2.5,        // 3 / 5.5
+        spd: 0.34 + i * 0.06,           // 频率错开
+        ph: i * 1.27,
+        rotAmp: 0.5 + (i % 2) * 0.4
+      };
+    });
+
+    function loop(t) {
+      const ms = t * 0.001;
+      for (const it of items) {
+        const dy = Math.sin(ms * it.spd + it.ph) * it.ampY;
+        const dx = Math.cos(ms * it.spd * 0.63 + it.ph * 1.4) * it.ampX;
+        const dr = Math.sin(ms * it.spd * 0.8 + it.ph) * it.rotAmp;
+        it.el.style.transform =
+          'translate(' + dx.toFixed(2) + 'px,' + dy.toFixed(2) + 'px) ' +
+          'rotate(' + (it.rot + dr).toFixed(2) + 'deg) ' +
+          'skewX(' + it.skx + 'deg)';
+      }
+      requestAnimationFrame(loop);
+    }
+    requestAnimationFrame(loop);
+  })();
 
   const cv = document.getElementById('sky');
   const ctx = cv.getContext('2d');
