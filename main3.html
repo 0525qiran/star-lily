@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>风雨兰</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{width:100%;height:100%;overflow:hidden;background:#03040a}
+  body{position:fixed;inset:0;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
+
+  /* ═══════ 底图：风雨兰剪影 ═══════
+     整体极轻微摆动 = 花在动；origin 放在右下（花的位置）
+  */
+  #photo{
+    position:absolute; inset:0; z-index:0;
+    background:url('assets/lily-ref.jpg') 68% center / cover no-repeat;
+    transform-origin: 78% 88%;
+    animation: photoSway 9s ease-in-out infinite;
+  }
+  @media (min-width:768px){
+    #photo{ background-position:center center; transform-origin: 62% 90%; }
+  }
+  @keyframes photoSway{
+    0%,100%{ transform:scale(1) rotate(0deg); }
+    33%    { transform:scale(1.008) rotate(-0.35deg); }
+    66%    { transform:scale(1.006) rotate(0.25deg); }
+  }
+
+  /* ═══════ 星轨层（叠加旋转） ═══════ */
+  #sky{ position:absolute; inset:0; z-index:1; display:block; }
+
+  /* ═══════ 暗角 ═══════ */
+  #veil{
+    position:absolute; inset:0; z-index:2; pointer-events:none;
+    background:
+      radial-gradient(ellipse 115% 90% at 62% 52%, rgba(3,4,10,0) 30%, rgba(3,4,10,.50) 76%, rgba(3,4,10,.86) 100%),
+      linear-gradient(90deg, rgba(3,4,10,.72) 0%, rgba(3,4,10,.25) 26%, rgba(3,4,10,0) 44%);
+  }
+
+  /* ═══════ 方块：左侧竖排，玻璃质感，不规则边 ═══════ */
+  #isles{
+    position:absolute; left:0; top:0; bottom:0; z-index:5;
+    width:44%; min-width:150px; max-width:210px;
+    display:flex; flex-direction:column; justify-content:center;
+    align-items:flex-start;
+    gap:3.2vh;
+    padding-left:max(14px, 3.6vw);
+    padding-top:calc(env(safe-area-inset-top,0px) + 3vh);
+    padding-bottom:calc(env(safe-area-inset-bottom,0px) + 3vh);
+    pointer-events:none;
+  }
+
+  /* 每个方块形状不同：斜切角、宽窄、旋转都不一样 */
+  .isle{
+    position:relative;
+    pointer-events:auto;
+    align-self: flex-start;
+    display:block;
+    filter:
+      drop-shadow(0 14px 30px rgba(0,0,0,.55))
+      drop-shadow(0 2px 4px rgba(0,0,0,.35));
+    transform:translateX(0) rotate(var(--rot,0deg)) skewX(var(--skx,0deg));
+    will-change:transform;
+    animation: isleFloat var(--spd, 7s) ease-in-out infinite;
+    animation-delay: var(--delay, 0s);
+  }
+
+  /* 内层：真正的玻璃 */
+  .glass{
+    position:relative;
+    transform:skewX(calc(-1 * var(--skx,0deg)));
+    padding:16px 16px 15px 19px;
+    background:
+      linear-gradient(138deg,
+        rgba(96,132,196,.30) 0%,
+        rgba(56,58,130,.24) 34%,
+        rgba(28,34,78,.26) 62%,
+        rgba(96,60,110,.22) 100%);
+    backdrop-filter:blur(18px) saturate(1.45);
+    -webkit-backdrop-filter:blur(18px) saturate(1.45);
+    border-radius:18px 6px 20px 8px;
+    overflow:hidden;
+  }
+  /* 每个方块的圆角也不同 */
+  .isle:nth-child(1) .glass{ border-radius:22px 5px 16px 10px; }
+  .isle:nth-child(2) .glass{ border-radius:8px 22px 10px 18px; }
+  .isle:nth-child(3) .glass{ border-radius:18px 8px 22px 6px; }
+  .isle:nth-child(4) .glass{ border-radius:6px 20px 8px 22px; }
+  .isle:nth-child(5) .glass{ border-radius:20px 10px 18px 8px; }
+  
+  /* 渐变边框：冷蓝 → 粉紫 → 冷蓝 */
+  .glass::before{
+    content:'';
+    position:absolute; inset:0;
+    border-radius:inherit;
+    padding:1.2px;
+    background:linear-gradient(135deg,
+      rgba(175,210,255,.75) 0%,
+      rgba(255,175,225,.45) 38%,
+      rgba(140,175,255,.18) 62%,
+      rgba(175,210,255,.55) 100%);
+    -webkit-mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    -webkit-mask-composite:xor;
+    mask-composite:exclude;
+    pointer-events:none;
+    z-index:2;
+  }
+  /* 斜切高光 + 内阴影 */
+  .glass::after{
+    content:''; position:absolute; inset:0;
+    background:linear-gradient(118deg,
+      rgba(255,255,255,.16) 0%,
+      rgba(255,255,255,.05) 26%,
+      rgba(255,255,255,0) 46%);
+    box-shadow:
+      inset 0 1px 0 rgba(255,255,255,.22),
+      inset 0 -20px 34px rgba(0,8,24,.34);
+    pointer-events:none;
+    z-index:1;
+  }
+
+  /* 形状：每个方块倾斜角度、宽度都不同 */
+  .isle:nth-child(1){ width:88%;  --skx:-4.5deg; --amp:6px;  --spd:6.4s;  --dx:3px;  }
+  .isle:nth-child(2){ width:100%; --skx: 3.0deg; --amp:8px;  --spd:7.8s;  --dx:-4px; }
+  .isle:nth-child(3){ width:74%;  --skx:-2.4deg; --amp:5px;  --spd:5.6s;  --dx:2px;  }
+  .isle:nth-child(4){ width:94%;  --skx: 4.2deg; --amp:7px;  --spd:8.6s;  --dx:-3px; }
+  .isle:nth-child(5){ width:82%;  --skx:-3.2deg; --amp:9px;  --spd:6.9s;  --dx:4px;  }
+
+  .isle:active .glass{
+    background:linear-gradient(148deg, rgba(255,180,222,.20), rgba(180,120,170,.12));
+  }
+
+  .isle .nm{
+    position:relative; z-index:3;
+    font-size:14.5px; letter-spacing:.24em; text-indent:.24em;
+    color:rgba(236,244,255,.96);
+    text-shadow:0 1px 6px rgba(0,0,0,.6);
+  }
+  .isle .ds{
+    position:relative; z-index:3;
+    margin-top:6px;
+    font-size:8.5px; letter-spacing:.04em; line-height:1.6;
+    color:rgba(180,205,245,.42);
+  }
+  .isle .dot{
+    position:absolute; z-index:3; right:11px; top:13px;
+    width:4px; height:4px; border-radius:50%;
+    background:rgba(255,180,225,.8);
+    box-shadow:0 0 8px rgba(255,160,215,.9);
+  }
+
+  /* 宽屏：方块在最左，风雨兰在右 */
+  @media (min-width:768px){
+    #isles{
+      width:30%; max-width:300px;
+      padding-left:6vw;
+      gap:3.6vh;
+    }
+    .isle{ padding:18px 18px 17px 22px; border-radius:26px 9px 24px 11px; }
+    .isle .nm{ font-size:16px; }
+    .isle .ds{ font-size:9.5px; }
+  }
+
+  /* 超高屏：让方块别挤 */
+  @media (max-height:700px){
+    #isles{ gap:2.2vh; }
+    .isle{ padding:11px 12px 10px 15px; }
+    .isle .nm{ font-size:13px; }
+  }
+</style>
+</head>
+<body>
+
+<div id="photo"></div>
+<canvas id="sky"></canvas>
+<div id="veil"></div>
+
+<div id="isles">
+  <div class="isle" data-go="bag"    style="--rot:-2.6deg; --delay:0s">
+    <div class="glass"><div class="nm">行 囊</div><div class="ds">链接 · 图文 · 文件</div><div class="dot"></div>
+  </div></div>
+  <div class="isle" data-go="letter" style="--rot:1.8deg; --delay:-1.4s">
+    <div class="glass"><div class="nm">信 纸</div><div class="ds">我的 · 她的</div><div class="dot"></div>
+  </div></div>
+  <div class="isle" data-go="mood"   style="--rot:-1.4deg; --delay:-2.8s">
+    <div class="glass"><div class="nm">动 态</div><div class="ds">今天</div><div class="dot"></div>
+  </div></div>
+  <div class="isle" data-go="bloom"  style="--rot:2.4deg; --delay:-4.2s">
+    <div class="glass"><div class="nm">花 期</div><div class="ds">纪念日 · 约定</div><div class="dot"></div>
+  </div></div>
+  <div class="isle" data-go="memory" style="--rot:-2.0deg; --delay:-5.6s">
+    <div class="glass"><div class="nm">记 忆</div><div class="ds">星 河</div><div class="dot"></div>
+  </div></div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  const cv = document.getElementById('sky');
+  const ctx = cv.getContext('2d');
+  let W = 0, H = 0, DPR = Math.min(window.devicePixelRatio || 1, 2);
+
+  /* ═══════ 星轨：同心圆弧，绕上方北天极 ═══════ */
+  let arcs = [];
+  let spin = 0;
+
+  function makeArcs() {
+    arcs = [];
+    const baseR = Math.max(W, H);
+    for (let i = 0; i < 16; i++) {
+      const t = i / 16;
+      arcs.push({
+        r: baseR * (0.62 + t * 1.05),
+        a0: Math.random() * Math.PI * 2,
+        len: 0.22 + Math.random() * 0.42,
+        w: 0.5 + Math.random() * 1.5,
+        alpha: 0.04 + Math.random() * 0.10,   // 比之前淡，因为图里已有星轨
+        warm: Math.random() < 0.10
+      });
+    }
+  }
+
+  let dust = [];
+  function makeDust() {
+    dust = [];
+    const n = Math.round(Math.min(120, (W * H) / 6200));
+    for (let i = 0; i < n; i++) {
+      dust.push({
+        x: Math.random() * W,
+        y: Math.random() * H * 0.6,
+        sz: 0.4 + Math.random() * 0.9,
+        ph: Math.random() * Math.PI * 2,
+        a: 0.08 + Math.random() * 0.24
+      });
+    }
+  }
+
+  function resize() {
+    W = window.innerWidth; H = window.innerHeight;
+    cv.width = W * DPR; cv.height = H * DPR;
+    cv.style.width = W + 'px'; cv.style.height = H + 'px';
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    makeArcs(); makeDust();
+  }
+
+  function draw(t) {
+    const ms = t * 0.001;
+    ctx.clearRect(0, 0, W, H);
+
+    const px = W * 0.5;
+    const py = -H * 0.50;
+
+    ctx.globalCompositeOperation = 'lighter';
+
+    spin += 0.00005;
+    for (const a of arcs) {
+      const start = a.a0 + spin * 1000;
+      ctx.strokeStyle = a.warm
+        ? 'rgba(255,228,198,' + a.alpha.toFixed(3) + ')'
+        : 'rgba(188,218,255,' + a.alpha.toFixed(3) + ')';
+      ctx.lineWidth = a.w;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.arc(px, py, a.r, start, start + a.len);
+      ctx.stroke();
+    }
+
+    for (const d of dust) {
+      const tw = 0.4 + 0.6 * Math.sin(ms * 1.5 + d.ph);
+      ctx.fillStyle = 'rgba(215,232,255,' + (d.a * tw).toFixed(3) + ')';
+      ctx.beginPath();
+      ctx.arc(d.x, d.y, d.sz, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    ctx.globalCompositeOperation = 'source-over';
+    requestAnimationFrame(draw);
+  }
+
+  window.addEventListener('resize', resize);
+  resize();
+  requestAnimationFrame(function (t) { draw(t); });
+})();
+</script>
+</body>
+</html>

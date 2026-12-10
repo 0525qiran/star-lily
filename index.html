@@ -120,10 +120,222 @@
   @media (prefers-reduced-motion: reduce){
     #card,#card .card-in,#letter,#letter .line,#hint{transition-duration:.01s}
   }
+
+  /* ═══════════════════════════════════════════
+     第二块卡 · 窗口框架
+     风格：冷银蓝 + 风雨兰粉，玻璃质感
+     ═══════════════════════════════════════════ */
+
+  /* 右上角菜单按钮 */
+  #menuBtn{
+    position:fixed; z-index:40;
+    right:16px; top:calc(env(safe-area-inset-top,0px) + 16px);
+    width:44px; height:44px; border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+    background:rgba(12,16,28,.5);
+    border:1px solid rgba(190,215,255,.18);
+    backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px);
+    color:rgba(220,235,255,.72);
+    font-size:17px;
+    transition:all .3s cubic-bezier(.2,.8,.3,1);
+  }
+  #menuBtn:active{ transform:scale(.9); background:rgba(190,215,255,.16) }
+  #menuBtn.hide{ opacity:0; pointer-events:none; transform:scale(.8) }
+
+  /* 窗口容器 */
+  #shell{
+    position:fixed; inset:0; z-index:50;
+    opacity:0; pointer-events:none;
+    transition:opacity .55s ease;
+    background:#05070e;
+  }
+  #shell.on{ opacity:1; pointer-events:auto }
+
+  /* 窗口通用 */
+  .win{
+    position:absolute; inset:0;
+    display:flex; flex-direction:column;
+    opacity:0; pointer-events:none;
+    transform:translateY(14px);
+    transition:opacity .45s ease, transform .45s cubic-bezier(.2,.8,.3,1);
+    background:
+      radial-gradient(ellipse 120% 60% at 50% 0%, rgba(30,42,72,.55) 0%, rgba(5,7,14,0) 60%),
+      #05070e;
+    overflow:hidden;
+  }
+  .win.on{ opacity:1; pointer-events:auto; transform:none }
+
+  /* 窗口顶栏 */
+  .win-bar{
+    flex:0 0 auto;
+    display:flex; align-items:center; gap:14px;
+    padding:calc(env(safe-area-inset-top,0px) + 18px) 20px 14px;
+    background:linear-gradient(180deg, rgba(5,7,14,.9) 0%, rgba(5,7,14,0) 100%);
+    position:relative; z-index:3;
+  }
+  .win-back{
+    width:36px; height:36px; flex:0 0 auto;
+    display:flex; align-items:center; justify-content:center;
+    border-radius:50%;
+    border:1px solid rgba(190,215,255,.16);
+    color:rgba(210,228,255,.7); font-size:15px;
+    transition:all .25s;
+  }
+  .win-back:active{ background:rgba(190,215,255,.12); transform:scale(.94) }
+  .win-title{
+    flex:1;
+    font-size:13px; letter-spacing:.42em; text-indent:.42em;
+    color:rgba(220,236,255,.78);
+    font-family:"Songti SC","STSong",serif;
+  }
+  .win-act{
+    flex:0 0 auto;
+    padding:7px 15px; border-radius:999px;
+    font-size:11.5px; letter-spacing:.14em;
+    color:rgba(210,232,255,.86);
+    border:1px solid rgba(190,215,255,.22);
+    background:rgba(190,215,255,.06);
+    transition:all .25s;
+  }
+  .win-act:active{ transform:scale(.95); background:rgba(190,215,255,.16) }
+
+  /* 窗口内容 */
+  .win-body{
+    flex:1 1 auto; min-height:0;
+    overflow-y:auto; -webkit-overflow-scrolling:touch;
+    padding:6px 20px calc(env(safe-area-inset-bottom,0px) + 40px);
+  }
+
+  /* 空态 */
+  .win-empty{
+    margin-top:22vh; text-align:center;
+    color:rgba(200,220,250,.22);
+    font-size:12px; letter-spacing:.26em;
+  }
+  .win-empty .big{
+    font-size:28px; margin-bottom:16px; opacity:.42;
+  }
+
+  /* ===== 星级菜单（点菜单按钮后浮出的窗口选择） ===== */
+  #launcher{
+    position:fixed; inset:0; z-index:45;
+    display:flex; align-items:center; justify-content:center;
+    background:rgba(3,5,10,.72);
+    backdrop-filter:blur(18px); -webkit-backdrop-filter:blur(18px);
+    opacity:0; pointer-events:none;
+    transition:opacity .45s ease;
+  }
+  #launcher.on{ opacity:1; pointer-events:auto }
+  .l-grid{
+    display:grid;
+    grid-template-columns:repeat(2, 1fr);
+    gap:14px;
+    padding:0 26px;
+    width:100%; max-width:420px;
+    transform:translateY(16px);
+    transition:transform .5s cubic-bezier(.2,.8,.3,1);
+  }
+  #launcher.on .l-grid{ transform:none }
+  .l-item{
+    position:relative;
+    padding:22px 18px 20px;
+    border-radius:16px;
+    background:rgba(14,20,34,.55);
+    border:1px solid rgba(190,215,255,.12);
+    backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px);
+    transition:all .28s cubic-bezier(.2,.8,.3,1);
+    overflow:hidden;
+  }
+  .l-item::before{
+    content:''; position:absolute; left:0; right:0; top:0; height:1px;
+    background:linear-gradient(90deg, transparent, rgba(210,230,255,.28), transparent);
+  }
+  .l-item:active{ transform:scale(.96); border-color:rgba(200,225,255,.35) }
+  .l-item .cn{
+    font-size:15px; letter-spacing:.28em; text-indent:.28em;
+    color:rgba(225,238,255,.9);
+    margin-bottom:7px;
+  }
+  .l-item .cd{
+    font-size:10px; letter-spacing:.08em;
+    color:rgba(190,212,248,.34);
+  }
+  .l-item .pip{
+    position:absolute; right:16px; bottom:14px;
+    width:5px; height:5px; border-radius:50%;
+    background:rgba(255,190,225,.55);
+    box-shadow:0 0 10px rgba(255,170,215,.6);
+  }
+
+  /* ===== z-index 修正：UI 必须在星系之上 ===== */
+  #c{ z-index:0 !important; }
+  #menuBtn{ z-index:120 !important; }
+  #launcher{ z-index:110 !important; }
+  #shell{ z-index:100 !important; }
+  #hint{ z-index:5 !important; }
+
+  /* ═══ 切入逻辑：◈ 默认不出现，关掉照片/信之后才出现 ═══ */
+  #menuBtn{ display:none !important; }
+  #menuBtn.show{ display:flex !important; }
+
+  /* ═══════════════════════════════════════════
+     惊艳感增强（纯 CSS，不增加粒子）
+     ═══════════════════════════════════════════ */
+
+  /* 1. 色彩增强：更艳、对比更强 */
+  #c{
+    filter: saturate(1.28) contrast(1.10) brightness(1.06);
+    transform-origin: 50% 48%;
+    animation: camBreathe 11s ease-in-out infinite;
+    will-change: transform;
+  }
+
+  /* 2. 镜头呼吸：极缓慢的推拉 */
+  @keyframes camBreathe{
+    0%, 100% { transform: scale(1); }
+    50%      { transform: scale(1.022); }
+  }
+
+  /* 3. 暗角加深：让中心更亮 */
+  body::after{
+    content:'';
+    position:fixed; inset:0; z-index:3;
+    pointer-events:none;
+    background: radial-gradient(ellipse 95% 85% at 50% 48%,
+      rgba(0,0,0,0) 42%, rgba(0,0,0,.35) 78%, rgba(0,0,0,.72) 100%);
+    mix-blend-mode: multiply;
+  }
+
+  /* 4. 顶部一抹冷光（画面上扬的感觉） */
+  body::before{
+    content:'';
+    position:fixed; left:0; right:0; top:0; height:28%;
+    z-index:2; pointer-events:none;
+    background: linear-gradient(180deg,
+      rgba(120,160,255,.10) 0%, rgba(120,160,255,.03) 45%, rgba(120,160,255,0) 100%);
+    mix-blend-mode: screen;
+  }
+
+  /* ═══ 辉光层（低分辨率 + 模糊 + 叠加）═══ */
+  #glow{
+    position:fixed; inset:0; z-index:1;
+    width:100%; height:100%;
+    pointer-events:none;
+    filter: blur(4px) saturate(1.25) brightness(1.10);
+    opacity: .30;
+  }
+  #c{ position:relative; z-index:2; }
+  body::after{ z-index:4; }
+  body::before{ z-index:3; }
+
+  /* 性能模式：地址加 ?lite=1 */
+  body.lite #glow{ display:none !important; }
+  body.lite #c{ filter:saturate(1.18) contrast(1.06) !important; }
 </style>
 </head>
 <body>
 <canvas id="c"></canvas>
+<canvas id="glow"></canvas>
 <div class="vig"></div>
 <div class="grain"></div>
 <div id="hint">轻 触 ，让 星 河 散 开</div>
@@ -202,7 +414,11 @@ const RETRACT_SEC = 1.8;    // 收回时长
 /* =====================================================================
    3. 画布
    ===================================================================== */
+if (location.search.indexOf('lite=1') !== -1) document.body.classList.add('lite');
 const cv = document.getElementById('c');
+const _glowCv = document.getElementById('glow');
+const _glowCtx = _glowCv ? _glowCv.getContext('2d') : null;
+let _glowTick = 0;
 /* alpha:false：画布不透明，合成更快、黑也更纯（我们每帧都铺满背景） */
 const ctx = cv.getContext('2d', { alpha: false });
 let W = 0, H = 0, DPR = 1, SCALE = 200;
@@ -682,7 +898,7 @@ function spawnMeteor(){
   meteor.y  = H * rnd(0.05, 0.36);
   meteor.vx = (left ? -1 : 1) * sp * Math.cos(ang);
   meteor.vy = sp * Math.sin(ang);
-  meteor.len  = Math.min(W, H) * rnd(0.18, 0.32);
+  meteor.len  = Math.min(W, H) * rnd(0.28, 0.48);
   meteor.dur  = rnd(1.0, 1.7);
   meteor.t    = 0;
   meteor.on   = true;
@@ -725,7 +941,7 @@ function drawMeteor(dt, galA){
 
   meteor.t += dt;
   const k = meteor.t / meteor.dur;
-  if (k >= 1){ meteor.on = false; meteor.next = 2.6 + Math.random() * 3.4; return; }
+  if (k >= 1){ meteor.on = false; meteor.next = 1.5 + Math.random() * 2.2; return; }
 
   const x = meteor.x + meteor.vx * meteor.t;
   const y = meteor.y + meteor.vy * meteor.t;
@@ -739,7 +955,7 @@ function drawMeteor(dt, galA){
   g.addColorStop(0.30, 'rgba(188,214,255,' + (0.32 * fade) + ')');
   g.addColorStop(1,    'rgba(120,160,255,0)');
   ctx.strokeStyle = g;
-  ctx.lineWidth = 1.5;
+  ctx.lineWidth = 2.4;
   ctx.lineCap = 'round';
   ctx.beginPath();
   ctx.moveTo(x, y);
@@ -747,8 +963,8 @@ function drawMeteor(dt, galA){
   ctx.stroke();
 
   // 头部一小团柔光，比单纯的点更有"划过去"的感觉
-  const hg = 9;
-  ctx.globalAlpha = 0.30 * fade;
+  const hg = 12;
+  ctx.globalAlpha = 0.55 * fade;
   ctx.drawImage(SPR_COOL, x - hg, y - hg, hg * 2, hg * 2);
   ctx.globalAlpha = 0.95 * fade;
   ctx.fillStyle = 'rgba(255,252,244,1)';
@@ -1524,6 +1740,20 @@ function frame(now){
 
   // 本帧绘制耗时：自适应用它判断"是不是快到预算上限了"
   perfWork = performance.now() - tRender;
+
+  /* ---- 辉光层：每 3 帧更新，1/3 分辨率，零粒子开销 ---- */
+  if (_glowCtx) {
+    const gw = Math.floor(W / 4), gh = Math.floor(H / 4);
+    if (_glowCv.width !== gw || _glowCv.height !== gh) {
+      _glowCv.width = gw; _glowCv.height = gh;
+    }
+    _glowTick++;
+    if (_glowTick % 4 === 0) {
+      _glowCtx.clearRect(0, 0, gw, gh);
+      _glowCtx.drawImage(cv, 0, 0, gw, gh);
+    }
+  }
+
   if (window.__dbg){
     window.__dbg.ms = window.__dbg.ms ? window.__dbg.ms * 0.9 + perfWork * 0.1 : perfWork;
   }
@@ -1748,10 +1978,15 @@ cv.addEventListener('pointercancel', function(){ ptr.on = false; });
 function closeCard(){
   card.classList.remove('show');
   unfreeze();
+  // 看过星河里的东西之后，才算打开了星河，主界面入口才出现
+  var mb = document.getElementById('menuBtn');
+  if (mb) mb.classList.add('show');
 }
 function closeLetter(){
   letter.classList.remove('show');
   unfreeze();
+  var mb = document.getElementById('menuBtn');
+  if (mb) mb.classList.add('show');
 }
 document.getElementById('close').addEventListener('click', closeCard);
 card.addEventListener('pointerdown', function(e){
@@ -1806,6 +2041,91 @@ try {
 requestAnimationFrame(frame);
 
 })();
+
+
+
+
+</script>
+
+<!-- ══════ 第二块卡：窗口系统 ══════ -->
+<button id="menuBtn" aria-label="菜单">◈</button>
+
+<div id="launcher">
+  <div class="l-grid">
+    <div class="l-item" data-go="repo"><div class="cn">仓 库</div><div class="cd">收藏与资源</div><div class="pip"></div></div>
+    <div class="l-item" data-go="show"><div class="cn">展 厅</div><div class="cd">照片与作品</div><div class="pip"></div></div>
+    <div class="l-item" data-go="trip"><div class="cn">旅 途</div><div class="cd">走过的路</div><div class="pip"></div></div>
+    <div class="l-item" data-go="dream"><div class="cn">未 来</div><div class="cd">想做的事</div><div class="pip"></div></div>
+    <div class="l-item" data-go="note"><div class="cn">日 记</div><div class="cd">每天一句</div><div class="pip"></div></div>
+    <div class="l-item" data-go="self"><div class="cn">自 定 义</div><div class="cd">设置与说明</div><div class="pip"></div></div>
+  </div>
+</div>
+
+<div id="shell">
+  <iframe id="mainFrame" src="main3.html" style="position:absolute;inset:0;width:100%;height:100%;border:0;background:#03040a"></iframe>
+</div>
+<script>
+  // ══════════════════════════════════════════
+  //  第二块卡：窗口切换
+  // ══════════════════════════════════════════
+  (function () {
+    const menuBtn = document.getElementById('menuBtn');
+    const launcher = document.getElementById('launcher');
+    const shell = document.getElementById('shell');
+    const wins = document.querySelectorAll('.win');
+
+    let openWin = '';
+
+    function openLauncher() {
+      launcher.classList.add('on');
+      menuBtn.classList.add('hide');
+    }
+    function closeLauncher() {
+      launcher.classList.remove('on');
+      menuBtn.classList.remove('hide');
+    }
+    function showWin(id) {
+      openWin = id;
+      shell.classList.add('on');
+      wins.forEach(w => w.classList.toggle('on', w.id === 'win-' + id));
+      closeLauncher();
+      menuBtn.classList.add('hide');
+    }
+    function closeWin() {
+      openWin = '';
+      shell.classList.remove('on');
+      wins.forEach(w => w.classList.remove('on'));
+      menuBtn.classList.remove('hide');
+    }
+
+    if (menuBtn) menuBtn.addEventListener('click', e => {
+      e.stopPropagation();
+      // 直接进主界面（风雨兰）
+      shell.classList.add('on');
+      menuBtn.classList.add('hide');
+    });
+    if (launcher) launcher.addEventListener('click', e => {
+      if (e.target === launcher) closeLauncher();
+    });
+
+    launcher.addEventListener('click', e => {
+      const item = e.target.closest('.l-item');
+      if (!item) return;
+      // 打开主界面（风雨兰）
+      shell.classList.add('on');
+      closeLauncher();
+      menuBtn.classList.add('hide');
+    });
+
+    document.addEventListener('click', e => {
+      if (e.target.closest('[data-back]')) { e.preventDefault(); closeWin(); }
+    });
+
+    // ESC 退出
+    window.addEventListener('keydown', e => {
+      if (e.key === 'Escape') { if (openWin) closeWin(); else closeLauncher(); }
+    });
+  })();
 </script>
 </body>
 </html>
