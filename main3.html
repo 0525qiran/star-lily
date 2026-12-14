@@ -9,39 +9,55 @@
   html,body{width:100%;height:100%;overflow:hidden;background:#04070e}
   body{position:fixed;inset:0;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
 
-  /* ═══ 1. 天空层：旋转星轨纹理（遮罩只留天空）═══ */
-  #skyWrap{
-    position:absolute; inset:0; z-index:1; overflow:hidden;
-    -webkit-mask-image:linear-gradient(180deg, #000 0%, #000 58%, rgba(0,0,0,0) 69%);
-    mask-image:linear-gradient(180deg, #000 0%, #000 58%, rgba(0,0,0,0) 69%);
-  }
-  #skyRot{
-    position:absolute; inset:0;
-    background:url('assets/lily-d.jpg') center / cover no-repeat;
-    transform-origin:50% 45%;
-    animation:starSway 16s ease-in-out infinite;
-    will-change:transform;
-  }
-  @keyframes starSway{
-    0%,100%{ transform:scale(1.16) rotate(-2.2deg); }
-    50%    { transform:scale(1.16) rotate(2.2deg); }
+  /* 舞台：竖屏时整页旋转 90° */
+  #stage{position:fixed;inset:0;overflow:hidden;background:#04070e}
+  @media (orientation:portrait){
+    #stage{
+      width:100vh; height:100vw;
+      top:0; left:100vw;
+      transform-origin:0 0;
+      transform:rotate(90deg);
+    }
   }
 
-  /* ═══ 2. 中景层：山 + 云雾 ═══ */
+  /* 天空：底图 + 旋转层（圆形遮罩，圆心=北天极） */
+  #skyBase,#skyRot{
+    position:absolute; inset:0;
+    background:url('assets/sky-src.jpg') no-repeat;
+    background-size:var(--bgw) var(--bgh);
+    background-position:var(--bgx) var(--bgy);
+  }
+  #skyBase{ z-index:0; }
+  #skyRot{
+    z-index:1;
+    transform-origin:var(--px) var(--py);
+    animation:skyTurn 90s linear infinite;
+    will-change:transform;
+    -webkit-mask-image:radial-gradient(circle at var(--px) var(--py),
+      #000 0, #000 var(--rfade), rgba(0,0,0,0) var(--r));
+    mask-image:radial-gradient(circle at var(--px) var(--py),
+      #000 0, #000 var(--rfade), rgba(0,0,0,0) var(--r));
+  }
+  @keyframes skyTurn{
+    from{ transform:rotate(0deg); }
+    to  { transform:rotate(360deg); }
+  }
+
+  /* 中景：山峦云雾 */
   #mid{
     position:absolute; inset:0; z-index:2;
     width:100%; height:100%;
     object-fit:cover;
-    object-position:var(--pos,50% 50%);
+    object-position:50% 50%;
     pointer-events:none;
   }
 
-  /* ═══ 3. 前景层：风雨兰（摇晃）═══ */
+  /* 前景：风雨兰 */
   #fg{
     position:absolute; inset:0; z-index:3;
     width:100%; height:100%;
     object-fit:cover;
-    object-position:var(--pos,50% 50%);
+    object-position:50% 50%;
     pointer-events:none;
     transform-origin:64% 100%;
     animation:lilySway 8.5s ease-in-out infinite;
@@ -57,16 +73,11 @@
   #veil{
     position:absolute; inset:0; z-index:4; pointer-events:none;
     background:
-      radial-gradient(ellipse 120% 92% at 55% 50%, rgba(3,4,10,0) 36%, rgba(3,4,10,.42) 78%, rgba(3,4,10,.78) 100%),
+      radial-gradient(ellipse 120% 95% at 55% 50%, rgba(3,4,10,0) 42%, rgba(3,4,10,.40) 80%, rgba(3,4,10,.72) 100%),
       linear-gradient(90deg, rgba(3,4,10,.62) 0%, rgba(3,4,10,.18) 24%, rgba(3,4,10,0) 42%);
   }
 
-  /* 竖屏：裁剪偏右（花 + 星轨） */
-  @media (orientation:portrait){
-    body{ --pos:68% 50%; }
-  }
-
-  /* ═══ 玻璃方块 ═══ */
+  /* 玻璃方块 */
   #isles{
     position:absolute; left:0; top:0; bottom:0; z-index:5;
     width:44%; min-width:150px; max-width:210px;
@@ -169,52 +180,74 @@
     background:rgba(255,180,225,.8);
     box-shadow:0 0 8px rgba(255,160,215,.9);
   }
-
-  /* ═══ 舞台：竖屏时整体旋转 90°，要求横屏观看 ═══ */
-  #stage{position:fixed;inset:0;overflow:hidden;background:#04070e}
-  @media (orientation:portrait){
-    #stage{
-      width:100vh; height:100vw;
-      top:0; left:100vw;
-      transform-origin:0 0;
-      transform:rotate(90deg);
-    }
-  }
 </style>
 </head>
 <body>
 
 <div id="stage">
+  <div id="skyBase"></div>
+  <div id="skyRot"></div>
+  <img id="mid" src="assets/mid-alpha.png" alt="">
+  <img id="fg" src="assets/fg-alpha.png" alt="">
+  <div id="veil"></div>
 
-<div id="skyWrap"><div id="skyRot"></div></div>
-<img id="mid" src="assets/mid-alpha.png" alt="">
-<img id="fg" src="assets/fg-alpha.png" alt="">
-<div id="veil"></div>
-
-<div id="isles">
-  <div class="isle" data-go="bag"    style="--rot:-2.6deg">
-    <div class="glass"><div class="nm">行 囊</div><div class="ds">链接 · 图文 · 文件</div></div><div class="dot"></div>
+  <div id="isles">
+    <div class="isle" data-go="bag"    style="--rot:-2.6deg">
+      <div class="glass"><div class="nm">行 囊</div><div class="ds">链接 · 图文 · 文件</div></div><div class="dot"></div>
+    </div>
+    <div class="isle" data-go="letter" style="--rot:1.8deg">
+      <div class="glass"><div class="nm">信 纸</div><div class="ds">我的 · 她的</div></div><div class="dot"></div>
+    </div>
+    <div class="isle" data-go="mood"   style="--rot:-1.4deg">
+      <div class="glass"><div class="nm">动 态</div><div class="ds">今天</div></div><div class="dot"></div>
+    </div>
+    <div class="isle" data-go="bloom"  style="--rot:2.4deg">
+      <div class="glass"><div class="nm">花 期</div><div class="ds">纪念日 · 约定</div></div><div class="dot"></div>
+    </div>
+    <div class="isle" data-go="memory" style="--rot:-2.0deg">
+      <div class="glass"><div class="nm">记 忆</div><div class="ds">星 河</div></div><div class="dot"></div>
+    </div>
   </div>
-  <div class="isle" data-go="letter" style="--rot:1.8deg">
-    <div class="glass"><div class="nm">信 纸</div><div class="ds">我的 · 她的</div></div><div class="dot"></div>
-  </div>
-  <div class="isle" data-go="mood"   style="--rot:-1.4deg">
-    <div class="glass"><div class="nm">动 态</div><div class="ds">今天</div></div><div class="dot"></div>
-  </div>
-  <div class="isle" data-go="bloom"  style="--rot:2.4deg">
-    <div class="glass"><div class="nm">花 期</div><div class="ds">纪念日 · 约定</div></div><div class="dot"></div>
-  </div>
-  <div class="isle" data-go="memory" style="--rot:-2.0deg">
-    <div class="glass"><div class="nm">记 忆</div><div class="ds">星 河</div></div><div class="dot"></div>
-  </div>
-</div>
 </div>
 
 <script>
 (function () {
   'use strict';
 
-  /* 方块漂浮（JS） */
+  const stage = document.getElementById('stage');
+
+  /* 北天极在天空图里的位置（检测得到） */
+  const POLE_X = 0.610, POLE_Y = 0.659;
+  const IMG_W = 2730, IMG_H = 1536;
+
+  /* 计算天空层的布局：cover + 以极点为中心的旋转遮罩圆 */
+  function layoutSky() {
+    const W = stage.clientWidth, H = stage.clientHeight;
+    if (!W || !H) return;
+
+    const s = Math.max(W / IMG_W, H / IMG_H);
+    const w0 = IMG_W * s, h0 = IMG_H * s;
+    const dx = (W - w0) / 2, dy = (H - h0) / 2;
+
+    const px = dx + POLE_X * w0;
+    const py = dy + POLE_Y * h0;
+
+    /* 旋转圆最多能有多大（不露出图层边缘） */
+    const minD = Math.min(px, W - px, py, H - py);
+    const r = Math.max(40, minD * 0.96);
+    const rfade = r * 0.78;
+
+    stage.style.setProperty('--bgw', w0.toFixed(1) + 'px');
+    stage.style.setProperty('--bgh', h0.toFixed(1) + 'px');
+    stage.style.setProperty('--bgx', dx.toFixed(1) + 'px');
+    stage.style.setProperty('--bgy', dy.toFixed(1) + 'px');
+    stage.style.setProperty('--px', px.toFixed(1) + 'px');
+    stage.style.setProperty('--py', py.toFixed(1) + 'px');
+    stage.style.setProperty('--r', r.toFixed(1) + 'px');
+    stage.style.setProperty('--rfade', rfade.toFixed(1) + 'px');
+  }
+
+  /* 方块漂浮 */
   const els = Array.from(document.querySelectorAll('.isle'));
   const items = els.map((el, i) => ({
     el,
@@ -248,6 +281,13 @@
     e.stopPropagation();
     location.href = 'index.html';
   });
+
+  /* 尺寸变化（含横竖屏切换 + stage 旋转时 clientWidth/Height 变化） */
+  window.addEventListener('resize', layoutSky);
+  window.addEventListener('orientationchange', function () {
+    setTimeout(layoutSky, 300);
+  });
+  layoutSky();
 })();
 </script>
 </body>
