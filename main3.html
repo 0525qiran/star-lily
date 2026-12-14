@@ -205,36 +205,44 @@
   const stage = document.getElementById('stage');
   const sky = document.getElementById('sky');
 
-  /* 星轨图：2048x2048 正方形，北天极在中心 (0.4980, 0.5020) */
-  const IMG_W = 2048, IMG_H = 2048;
-  const POLE_X = 0.4980, POLE_Y = 0.5020;
+  /* 方形星轨图：2048x2048，北极在中心 (0.4980, 0.5020) */
+  const SQ_W = 2048, SQ_H = 2048;
+  const SQ_POLE_X = 0.4980, SQ_POLE_Y = 0.5020;
+  /* 原图 (4) 构图里北极的位置（用来把星轨圆心摆到原图那个位置：画面下方偏右） */
+  const REF_W = 3840, REF_H = 2160;
+  const REF_POLE_X = 0.6021, REF_POLE_Y = 0.6667;
 
   /* 按舞台尺寸铺满（cover），并把旋转中心设在北天极 */
   function layoutSky() {
     const W = stage.clientWidth, H = stage.clientHeight;
     if (!W || !H) return;
-    const s = Math.max(W / IMG_W, H / IMG_H);
-    let dw = IMG_W * s, dh = IMG_H * s;
-    let left = (W - dw) / 2, top = (H - dh) / 2;
-    const px = left + POLE_X * dw, py = top + POLE_Y * dh;
-    // 极点到图片各边距离（取最小）
-    const minEdge = Math.min(POLE_X * dw, (1 - POLE_X) * dw, POLE_Y * dh, (1 - POLE_Y) * dh);
-    // 极点到屏幕各角距离（取最大）
+
+    /* 1) 按原图 (4) 的 cover 构图，算出北极在屏幕上的位置（画面下方偏右） */
+    const sRef = Math.max(W / REF_W, H / REF_H);
+    const dwRef = REF_W * sRef, dhRef = REF_H * sRef;
+    const leftRef = (W - dwRef) / 2, topRef = (H - dhRef) / 2;
+    const px = leftRef + REF_POLE_X * dwRef;
+    const py = topRef + REF_POLE_Y * dhRef;
+
+    /* 2) 极点到屏幕最远角的距离 */
     let R = 0;
-    [[0,0],[W,0],[0,H],[W,H]].forEach(c => {
+    [[0, 0], [W, 0], [0, H], [W, H]].forEach(function (c) {
       const d = Math.hypot(c[0] - px, c[1] - py);
       if (d > R) R = d;
     });
-    // 需要放大的倍数，保证转 360° 不露边
-    const k = Math.max(1, (R / minEdge) * 1.03);
-    dw *= k; dh *= k;
-    left = px - POLE_X * dw;
-    top = py - POLE_Y * dh;
-    sky.style.width = dw + 'px';
-    sky.style.height = dh + 'px';
+
+    /* 3) 方形星轨边长 = 2R（+3% 余量），这样绕中心转 360° 永远不露边 */
+    const side = 2 * R * 1.03;
+
+    /* 4) 把方形星轨的圆心（北天极）对齐到 px,py */
+    const left = px - SQ_POLE_X * side;
+    const top = py - SQ_POLE_Y * side;
+
+    sky.style.width = side + 'px';
+    sky.style.height = side + 'px';
     sky.style.left = left + 'px';
     sky.style.top = top + 'px';
-    sky.style.transformOrigin = (POLE_X * 100).toFixed(2) + '% ' + (POLE_Y * 100).toFixed(2) + '%';
+    sky.style.transformOrigin = (SQ_POLE_X * 100).toFixed(2) + '% ' + (SQ_POLE_Y * 100).toFixed(2) + '%';
   }
 
   /* 方块自适应：按舞台高度缩放 */
