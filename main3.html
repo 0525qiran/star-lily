@@ -24,7 +24,7 @@
     position:absolute;
     z-index:0;
     will-change:transform;
-    animation:skySpin 1008s linear infinite;
+    animation:skySpin var(--sky-dur, 1008s) linear infinite;
     pointer-events:none;
   }
   @keyframes skySpin{
@@ -49,7 +49,7 @@
     object-position:50% 50%;
     pointer-events:none;
     transform-origin:64% 100%;
-    animation:lilySway 8.5s ease-in-out infinite;
+    animation:lilySway var(--lily-dur, 8.5s) ease-in-out infinite;
     will-change:transform;
   }
   @keyframes lilySway{
