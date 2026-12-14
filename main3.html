@@ -324,6 +324,16 @@
   resize();
   requestAnimationFrame(function (t) { draw(t); });
 })();
+
+  /* 记忆 → 回开场（星系） */
+  (function(){
+    var el = document.querySelector('.isle[data-go="memory"]');
+    if (el) el.addEventListener('click', function(e){
+      e.stopPropagation();
+      location.href = 'index.html';
+    });
+  })();
+
 </script>
 </body>
 </html>

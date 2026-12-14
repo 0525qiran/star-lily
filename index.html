@@ -120,6 +120,24 @@
   @media (prefers-reduced-motion: reduce){
     #card,#card .card-in,#letter,#letter .line,#hint{transition-duration:.01s}
   }
+
+  /* ═══ ◈ 入口：看过照片卡之后才出现 ═══ */
+  #menuBtn{
+    position:fixed; z-index:120;
+    right:16px; top:calc(env(safe-area-inset-top,0px) + 16px);
+    width:44px; height:44px; border-radius:50%;
+    display:none; align-items:center; justify-content:center;
+    background:rgba(12,16,28,.5);
+    border:1px solid rgba(190,215,255,.18);
+    color:rgba(210,230,255,.85);
+    font-size:18px; line-height:1;
+    backdrop-filter:blur(10px);
+    -webkit-backdrop-filter:blur(10px);
+    transition:all .3s cubic-bezier(.2,.8,.3,1);
+  }
+  #menuBtn.show{ display:flex; }
+  #menuBtn.hide{ opacity:0; pointer-events:none; transform:scale(.8); }
+  #menuBtn:active{ transform:scale(.9); background:rgba(190,215,255,.16); }
 </style>
 </head>
 <body>
@@ -141,6 +159,7 @@
 
 <div id="letter"><div class="line" id="letterText"></div></div>
 
+<button id="menuBtn" aria-label="主界面">◈</button>
 <script>
 (function(){
 'use strict';
@@ -1746,6 +1765,8 @@ cv.addEventListener('pointercancel', function(){ ptr.on = false; });
 
 /* 关闭 */
 function closeCard(){
+  var _mb = document.getElementById('menuBtn'); if (_mb) _mb.classList.add('show');
+
   card.classList.remove('show');
   unfreeze();
 }
@@ -1806,6 +1827,13 @@ try {
 requestAnimationFrame(frame);
 
 })();
+
+  /* ◈ → 主界面 */
+  (function(){
+    var mb = document.getElementById('menuBtn');
+    if (mb) mb.addEventListener('click', function(){ location.href = 'main3.html'; });
+  })();
+
 </script>
 </body>
 </html>
