@@ -19,16 +19,24 @@
     }
   }
 
-  /* 星轨：视频（你给的原视频放慢 2.4 倍，Real-ESRGAN 2x 放大） */
+  /* 星轨视频：遮罩只留天空（遮掉山花，避免重影） */
   #skyVid{
     position:absolute; inset:0; z-index:0;
     width:100%; height:100%;
     object-fit:cover;
     object-position:50% 50%;
     pointer-events:none;
+    -webkit-mask-image:url('assets/sky-mask.png');
+    mask-image:url('assets/sky-mask.png');
+    -webkit-mask-size:cover;
+    mask-size:cover;
+    -webkit-mask-position:center;
+    mask-position:center;
+    -webkit-mask-repeat:no-repeat;
+    mask-repeat:no-repeat;
   }
 
-  /* 中景：山峦云雾 */
+  /* 中景：山峦云雾（静态分层） */
   #mid{
     position:absolute; inset:0; z-index:2;
     width:100%; height:100%;
@@ -37,7 +45,7 @@
     pointer-events:none;
   }
 
-  /* 前景：风雨兰 */
+  /* 前景：风雨兰（骨架摇晃） */
   #fg{
     position:absolute; inset:0; z-index:3;
     width:100%; height:100%;
@@ -62,16 +70,16 @@
       linear-gradient(90deg, rgba(3,4,10,.62) 0%, rgba(3,4,10,.18) 24%, rgba(3,4,10,0) 42%);
   }
 
-  /* 玻璃方块 */
+  /* 玻璃方块（尺寸由 JS 按 stage 高度自适应） */
   #isles{
     position:absolute; left:0; top:0; bottom:0; z-index:5;
-    width:44%; min-width:150px; max-width:210px;
+    width:var(--isles-w,44%); min-width:150px; max-width:210px;
     display:flex; flex-direction:column; justify-content:center;
     align-items:flex-start;
-    gap:3.2vh;
+    gap:var(--gap,16px);
     padding-left:max(14px, 3.6vw);
-    padding-top:calc(env(safe-area-inset-top,0px) + 3vh);
-    padding-bottom:calc(env(safe-area-inset-bottom,0px) + 3vh);
+    padding-top:var(--pad-t,3vh);
+    padding-bottom:var(--pad-b,3vh);
     pointer-events:none;
   }
 
@@ -90,7 +98,7 @@
   .glass{
     position:relative;
     transform:skewX(calc(-1 * var(--skx,0deg)));
-    padding:16px 16px 15px 19px;
+    padding:var(--pad,16px 16px 15px 19px);
     background:
       linear-gradient(138deg,
         rgba(96,132,196,.30) 0%,
@@ -149,14 +157,14 @@
 
   .isle .nm{
     position:relative; z-index:3;
-    font-size:14.5px; letter-spacing:.24em; text-indent:.24em;
+    font-size:var(--nm,14.5px); letter-spacing:.24em; text-indent:.24em;
     color:rgba(236,244,255,.96);
     text-shadow:0 1px 6px rgba(0,0,0,.6);
   }
   .isle .ds{
     position:relative; z-index:3;
-    margin-top:6px;
-    font-size:8.5px; letter-spacing:.04em; line-height:1.6;
+    margin-top:var(--ds-mt,6px);
+    font-size:var(--ds,8.5px); letter-spacing:.04em; line-height:1.6;
     color:rgba(180,205,245,.42);
   }
   .isle .dot{
@@ -170,7 +178,7 @@
 <body>
 
 <div id="stage">
-  <video id="skyVid" src="assets/sky.mp4" autoplay muted loop playsinline preload="auto"></video>
+  <video id="skyVid" src="assets/sky.mp4" poster="assets/sky-bg.jpg" autoplay muted loop playsinline preload="auto"></video>
   <img id="mid" src="assets/mid-alpha.png" alt="">
   <img id="fg" src="assets/fg-alpha.png" alt="">
   <div id="veil"></div>
@@ -198,7 +206,9 @@
 (function () {
   'use strict';
 
-  /* 视频自动播放兜底（手机浏览器可能拦截自动播放） */
+  const stage = document.getElementById('stage');
+
+  /* 视频自动播放兜底 */
   const v = document.getElementById('skyVid');
   if (v) {
     const tryPlay = function () {
@@ -208,12 +218,24 @@
     tryPlay();
     v.addEventListener('canplay', tryPlay);
     v.addEventListener('loadeddata', tryPlay);
-    document.addEventListener('visibilitychange', function () {
-      if (!document.hidden) tryPlay();
-    });
+    document.addEventListener('visibilitychange', function () { if (!document.hidden) tryPlay(); });
     window.addEventListener('pageshow', tryPlay);
     document.addEventListener('pointerdown', tryPlay);
     document.addEventListener('touchstart', tryPlay);
+  }
+
+  /* 方块自适应：按 stage 高度缩放（横屏紧凑，桌面宽松） */
+  function layoutIsles() {
+    const H = stage.clientHeight || window.innerHeight;
+    const compact = H < 520;
+    stage.style.setProperty('--gap', compact ? '6px' : '16px');
+    stage.style.setProperty('--pad', compact ? '10px 12px 9px 14px' : '16px 16px 15px 19px');
+    stage.style.setProperty('--nm', compact ? '12px' : '14.5px');
+    stage.style.setProperty('--ds', compact ? '7px' : '8.5px');
+    stage.style.setProperty('--ds-mt', compact ? '4px' : '6px');
+    stage.style.setProperty('--pad-t', compact ? '1.5vh' : '3vh');
+    stage.style.setProperty('--pad-b', compact ? '1.5vh' : '3vh');
+    stage.style.setProperty('--isles-w', compact ? '30%' : '44%');
   }
 
   /* 方块漂浮 */
@@ -250,6 +272,10 @@
     e.stopPropagation();
     location.href = 'index.html';
   });
+
+  window.addEventListener('resize', layoutIsles);
+  window.addEventListener('orientationchange', function () { setTimeout(layoutIsles, 300); });
+  layoutIsles();
 })();
 </script>
 </body>
