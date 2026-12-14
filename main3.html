@@ -26,6 +26,7 @@
     will-change:transform;
     animation:skySpin var(--sky-dur, 1008s) linear infinite;
     pointer-events:none;
+    filter:brightness(1.22) saturate(1.05);
   }
   @keyframes skySpin{
     from{ transform:rotate(0deg); }
@@ -39,8 +40,8 @@
     position:absolute; inset:0;
     z-index:1; pointer-events:none;
     background:url('assets/horizon-glow.jpg') center/cover no-repeat;
-    -webkit-mask-image:linear-gradient(180deg, rgba(0,0,0,0) 18%, rgba(0,0,0,.45) 36%, #000 52%, #000 100%);
-    mask-image:linear-gradient(180deg, rgba(0,0,0,0) 18%, rgba(0,0,0,.45) 36%, #000 52%, #000 100%);
+    -webkit-mask-image:linear-gradient(180deg, rgba(0,0,0,0) 10%, rgba(0,0,0,.22) 26%, rgba(0,0,0,.55) 42%, rgba(0,0,0,.85) 54%, #000 64%, #000 100%);
+    mask-image:linear-gradient(180deg, rgba(0,0,0,0) 10%, rgba(0,0,0,.22) 26%, rgba(0,0,0,.55) 42%, rgba(0,0,0,.85) 54%, #000 64%, #000 100%);
   }
 
   /* 中景：山峦云雾（静态） */
@@ -51,8 +52,8 @@
     object-position:50% 50%;
     pointer-events:none;
     filter:brightness(.86) saturate(.9) blur(2.6px);
-    -webkit-mask-image:linear-gradient(180deg, transparent 0%, transparent 56%, #000 68%, #000 100%);
-    mask-image:linear-gradient(180deg, transparent 0%, transparent 56%, #000 68%, #000 100%);
+    -webkit-mask-image:linear-gradient(180deg, rgba(0,0,0,0) 48%, rgba(0,0,0,.35) 58%, rgba(0,0,0,.75) 66%, #000 74%, #000 100%);
+    mask-image:linear-gradient(180deg, rgba(0,0,0,0) 48%, rgba(0,0,0,.35) 58%, rgba(0,0,0,.75) 66%, #000 74%, #000 100%);
   }
 
   /* 前景：风雨兰（轻摇） */
