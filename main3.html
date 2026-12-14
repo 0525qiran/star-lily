@@ -9,7 +9,6 @@
   html,body{width:100%;height:100%;overflow:hidden;background:#04070e}
   body{position:fixed;inset:0;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
 
-  /* 舞台：竖屏时整页旋转 90° */
   #stage{position:fixed;inset:0;overflow:hidden;background:#04070e}
   @media (orientation:portrait){
     #stage{
@@ -20,27 +19,13 @@
     }
   }
 
-  /* 天空：底图 + 旋转层（圆形遮罩，圆心=北天极） */
-  #skyBase,#skyRot{
-    position:absolute; inset:0;
-    background:url('assets/sky-src.jpg') no-repeat;
-    background-size:var(--bgw) var(--bgh);
-    background-position:var(--bgx) var(--bgy);
-  }
-  #skyBase{ z-index:0; }
-  #skyRot{
-    z-index:1;
-    transform-origin:var(--px) var(--py);
-    animation:skyTurn 90s linear infinite;
-    will-change:transform;
-    -webkit-mask-image:radial-gradient(circle at var(--px) var(--py),
-      #000 0, #000 var(--rfade), rgba(0,0,0,0) var(--r));
-    mask-image:radial-gradient(circle at var(--px) var(--py),
-      #000 0, #000 var(--rfade), rgba(0,0,0,0) var(--r));
-  }
-  @keyframes skyTurn{
-    from{ transform:rotate(0deg); }
-    to  { transform:rotate(360deg); }
+  /* 星轨：视频（你给的原视频放慢 2.4 倍，Real-ESRGAN 2x 放大） */
+  #skyVid{
+    position:absolute; inset:0; z-index:0;
+    width:100%; height:100%;
+    object-fit:cover;
+    object-position:50% 50%;
+    pointer-events:none;
   }
 
   /* 中景：山峦云雾 */
@@ -185,8 +170,7 @@
 <body>
 
 <div id="stage">
-  <div id="skyBase"></div>
-  <div id="skyRot"></div>
+  <video id="skyVid" src="assets/sky.mp4" autoplay muted loop playsinline preload="auto"></video>
   <img id="mid" src="assets/mid-alpha.png" alt="">
   <img id="fg" src="assets/fg-alpha.png" alt="">
   <div id="veil"></div>
@@ -214,37 +198,22 @@
 (function () {
   'use strict';
 
-  const stage = document.getElementById('stage');
-
-  /* 北天极在天空图里的位置（检测得到） */
-  const POLE_X = 0.610, POLE_Y = 0.659;
-  const IMG_W = 2730, IMG_H = 1536;
-
-  /* 计算天空层的布局：cover + 以极点为中心的旋转遮罩圆 */
-  function layoutSky() {
-    const W = stage.clientWidth, H = stage.clientHeight;
-    if (!W || !H) return;
-
-    const s = Math.max(W / IMG_W, H / IMG_H);
-    const w0 = IMG_W * s, h0 = IMG_H * s;
-    const dx = (W - w0) / 2, dy = (H - h0) / 2;
-
-    const px = dx + POLE_X * w0;
-    const py = dy + POLE_Y * h0;
-
-    /* 旋转圆最多能有多大（不露出图层边缘） */
-    const minD = Math.min(px, W - px, py, H - py);
-    const r = Math.max(40, minD * 0.96);
-    const rfade = r * 0.78;
-
-    stage.style.setProperty('--bgw', w0.toFixed(1) + 'px');
-    stage.style.setProperty('--bgh', h0.toFixed(1) + 'px');
-    stage.style.setProperty('--bgx', dx.toFixed(1) + 'px');
-    stage.style.setProperty('--bgy', dy.toFixed(1) + 'px');
-    stage.style.setProperty('--px', px.toFixed(1) + 'px');
-    stage.style.setProperty('--py', py.toFixed(1) + 'px');
-    stage.style.setProperty('--r', r.toFixed(1) + 'px');
-    stage.style.setProperty('--rfade', rfade.toFixed(1) + 'px');
+  /* 视频自动播放兜底（手机浏览器可能拦截自动播放） */
+  const v = document.getElementById('skyVid');
+  if (v) {
+    const tryPlay = function () {
+      const p = v.play();
+      if (p && p.catch) p.catch(function () {});
+    };
+    tryPlay();
+    v.addEventListener('canplay', tryPlay);
+    v.addEventListener('loadeddata', tryPlay);
+    document.addEventListener('visibilitychange', function () {
+      if (!document.hidden) tryPlay();
+    });
+    window.addEventListener('pageshow', tryPlay);
+    document.addEventListener('pointerdown', tryPlay);
+    document.addEventListener('touchstart', tryPlay);
   }
 
   /* 方块漂浮 */
@@ -281,13 +250,6 @@
     e.stopPropagation();
     location.href = 'index.html';
   });
-
-  /* 尺寸变化（含横竖屏切换 + stage 旋转时 clientWidth/Height 变化） */
-  window.addEventListener('resize', layoutSky);
-  window.addEventListener('orientationchange', function () {
-    setTimeout(layoutSky, 300);
-  });
-  layoutSky();
 })();
 </script>
 </body>
