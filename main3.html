@@ -22,13 +22,14 @@
   /* 星轨：4K 背景，整片绕北天极缓慢摆动（不露边） */
   #sky{
     position:absolute;
+    z-index:0;
     will-change:transform;
-    animation:skySway 28s ease-in-out infinite;
+    animation:skySpin 1008s linear infinite;
     pointer-events:none;
   }
-  @keyframes skySway{
-    0%,100%{ transform:rotate(-2.5deg) scale(1.15); }
-    50%    { transform:rotate(2.5deg)  scale(1.15); }
+  @keyframes skySpin{
+    from{ transform:rotate(0deg); }
+    to  { transform:rotate(360deg); }
   }
 
   /* 中景：山峦云雾（静态） */
@@ -213,11 +214,26 @@
     const W = stage.clientWidth, H = stage.clientHeight;
     if (!W || !H) return;
     const s = Math.max(W / IMG_W, H / IMG_H);
-    const dw = IMG_W * s, dh = IMG_H * s;
+    let dw = IMG_W * s, dh = IMG_H * s;
+    let left = (W - dw) / 2, top = (H - dh) / 2;
+    const px = left + POLE_X * dw, py = top + POLE_Y * dh;
+    // 极点到图片各边距离（取最小）
+    const minEdge = Math.min(POLE_X * dw, (1 - POLE_X) * dw, POLE_Y * dh, (1 - POLE_Y) * dh);
+    // 极点到屏幕各角距离（取最大）
+    let R = 0;
+    [[0,0],[W,0],[0,H],[W,H]].forEach(c => {
+      const d = Math.hypot(c[0] - px, c[1] - py);
+      if (d > R) R = d;
+    });
+    // 需要放大的倍数，保证转 360° 不露边
+    const k = Math.max(1, (R / minEdge) * 1.03);
+    dw *= k; dh *= k;
+    left = px - POLE_X * dw;
+    top = py - POLE_Y * dh;
     sky.style.width = dw + 'px';
     sky.style.height = dh + 'px';
-    sky.style.left = (W - dw) / 2 + 'px';
-    sky.style.top = (H - dh) / 2 + 'px';
+    sky.style.left = left + 'px';
+    sky.style.top = top + 'px';
     sky.style.transformOrigin = (POLE_X * 100).toFixed(2) + '% ' + (POLE_Y * 100).toFixed(2) + '%';
   }
 
