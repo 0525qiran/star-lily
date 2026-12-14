@@ -12,19 +12,16 @@
   /* ═══════ 底图：风雨兰剪影 ═══════
      整体极轻微摆动 = 花在动；origin 放在右下（花的位置）
   */
-  #photo{
+  /* ═══════ 背景：视频（放大版星轨 + 风雨兰）═══════ */
+  #bgVid{
     position:absolute; inset:0; z-index:0;
-    background:url('assets/lily-ref.jpg') 68% center / cover no-repeat;
-    transform-origin: 78% 88%;
-    animation: photoSway 9s ease-in-out infinite;
+    width:100%; height:100%;
+    object-fit:cover;
+    object-position:center center;
+    pointer-events:none;
   }
   @media (min-width:768px){
-    #photo{ background-position:center center; transform-origin: 62% 90%; }
-  }
-  @keyframes photoSway{
-    0%,100%{ transform:scale(1) rotate(0deg); }
-    33%    { transform:scale(1.012) rotate(-0.75deg); }
-    66%    { transform:scale(1.008) rotate(0.55deg); }
+    #bgVid{ object-position:center center; }
   }
 
   /* ═══════ 星轨层（叠加旋转） ═══════ */
@@ -168,11 +165,13 @@
     .isle{ padding:11px 12px 10px 15px; }
     .isle .nm{ font-size:13px; }
   }
+  /* 视频里已有星轨，Canvas 星轨层关掉 */
+  #sky{ display:none !important; }
 </style>
 </head>
 <body>
 
-<div id="photo"></div>
+<video id="bgVid" src="assets/galaxy-up.mp4" autoplay muted loop playsinline preload="auto"></video>
 <canvas id="sky"></canvas>
 <div id="veil"></div>
 
