@@ -32,6 +32,18 @@
     to  { transform:rotate(360deg); }
   }
 
+
+  /* 地平线辉光：让中景和星空的颜色过渡自然 */
+  #glow{
+    position:absolute; left:0; right:0; bottom:0; height:52%;
+    z-index:1; pointer-events:none;
+    background:
+      radial-gradient(ellipse 90% 85% at 50% 100%,
+        rgba(72,120,165,.62) 0%,
+        rgba(52,92,138,.34) 38%,
+        rgba(30,60,100,0) 72%);
+  }
+
   /* 中景：山峦云雾（静态） */
   #mid{
     position:absolute; inset:0; z-index:2;
@@ -175,6 +187,7 @@
 
 <div id="stage">
   <img id="sky" src="assets/sky-bg.jpg" alt="">
+  <div id="glow"></div>
   <img id="mid" src="assets/mid-alpha.webp" alt="">
   <img id="fg" src="assets/fg-alpha.webp" alt="">
   <div id="veil"></div>
