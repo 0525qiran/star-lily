@@ -205,9 +205,9 @@
   const stage = document.getElementById('stage');
   const sky = document.getElementById('sky');
 
-  /* 星轨图：4K 原图 3840x2160，北天极 (0.6021, 0.6667) */
-  const IMG_W = 3840, IMG_H = 2160;
-  const POLE_X = 0.6021, POLE_Y = 0.6667;
+  /* 星轨图：2048x2048 正方形，北天极在中心 (0.4980, 0.5020) */
+  const IMG_W = 2048, IMG_H = 2048;
+  const POLE_X = 0.4980, POLE_Y = 0.5020;
 
   /* 按舞台尺寸铺满（cover），并把旋转中心设在北天极 */
   function layoutSky() {
