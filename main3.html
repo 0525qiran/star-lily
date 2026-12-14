@@ -19,24 +19,19 @@
     }
   }
 
-  /* 星轨视频：遮罩只留天空（遮掉山花，避免重影） */
-  #skyVid{
-    position:absolute; inset:0; z-index:0;
-    width:100%; height:100%;
-    object-fit:cover;
-    object-position:50% 50%;
+  /* 星轨：4K 背景，整片绕北天极缓慢摆动（不露边） */
+  #sky{
+    position:absolute;
+    will-change:transform;
+    animation:skySway 28s ease-in-out infinite;
     pointer-events:none;
-    -webkit-mask-image:url('assets/sky-mask.png');
-    mask-image:url('assets/sky-mask.png');
-    -webkit-mask-size:cover;
-    mask-size:cover;
-    -webkit-mask-position:center;
-    mask-position:center;
-    -webkit-mask-repeat:no-repeat;
-    mask-repeat:no-repeat;
+  }
+  @keyframes skySway{
+    0%,100%{ transform:rotate(-2.5deg) scale(1.15); }
+    50%    { transform:rotate(2.5deg)  scale(1.15); }
   }
 
-  /* 中景：山峦云雾（静态分层） */
+  /* 中景：山峦云雾（静态） */
   #mid{
     position:absolute; inset:0; z-index:2;
     width:100%; height:100%;
@@ -45,7 +40,7 @@
     pointer-events:none;
   }
 
-  /* 前景：风雨兰（骨架摇晃） */
+  /* 前景：风雨兰（轻摇） */
   #fg{
     position:absolute; inset:0; z-index:3;
     width:100%; height:100%;
@@ -70,7 +65,7 @@
       linear-gradient(90deg, rgba(3,4,10,.62) 0%, rgba(3,4,10,.18) 24%, rgba(3,4,10,0) 42%);
   }
 
-  /* 玻璃方块（尺寸由 JS 按 stage 高度自适应） */
+  /* 玻璃方块 */
   #isles{
     position:absolute; left:0; top:0; bottom:0; z-index:5;
     width:var(--isles-w,44%); min-width:150px; max-width:210px;
@@ -178,9 +173,9 @@
 <body>
 
 <div id="stage">
-  <video id="skyVid" src="assets/sky.mp4" poster="assets/sky-bg.jpg" autoplay muted loop playsinline preload="auto"></video>
-  <img id="mid" src="assets/mid-alpha.png" alt="">
-  <img id="fg" src="assets/fg-alpha.png" alt="">
+  <img id="sky" src="assets/sky-bg.jpg" alt="">
+  <img id="mid" src="assets/mid-alpha.webp" alt="">
+  <img id="fg" src="assets/fg-alpha.webp" alt="">
   <div id="veil"></div>
 
   <div id="isles">
@@ -207,24 +202,26 @@
   'use strict';
 
   const stage = document.getElementById('stage');
+  const sky = document.getElementById('sky');
 
-  /* 视频自动播放兜底 */
-  const v = document.getElementById('skyVid');
-  if (v) {
-    const tryPlay = function () {
-      const p = v.play();
-      if (p && p.catch) p.catch(function () {});
-    };
-    tryPlay();
-    v.addEventListener('canplay', tryPlay);
-    v.addEventListener('loadeddata', tryPlay);
-    document.addEventListener('visibilitychange', function () { if (!document.hidden) tryPlay(); });
-    window.addEventListener('pageshow', tryPlay);
-    document.addEventListener('pointerdown', tryPlay);
-    document.addEventListener('touchstart', tryPlay);
+  /* 星轨图：4K 原图 3840x2160，北天极 (0.6021, 0.6667) */
+  const IMG_W = 3840, IMG_H = 2160;
+  const POLE_X = 0.6021, POLE_Y = 0.6667;
+
+  /* 按舞台尺寸铺满（cover），并把旋转中心设在北天极 */
+  function layoutSky() {
+    const W = stage.clientWidth, H = stage.clientHeight;
+    if (!W || !H) return;
+    const s = Math.max(W / IMG_W, H / IMG_H);
+    const dw = IMG_W * s, dh = IMG_H * s;
+    sky.style.width = dw + 'px';
+    sky.style.height = dh + 'px';
+    sky.style.left = (W - dw) / 2 + 'px';
+    sky.style.top = (H - dh) / 2 + 'px';
+    sky.style.transformOrigin = (POLE_X * 100).toFixed(2) + '% ' + (POLE_Y * 100).toFixed(2) + '%';
   }
 
-  /* 方块自适应：按 stage 高度缩放（横屏紧凑，桌面宽松） */
+  /* 方块自适应：按舞台高度缩放 */
   function layoutIsles() {
     const H = stage.clientHeight || window.innerHeight;
     const compact = H < 520;
@@ -237,6 +234,8 @@
     stage.style.setProperty('--pad-b', compact ? '1.5vh' : '3vh');
     stage.style.setProperty('--isles-w', compact ? '30%' : '44%');
   }
+
+  function layoutAll() { layoutSky(); layoutIsles(); }
 
   /* 方块漂浮 */
   const els = Array.from(document.querySelectorAll('.isle'));
@@ -273,9 +272,9 @@
     location.href = 'index.html';
   });
 
-  window.addEventListener('resize', layoutIsles);
-  window.addEventListener('orientationchange', function () { setTimeout(layoutIsles, 300); });
-  layoutIsles();
+  window.addEventListener('resize', layoutAll);
+  window.addEventListener('orientationchange', function () { setTimeout(layoutAll, 300); });
+  layoutAll();
 })();
 </script>
 </body>
