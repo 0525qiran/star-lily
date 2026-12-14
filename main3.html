@@ -35,13 +35,17 @@
 
   /* 地平线辉光：让中景和星空的颜色过渡自然 */
   #glow{
-    position:absolute; left:0; right:0; bottom:0; height:52%;
+    position:absolute; left:0; right:0; bottom:0; height:62%;
     z-index:1; pointer-events:none;
     background:
-      radial-gradient(ellipse 90% 85% at 50% 100%,
-        rgba(72,120,165,.62) 0%,
-        rgba(52,92,138,.34) 38%,
-        rgba(30,60,100,0) 72%);
+      linear-gradient(180deg,
+        rgba(27,48,75,0) 18%,
+        rgba(31,56,87,.22) 38%,
+        rgba(37,67,100,.42) 52%,
+        rgba(44,80,117,.58) 64%,
+        rgba(52,91,127,.70) 74%,
+        rgba(61,100,134,.82) 85%,
+        rgba(74,109,138,.90) 100%);
   }
 
   /* 中景：山峦云雾（静态） */
@@ -51,6 +55,9 @@
     object-fit:cover;
     object-position:50% 50%;
     pointer-events:none;
+    filter:brightness(.9) saturate(.92);
+    -webkit-mask-image:linear-gradient(180deg, transparent 0%, transparent 56%, #000 68%, #000 100%);
+    mask-image:linear-gradient(180deg, transparent 0%, transparent 56%, #000 68%, #000 100%);
   }
 
   /* 前景：风雨兰（轻摇） */
