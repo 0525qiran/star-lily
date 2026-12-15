@@ -73,21 +73,6 @@
     70%    { transform:rotate(-0.1deg); }
   }
 
-  /* 极光：给玻璃提供可折射的环境色（左下方三团冷/紫/青光） */
-  #aurora{
-    position:absolute; inset:0; z-index:4; pointer-events:none;
-    background:
-      radial-gradient(42% 48% at 12% 34%, rgba(66,132,255,.30), rgba(66,132,255,0) 70%),
-      radial-gradient(36% 42% at 31% 67%, rgba(190,110,255,.24), rgba(190,110,255,0) 72%),
-      radial-gradient(30% 34% at 6% 83%, rgba(40,190,210,.20), rgba(40,190,210,0) 70%);
-    animation:auroraDrift 26s ease-in-out infinite alternate;
-    will-change:transform;
-  }
-  @keyframes auroraDrift{
-    0%{ transform:translate3d(0,0,0) scale(1.05); opacity:.82; }
-    100%{ transform:translate3d(2.2%,-1.6%,0) scale(1.15); opacity:1; }
-  }
-
   /* 暗角 */
   #veil{
     position:absolute; inset:0; z-index:4; pointer-events:none;
@@ -114,9 +99,7 @@
     pointer-events:auto;
     align-self:flex-start;
     display:block;
-    filter:
-      drop-shadow(0 14px 30px rgba(0,0,0,.55))
-      drop-shadow(0 2px 4px rgba(0,0,0,.35));
+    filter:drop-shadow(0 8px 20px rgba(0,0,0,.32));
     transform:translateX(0) rotate(var(--rot,0deg)) skewX(var(--skx,0deg));
     will-change:transform;
   }
@@ -126,37 +109,30 @@
     transform:skewX(calc(-1 * var(--skx,0deg)));
     padding:var(--pad,17px 16px 16px 20px);
     background:
-      radial-gradient(130% 150% at 0% 0%, rgba(255,255,255,.20) 0%, rgba(255,255,255,.05) 26%, rgba(255,255,255,0) 52%),
       linear-gradient(140deg,
-        rgba(120,160,235,.26) 0%,
-        rgba(70,80,160,.20) 34%,
-        rgba(40,44,100,.24) 62%,
-        rgba(120,70,140,.18) 100%);
-    backdrop-filter:blur(26px) saturate(1.75) brightness(1.06);
-    -webkit-backdrop-filter:blur(26px) saturate(1.75) brightness(1.06);
+        rgba(255,255,255,.10) 0%,
+        rgba(255,255,255,.035) 46%,
+        rgba(255,255,255,.06) 100%);
+    backdrop-filter:blur(15px) saturate(1.2);
+    -webkit-backdrop-filter:blur(15px) saturate(1.2);
     border-radius:18px 6px 20px 8px;
     overflow:hidden;
     box-shadow:
-      0 18px 42px rgba(0,0,0,.46),
-      0 2px 6px rgba(0,0,0,.28),
-      inset 0 1px 0 rgba(255,255,255,.26),
-      inset 0 -22px 42px rgba(0,8,24,.30),
-      inset 0 0 40px rgba(130,170,255,.05);
-    transition:box-shadow .5s ease, filter .5s ease, transform .3s ease;
+      0 10px 26px rgba(0,0,0,.28),
+      inset 0 1px 0 rgba(255,255,255,.22);
+    transition:box-shadow .4s ease, transform .3s ease;
   }
-  .isle:hover .glass{ filter:brightness(1.12); }
   .isle:active .glass{ transform:skewX(calc(-1 * var(--skx,0deg))) scale(.97); }
 
   .glass::before{
     content:'';
     position:absolute; inset:0;
     border-radius:inherit;
-    padding:1.3px;
+    padding:1px;
     background:linear-gradient(135deg,
-      rgba(195,222,255,.85) 0%,
-      rgba(255,190,235,.55) 35%,
-      rgba(150,190,255,.20) 62%,
-      rgba(200,230,255,.65) 100%);
+      rgba(255,255,255,.62) 0%,
+      rgba(255,255,255,.14) 46%,
+      rgba(255,255,255,.32) 100%);
     -webkit-mask:
       linear-gradient(#000 0 0) content-box,
       linear-gradient(#000 0 0);
@@ -168,12 +144,8 @@
 
   .glass::after{
     content:''; position:absolute; inset:0;
-    background:
-      linear-gradient(118deg, rgba(255,255,255,.18) 0%, rgba(255,255,255,.06) 24%, rgba(255,255,255,0) 44%),
-      linear-gradient(196deg, rgba(255,255,255,.04) 0%, rgba(255,255,255,0) 30%);
-    box-shadow:
-      inset 0 1px 0 rgba(255,255,255,.28),
-      inset 0 -18px 30px rgba(0,8,24,.32);
+    background:linear-gradient(118deg, rgba(255,255,255,.10) 0%, rgba(255,255,255,0) 42%);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.18);
     pointer-events:none;
     z-index:1;
   }
@@ -193,20 +165,20 @@
   .isle .nm{
     position:relative; z-index:3;
     font-size:var(--nm,15px); letter-spacing:.26em; text-indent:.26em;
-    color:rgba(242,248,255,.98);
-    text-shadow:0 1px 8px rgba(0,0,0,.55), 0 0 18px rgba(150,190,255,.18);
+    color:rgba(246,250,255,.96);
+    text-shadow:0 1px 6px rgba(0,0,0,.5);
   }
   .isle .ds{
     position:relative; z-index:3;
     margin-top:var(--ds-mt,7px);
     font-size:var(--ds,9px); letter-spacing:.05em; line-height:1.65;
-    color:rgba(196,218,255,.55);
+    color:rgba(214,228,248,.58);
   }
   .isle .dot{
     position:absolute; z-index:3; right:11px; top:13px;
-    width:5px; height:5px; border-radius:50%;
-    background:radial-gradient(circle at 35% 30%, #fff 0%, #ffc4ec 38%, rgba(255,120,200,.25) 100%);
-    box-shadow:0 0 10px rgba(255,150,220,.95), 0 0 22px rgba(255,120,200,.45);
+    width:4px; height:4px; border-radius:50%;
+    background:rgba(255,255,255,.8);
+    box-shadow:0 0 7px rgba(255,255,255,.5);
   }
 </style>
 </head>
@@ -218,7 +190,6 @@
   <img id="mid" src="assets/mid-alpha.webp" alt="">
   <img id="fg" src="assets/fg-alpha.webp" alt="">
   <div id="veil"></div>
-  <div id="aurora"></div>
 
   <div id="isles">
     <div class="isle" data-go="bag"    style="--rot:-2.6deg">
