@@ -73,6 +73,21 @@
     70%    { transform:rotate(-0.1deg); }
   }
 
+  /* 极光：给玻璃提供可折射的环境色（左下方三团冷/紫/青光） */
+  #aurora{
+    position:absolute; inset:0; z-index:4; pointer-events:none;
+    background:
+      radial-gradient(42% 48% at 12% 34%, rgba(66,132,255,.30), rgba(66,132,255,0) 70%),
+      radial-gradient(36% 42% at 31% 67%, rgba(190,110,255,.24), rgba(190,110,255,0) 72%),
+      radial-gradient(30% 34% at 6% 83%, rgba(40,190,210,.20), rgba(40,190,210,0) 70%);
+    animation:auroraDrift 26s ease-in-out infinite alternate;
+    will-change:transform;
+  }
+  @keyframes auroraDrift{
+    0%{ transform:translate3d(0,0,0) scale(1.05); opacity:.82; }
+    100%{ transform:translate3d(2.2%,-1.6%,0) scale(1.15); opacity:1; }
+  }
+
   /* 暗角 */
   #veil{
     position:absolute; inset:0; z-index:4; pointer-events:none;
@@ -109,29 +124,39 @@
   .glass{
     position:relative;
     transform:skewX(calc(-1 * var(--skx,0deg)));
-    padding:var(--pad,16px 16px 15px 19px);
+    padding:var(--pad,17px 16px 16px 20px);
     background:
-      linear-gradient(138deg,
-        rgba(96,132,196,.30) 0%,
-        rgba(56,58,130,.24) 34%,
-        rgba(28,34,78,.26) 62%,
-        rgba(96,60,110,.22) 100%);
-    backdrop-filter:blur(18px) saturate(1.45);
-    -webkit-backdrop-filter:blur(18px) saturate(1.45);
+      radial-gradient(130% 150% at 0% 0%, rgba(255,255,255,.20) 0%, rgba(255,255,255,.05) 26%, rgba(255,255,255,0) 52%),
+      linear-gradient(140deg,
+        rgba(120,160,235,.26) 0%,
+        rgba(70,80,160,.20) 34%,
+        rgba(40,44,100,.24) 62%,
+        rgba(120,70,140,.18) 100%);
+    backdrop-filter:blur(26px) saturate(1.75) brightness(1.06);
+    -webkit-backdrop-filter:blur(26px) saturate(1.75) brightness(1.06);
     border-radius:18px 6px 20px 8px;
     overflow:hidden;
+    box-shadow:
+      0 18px 42px rgba(0,0,0,.46),
+      0 2px 6px rgba(0,0,0,.28),
+      inset 0 1px 0 rgba(255,255,255,.26),
+      inset 0 -22px 42px rgba(0,8,24,.30),
+      inset 0 0 40px rgba(130,170,255,.05);
+    transition:box-shadow .5s ease, filter .5s ease, transform .3s ease;
   }
+  .isle:hover .glass{ filter:brightness(1.12); }
+  .isle:active .glass{ transform:skewX(calc(-1 * var(--skx,0deg))) scale(.97); }
 
   .glass::before{
     content:'';
     position:absolute; inset:0;
     border-radius:inherit;
-    padding:1.2px;
+    padding:1.3px;
     background:linear-gradient(135deg,
-      rgba(175,210,255,.75) 0%,
-      rgba(255,175,225,.45) 38%,
-      rgba(140,175,255,.18) 62%,
-      rgba(175,210,255,.55) 100%);
+      rgba(195,222,255,.85) 0%,
+      rgba(255,190,235,.55) 35%,
+      rgba(150,190,255,.20) 62%,
+      rgba(200,230,255,.65) 100%);
     -webkit-mask:
       linear-gradient(#000 0 0) content-box,
       linear-gradient(#000 0 0);
@@ -143,13 +168,12 @@
 
   .glass::after{
     content:''; position:absolute; inset:0;
-    background:linear-gradient(118deg,
-      rgba(255,255,255,.16) 0%,
-      rgba(255,255,255,.05) 26%,
-      rgba(255,255,255,0) 46%);
+    background:
+      linear-gradient(118deg, rgba(255,255,255,.18) 0%, rgba(255,255,255,.06) 24%, rgba(255,255,255,0) 44%),
+      linear-gradient(196deg, rgba(255,255,255,.04) 0%, rgba(255,255,255,0) 30%);
     box-shadow:
-      inset 0 1px 0 rgba(255,255,255,.22),
-      inset 0 -20px 34px rgba(0,8,24,.34);
+      inset 0 1px 0 rgba(255,255,255,.28),
+      inset 0 -18px 30px rgba(0,8,24,.32);
     pointer-events:none;
     z-index:1;
   }
@@ -168,21 +192,21 @@
 
   .isle .nm{
     position:relative; z-index:3;
-    font-size:var(--nm,14.5px); letter-spacing:.24em; text-indent:.24em;
-    color:rgba(236,244,255,.96);
-    text-shadow:0 1px 6px rgba(0,0,0,.6);
+    font-size:var(--nm,15px); letter-spacing:.26em; text-indent:.26em;
+    color:rgba(242,248,255,.98);
+    text-shadow:0 1px 8px rgba(0,0,0,.55), 0 0 18px rgba(150,190,255,.18);
   }
   .isle .ds{
     position:relative; z-index:3;
-    margin-top:var(--ds-mt,6px);
-    font-size:var(--ds,8.5px); letter-spacing:.04em; line-height:1.6;
-    color:rgba(180,205,245,.42);
+    margin-top:var(--ds-mt,7px);
+    font-size:var(--ds,9px); letter-spacing:.05em; line-height:1.65;
+    color:rgba(196,218,255,.55);
   }
   .isle .dot{
     position:absolute; z-index:3; right:11px; top:13px;
-    width:4px; height:4px; border-radius:50%;
-    background:rgba(255,180,225,.8);
-    box-shadow:0 0 8px rgba(255,160,215,.9);
+    width:5px; height:5px; border-radius:50%;
+    background:radial-gradient(circle at 35% 30%, #fff 0%, #ffc4ec 38%, rgba(255,120,200,.25) 100%);
+    box-shadow:0 0 10px rgba(255,150,220,.95), 0 0 22px rgba(255,120,200,.45);
   }
 </style>
 </head>
@@ -194,6 +218,7 @@
   <img id="mid" src="assets/mid-alpha.webp" alt="">
   <img id="fg" src="assets/fg-alpha.webp" alt="">
   <div id="veil"></div>
+  <div id="aurora"></div>
 
   <div id="isles">
     <div class="isle" data-go="bag"    style="--rot:-2.6deg">
@@ -266,10 +291,10 @@
     const H = stage.clientHeight || window.innerHeight;
     const compact = H < 520;
     stage.style.setProperty('--gap', compact ? '6px' : '16px');
-    stage.style.setProperty('--pad', compact ? '10px 12px 9px 14px' : '16px 16px 15px 19px');
-    stage.style.setProperty('--nm', compact ? '12px' : '14.5px');
-    stage.style.setProperty('--ds', compact ? '7px' : '8.5px');
-    stage.style.setProperty('--ds-mt', compact ? '4px' : '6px');
+    stage.style.setProperty('--pad', compact ? '10px 12px 9px 14px' : '17px 16px 16px 20px');
+    stage.style.setProperty('--nm', compact ? '12px' : '15px');
+    stage.style.setProperty('--ds', compact ? '7px' : '9px');
+    stage.style.setProperty('--ds-mt', compact ? '4px' : '7px');
     stage.style.setProperty('--pad-t', compact ? '1.5vh' : '3vh');
     stage.style.setProperty('--pad-b', compact ? '1.5vh' : '3vh');
     stage.style.setProperty('--isles-w', compact ? '30%' : '44%');
