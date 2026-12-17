@@ -34,9 +34,7 @@
     to  { transform:rotate(360deg); }
   }
 
-
-  /* 地平线辉光：让中景和星空的颜色过渡自然 */
-  /* 地平线光晕：从原图强模糊得到的真实天空颜色，保证与中景颜色一致 */
+  /* 地平线光晕 */
   #glow{
     position:absolute; inset:0;
     z-index:1; pointer-events:none;
@@ -82,104 +80,148 @@
       linear-gradient(90deg, rgba(3,4,10,.62) 0%, rgba(3,4,10,.18) 24%, rgba(3,4,10,0) 42%);
   }
 
-  /* 玻璃方块 */
-  #isles{
-    position:absolute; left:0; top:0; bottom:0; z-index:5;
-    width:var(--isles-w,44%); min-width:150px; max-width:210px;
-    display:flex; flex-direction:column; justify-content:center;
-    align-items:flex-start;
-    gap:var(--gap,16px);
-    padding-left:max(14px, 3.6vw);
-    padding-top:var(--pad-t,3vh);
-    padding-bottom:var(--pad-b,3vh);
+  /* ===== 左侧功能区：滑出 / 滑入 ===== */
+  #drawer{
+    position:absolute; left:0; top:0; bottom:0; z-index:6;
+    width:50%;
+    display:flex; align-items:center; justify-content:center;
+    padding:3.2vh 3vw;
+    transform:translateX(-100%);
+    transition:transform .82s cubic-bezier(.18,.82,.22,1);
     pointer-events:none;
   }
+  #drawer.open{ transform:translateX(0); pointer-events:auto; }
 
-  .isle{
-    position:relative;
-    pointer-events:auto;
-    align-self:flex-start;
-    display:block;
-    filter:drop-shadow(0 8px 20px rgba(0,0,0,.32));
-    transform:translateX(0) rotate(var(--rot,0deg)) skewX(var(--skx,0deg));
-    will-change:transform;
+  /* 功能区里的“大方块” */
+  .panel{
+    width:min(100%, 92vh);
+    aspect-ratio:1/1;
+    max-height:100%;
+    display:flex; flex-direction:column;
+    padding:2.5vh;
+    border-radius:26px;
+    border:1px solid rgba(200,222,255,.18);
+    background:linear-gradient(155deg, rgba(19,28,48,.72), rgba(5,9,18,.60));
+    box-shadow:0 28px 70px rgba(0,0,0,.42), inset 0 1px 0 rgba(255,255,255,.13);
+    backdrop-filter:blur(22px) saturate(1.15);
+    -webkit-backdrop-filter:blur(22px) saturate(1.15);
+    opacity:0;
+    transform:translateX(-4%) scale(.985);
+    transition:opacity .5s ease .04s, transform .7s cubic-bezier(.18,.82,.22,1);
+  }
+  #drawer.open .panel{ opacity:1; transform:none; }
+
+  .panel-head{
+    flex:0 0 auto;
+    display:flex; align-items:baseline; justify-content:space-between;
+    padding:0 .4vw 1.25vh;
+  }
+  .brand{
+    font-size:8.5px; letter-spacing:.32em;
+    color:rgba(255,214,160,.62);
+  }
+  .panel-sub{
+    font-family:"Songti SC","STSong",serif;
+    font-size:9px; letter-spacing:.22em;
+    color:rgba(220,232,252,.42);
   }
 
-  .glass{
+  .grid{
+    flex:1; min-height:0;
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    grid-template-rows:1fr 1fr .82fr;
+    gap:min(1.2vh, 10px);
+  }
+
+  .tile{
     position:relative;
-    transform:skewX(calc(-1 * var(--skx,0deg)));
-    padding:var(--pad,17px 16px 16px 20px);
-    background:
-      linear-gradient(140deg,
-        rgba(255,255,255,.10) 0%,
-        rgba(255,255,255,.035) 46%,
-        rgba(255,255,255,.06) 100%);
-    backdrop-filter:blur(15px) saturate(1.2);
-    -webkit-backdrop-filter:blur(15px) saturate(1.2);
-    border-radius:18px 6px 20px 8px;
+    min-width:0;
+    display:flex; flex-direction:column; justify-content:flex-end;
+    gap:min(.7vh, 7px);
+    padding:min(1.8vh, 15px);
+    border-radius:16px;
+    border:1px solid rgba(196,218,255,.15);
+    background:linear-gradient(150deg, rgba(255,255,255,.085), rgba(255,255,255,.025));
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.10);
+    color:inherit; text-decoration:none;
     overflow:hidden;
-    box-shadow:
-      0 10px 26px rgba(0,0,0,.28),
-      inset 0 1px 0 rgba(255,255,255,.22);
-    transition:box-shadow .4s ease, transform .3s ease;
+    transition:border-color .3s ease, background .3s ease, transform .25s ease;
   }
-  .isle:active .glass{ transform:skewX(calc(-1 * var(--skx,0deg))) scale(.97); }
+  .tile:active{ transform:scale(.985); }
+  .tile:hover{ border-color:rgba(255,214,160,.38); background:linear-gradient(150deg, rgba(255,224,180,.12), rgba(255,255,255,.03)); }
 
-  .glass::before{
-    content:'';
-    position:absolute; inset:0;
-    border-radius:inherit;
-    padding:1px;
-    background:linear-gradient(135deg,
-      rgba(255,255,255,.62) 0%,
-      rgba(255,255,255,.14) 46%,
-      rgba(255,255,255,.32) 100%);
-    -webkit-mask:
-      linear-gradient(#000 0 0) content-box,
-      linear-gradient(#000 0 0);
-    -webkit-mask-composite:xor;
-    mask-composite:exclude;
-    pointer-events:none;
-    z-index:2;
+  .tile .no{
+    position:absolute; left:min(1.8vh, 15px); top:min(1.8vh, 15px);
+    font-size:8px; letter-spacing:.16em;
+    color:rgba(200,218,245,.34);
   }
-
-  .glass::after{
-    content:''; position:absolute; inset:0;
-    background:linear-gradient(118deg, rgba(255,255,255,.10) 0%, rgba(255,255,255,0) 42%);
-    box-shadow:inset 0 1px 0 rgba(255,255,255,.18);
-    pointer-events:none;
-    z-index:1;
+  .tile .nm{
+    font-family:"Songti SC","STSong",serif;
+    font-size:clamp(13px, 1.55vw, 21px);
+    letter-spacing:.18em; text-indent:.18em;
+    color:rgba(246,250,255,.95);
+    white-space:nowrap;
+  }
+  .tile .ds{
+    font-size:clamp(8px, .82vw, 10px);
+    letter-spacing:.05em; line-height:1.55;
+    color:rgba(210,225,250,.48);
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+  }
+  .tile .arrow{
+    position:absolute; right:min(1.4vh, 12px); bottom:min(1.2vh, 10px);
+    font-size:15px; color:rgba(255,214,160,.5); line-height:1;
   }
 
-  .isle:nth-child(1){ width:88%;  --skx:-4.5deg; }
-  .isle:nth-child(2){ width:100%; --skx: 3.0deg; }
-  .isle:nth-child(3){ width:74%;  --skx:-2.4deg; }
-  .isle:nth-child(4){ width:94%;  --skx: 4.2deg; }
-  .isle:nth-child(5){ width:82%;  --skx:-3.2deg; }
-
-  .isle:nth-child(1) .glass{ border-radius:22px 5px 16px 10px; }
-  .isle:nth-child(2) .glass{ border-radius:8px 22px 10px 18px; }
-  .isle:nth-child(3) .glass{ border-radius:18px 8px 22px 6px; }
-  .isle:nth-child(4) .glass{ border-radius:6px 20px 8px 22px; }
-  .isle:nth-child(5) .glass{ border-radius:20px 10px 18px 8px; }
-
-  .isle .nm{
-    position:relative; z-index:3;
-    font-size:var(--nm,15px); letter-spacing:.26em; text-indent:.26em;
-    color:rgba(246,250,255,.96);
-    text-shadow:0 1px 6px rgba(0,0,0,.5);
+  .tile.wide{
+    grid-column:1 / -1;
+    flex-direction:row; align-items:center; justify-content:flex-start;
+    gap:min(2vh, 16px);
+    padding:min(1.4vh, 12px) min(1.8vh, 15px);
   }
-  .isle .ds{
-    position:relative; z-index:3;
-    margin-top:var(--ds-mt,7px);
-    font-size:var(--ds,9px); letter-spacing:.05em; line-height:1.65;
-    color:rgba(214,228,248,.58);
+  .tile.wide .nm{ font-size:clamp(14px, 1.7vw, 22px); }
+  .tile.wide .ds{ margin-left:auto; }
+  .tile.wide .no{ position:static; }
+  .tile.wide .arrow{ position:static; margin-left:.4vw; }
+
+  /* 侧边把手：关闭时在屏幕最左，展开时在左半边右缘 */
+  #handle{
+    position:absolute; right:-34px; top:50%;
+    width:34px; height:132px;
+    transform:translateY(-50%);
+    display:flex; align-items:center; justify-content:center;
+    border:1px solid rgba(255,214,160,.28); border-left:0;
+    border-radius:0 17px 17px 0;
+    background:rgba(5,9,18,.48);
+    box-shadow:0 10px 30px rgba(0,0,0,.28);
+    backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px);
+    color:rgba(255,228,196,.78);
+    cursor:pointer;
+    z-index:8;
+    pointer-events:auto;
+    transition:background .3s ease, color .3s ease, border-color .3s ease;
   }
-  .isle .dot{
-    position:absolute; z-index:3; right:11px; top:13px;
-    width:4px; height:4px; border-radius:50%;
-    background:rgba(255,255,255,.8);
-    box-shadow:0 0 7px rgba(255,255,255,.5);
+  #handle:active{ background:rgba(255,214,160,.14); }
+  #handle .hlabel{
+    writing-mode:vertical-rl;
+    font-size:11px; letter-spacing:.28em; line-height:1;
+  }
+  #handle .harrow{
+    position:absolute; top:10px; left:50%;
+    transform:translateX(-50%);
+    font-size:11px; line-height:1; opacity:.5;
+  }
+
+  @media (max-height:430px){
+    .panel{ border-radius:20px; padding:2vh; }
+    .panel-head{ padding-bottom:.8vh; }
+    .brand,.panel-sub{ font-size:7.5px; }
+    .tile{ padding:min(1.5vh, 11px); border-radius:12px; }
+    .tile .no{ left:min(1.5vh, 11px); top:min(1.5vh, 11px); font-size:6.5px; }
+    .tile .ds{ font-size:7px; }
+    .tile .arrow{ font-size:12px; }
+    #handle{ height:108px; }
   }
 </style>
 </head>
@@ -192,22 +234,50 @@
   <img id="fg" src="assets/fg-alpha.webp" alt="">
   <div id="veil"></div>
 
-  <div id="isles">
-    <div class="isle" data-go="bag"    style="--rot:-2.6deg">
-      <div class="glass"><div class="nm">行 囊</div><div class="ds">链接 · 图文 · 文件</div></div><div class="dot"></div>
+  <div id="drawer" aria-hidden="true">
+    <div class="panel" id="panel">
+      <div class="panel-head">
+        <div class="brand">STARLILY</div>
+        <div class="panel-sub">星轨下的风雨兰</div>
+      </div>
+      <div class="grid">
+        <a class="tile" href="subpage.html?s=bag">
+          <span class="no">01</span>
+          <span class="nm">行 囊</span>
+          <span class="ds">链接 · 图文 · 文件</span>
+          <span class="arrow">›</span>
+        </a>
+        <a class="tile" href="subpage.html?s=letter">
+          <span class="no">02</span>
+          <span class="nm">信 纸</span>
+          <span class="ds">我的 · 她的</span>
+          <span class="arrow">›</span>
+        </a>
+        <a class="tile" href="subpage.html?s=mood">
+          <span class="no">03</span>
+          <span class="nm">动 态</span>
+          <span class="ds">今天</span>
+          <span class="arrow">›</span>
+        </a>
+        <a class="tile" href="subpage.html?s=bloom">
+          <span class="no">04</span>
+          <span class="nm">花 期</span>
+          <span class="ds">纪念日 · 约定</span>
+          <span class="arrow">›</span>
+        </a>
+        <a class="tile wide" href="index.html">
+          <span class="no">05</span>
+          <span class="nm">记 忆</span>
+          <span class="ds">星 河</span>
+          <span class="arrow">›</span>
+        </a>
+      </div>
     </div>
-    <div class="isle" data-go="letter" style="--rot:1.8deg">
-      <div class="glass"><div class="nm">信 纸</div><div class="ds">我的 · 她的</div></div><div class="dot"></div>
-    </div>
-    <div class="isle" data-go="mood"   style="--rot:-1.4deg">
-      <div class="glass"><div class="nm">动 态</div><div class="ds">今天</div></div><div class="dot"></div>
-    </div>
-    <div class="isle" data-go="bloom"  style="--rot:2.4deg">
-      <div class="glass"><div class="nm">花 期</div><div class="ds">纪念日 · 约定</div></div><div class="dot"></div>
-    </div>
-    <div class="isle" data-go="memory" style="--rot:-2.0deg">
-      <div class="glass"><div class="nm">记 忆</div><div class="ds">星 河</div></div><div class="dot"></div>
-    </div>
+
+    <button id="handle" type="button" aria-label="展开功能区" aria-expanded="false">
+      <span class="harrow">›</span>
+      <span class="hlabel">功 能</span>
+    </button>
   </div>
 </div>
 
@@ -217,40 +287,35 @@
 
   const stage = document.getElementById('stage');
   const sky = document.getElementById('sky');
+  const drawer = document.getElementById('drawer');
+  const panel = document.getElementById('panel');
+  const handle = document.getElementById('handle');
+  const label = handle.querySelector('.hlabel');
+  let open = false;
 
   /* 方形星轨图：2048x2048，北极在中心 (0.4980, 0.5020) */
   const SQ_W = 2048, SQ_H = 2048;
   const SQ_POLE_X = 0.4980, SQ_POLE_Y = 0.5020;
-  /* 原图 (4) 构图里北极的位置（用来把星轨圆心摆到原图那个位置：画面下方偏右） */
+  /* 原图 (4) 构图里北极的位置 */
   const REF_W = 3840, REF_H = 2160;
   const REF_POLE_X = 0.6021, REF_POLE_Y = 0.6667;
 
-  /* 按舞台尺寸铺满（cover），并把旋转中心设在北天极 */
   function layoutSky() {
     const W = stage.clientWidth, H = stage.clientHeight;
     if (!W || !H) return;
-
-    /* 1) 按原图 (4) 的 cover 构图，算出北极在屏幕上的位置（画面下方偏右） */
     const sRef = Math.max(W / REF_W, H / REF_H);
     const dwRef = REF_W * sRef, dhRef = REF_H * sRef;
     const leftRef = (W - dwRef) / 2, topRef = (H - dhRef) / 2;
     const px = leftRef + REF_POLE_X * dwRef;
     const py = topRef + REF_POLE_Y * dhRef;
-
-    /* 2) 极点到屏幕最远角的距离 */
     let R = 0;
     [[0, 0], [W, 0], [0, H], [W, H]].forEach(function (c) {
       const d = Math.hypot(c[0] - px, c[1] - py);
       if (d > R) R = d;
     });
-
-    /* 3) 方形星轨边长 = 2R（+3% 余量），这样绕中心转 360° 永远不露边 */
     const side = 2 * R * 1.03;
-
-    /* 4) 把方形星轨的圆心（北天极）对齐到 px,py */
     const left = px - SQ_POLE_X * side;
     const top = py - SQ_POLE_Y * side;
-
     sky.style.width = side + 'px';
     sky.style.height = side + 'px';
     sky.style.left = left + 'px';
@@ -258,63 +323,35 @@
     sky.style.transformOrigin = (SQ_POLE_X * 100).toFixed(2) + '% ' + (SQ_POLE_Y * 100).toFixed(2) + '%';
   }
 
-  /* 方块自适应：按舞台高度缩放 */
-  function layoutIsles() {
-    const H = stage.clientHeight || window.innerHeight;
-    const compact = H < 520;
-    stage.style.setProperty('--gap', compact ? '6px' : '16px');
-    stage.style.setProperty('--pad', compact ? '10px 12px 9px 14px' : '17px 16px 16px 20px');
-    stage.style.setProperty('--nm', compact ? '12px' : '15px');
-    stage.style.setProperty('--ds', compact ? '7px' : '9px');
-    stage.style.setProperty('--ds-mt', compact ? '4px' : '7px');
-    stage.style.setProperty('--pad-t', compact ? '1.5vh' : '3vh');
-    stage.style.setProperty('--pad-b', compact ? '1.5vh' : '3vh');
-    stage.style.setProperty('--isles-w', compact ? '30%' : '44%');
+  function setOpen(next) {
+    open = next;
+    drawer.classList.toggle('open', open);
+    drawer.setAttribute('aria-hidden', open ? 'false' : 'true');
+    handle.setAttribute('aria-expanded', open ? 'true' : 'false');
+    handle.setAttribute('aria-label', open ? '收起功能区' : '展开功能区');
+    label.textContent = open ? '收 起' : '功 能';
+    try { panel.inert = !open; } catch (e) {}
   }
 
-  function layoutAll() { layoutSky(); layoutIsles(); }
-
-  /* 方块漂浮 */
-  const els = Array.from(document.querySelectorAll('.isle'));
-  const items = els.map((el, i) => ({
-    el,
-    rot: parseFloat(el.style.getPropertyValue('--rot')) || 0,
-    skx: parseFloat(el.style.getPropertyValue('--skx')) || 0,
-    ampY: 7 + (i % 3) * 3.5,
-    ampX: 3 + (i % 2) * 2.5,
-    spd: 0.34 + i * 0.06,
-    ph: i * 1.27,
-    rotAmp: 0.5 + (i % 2) * 0.4
-  }));
-
-  function loop(t) {
-    const ms = t * 0.001;
-    for (const it of items) {
-      const dy = Math.sin(ms * it.spd + it.ph) * it.ampY;
-      const dx = Math.cos(ms * it.spd * 0.63 + it.ph * 1.4) * it.ampX;
-      const dr = Math.sin(ms * it.spd * 0.8 + it.ph) * it.rotAmp;
-      it.el.style.transform =
-        'translate(' + dx.toFixed(2) + 'px,' + dy.toFixed(2) + 'px) ' +
-        'rotate(' + (it.rot + dr).toFixed(2) + 'deg) ' +
-        'skewX(' + it.skx + 'deg)';
-    }
-    requestAnimationFrame(loop);
-  }
-  requestAnimationFrame(loop);
-
-  /* 五个入口 */
-  document.querySelectorAll('.isle[data-go]').forEach(function (el) {
-    el.addEventListener('click', function (e) {
-      e.stopPropagation();
-      const go = el.getAttribute('data-go');
-      if (go === 'memory') location.href = 'index.html';
-      else location.href = 'subpage.html?s=' + encodeURIComponent(go);
-    });
+  handle.addEventListener('click', function (e) {
+    e.stopPropagation();
+    setOpen(!open);
   });
 
-  window.addEventListener('resize', layoutAll);
-  window.addEventListener('orientationchange', function () { setTimeout(layoutAll, 300); });
-  layoutAll();
+  /* 纯净模式点背景展开；功能模式点背景收起 */
+  stage.addEventListener('click', function (e) {
+    if (e.target.closest('#drawer')) return;
+    setOpen(!open);
+  });
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && open) setOpen(false);
+  });
+
+  window.addEventListener('resize', layoutSky);
+  window.addEventListener('orientationchange', function () { setTimeout(layoutSky, 300); });
+  setOpen(false);
+  layoutSky();
 })();
 </script>
 </body>
