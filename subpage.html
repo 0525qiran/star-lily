@@ -316,6 +316,9 @@
   async function removeRow(table, r) {
     try {
       await CLOUD.del(table, r.id);
+      if (table === 'photos' && r.path) {
+        try { await CLOUD.delPhoto(r.path); } catch (e) {}
+      }
       if (table === 'bag') state.rows = state.rows.filter(function (x) { return x.id !== r.id; });
       else if (table === 'photos') state.photos = state.photos.filter(function (x) { return x.id !== r.id; });
       else state.rows = state.rows.filter(function (x) { return x.id !== r.id; });

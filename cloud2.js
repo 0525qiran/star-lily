@@ -49,6 +49,16 @@ window.CLOUD2 = (function () {
       return await req('DELETE', table + '?id=eq.' + encodeURIComponent(id));
     },
 
+    async delPhoto(path) {
+      const r = await fetch(URL + '/storage/v1/object/starlily/' + escPath(path), {
+        method: 'DELETE',
+        headers: { apikey: KEY, Authorization: 'Bearer ' + KEY }
+      });
+      if (!r.ok && r.status !== 404) {
+        throw new Error('Delete photo ' + r.status + ': ' + (await r.text()).slice(0, 200));
+      }
+    },
+
     async uploadPhoto(file) {
       const name = (file.name || 'photo').toLowerCase();
       const ext = (name.match(/\.([a-z0-9]+)$/) || [])[1] || 'jpg';
