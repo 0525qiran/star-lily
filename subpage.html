@@ -1,0 +1,523 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#04070e">
+<link rel="icon" href="icon-192.png">
+<title>星轨下的风雨兰</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  :root{
+    --ink:#eef3ff;
+    --muted:rgba(214,226,248,.46);
+    --line:rgba(190,215,255,.16);
+    --accent:#ffd6a0;
+    --cool:#c7dcff;
+    --sat:env(safe-area-inset-top,0px);
+    --sab:env(safe-area-inset-bottom,0px);
+  }
+  html,body{margin:0;min-height:100%;background:#04070e;color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"HarmonyOS Sans SC","PingFang SC","Microsoft YaHei",sans-serif;
+    -webkit-text-size-adjust:100%;text-size-adjust:100%}
+  body::before{content:"";position:fixed;inset:0;z-index:-2;
+    background:url("assets/sky-bg.jpg") center/cover no-repeat;
+    filter:brightness(.50) saturate(1.05);transform:scale(1.08)}
+  body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+    background:
+      radial-gradient(ellipse 110% 80% at 50% 42%, rgba(3,5,12,0) 35%, rgba(3,5,12,.40) 76%, rgba(3,5,12,.72) 100%),
+      linear-gradient(180deg, rgba(4,7,14,.32) 0%, rgba(4,7,14,.05) 28%, rgba(4,7,14,.38) 100%)}
+  .top{position:sticky;top:0;z-index:20;
+    display:flex;align-items:center;gap:12px;
+    padding:calc(12px + var(--sat)) 16px 12px;
+    background:linear-gradient(180deg, rgba(4,7,14,.72), rgba(4,7,14,.42));
+    border-bottom:1px solid rgba(190,215,255,.08);
+    backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+  .back{flex:0 0 auto;width:36px;height:36px;border-radius:50%;
+    display:flex;align-items:center;justify-content:center;
+    color:rgba(225,236,255,.82);text-decoration:none;font-size:22px;line-height:1;
+    border:1px solid var(--line);background:rgba(8,12,24,.32)}
+  .back:active{background:rgba(190,215,255,.14)}
+  .ttl{flex:1;min-width:0}
+  .ttl h1{margin:0;font-family:"Songti SC","STSong",serif;font-weight:400;
+    font-size:15px;letter-spacing:.42em;text-indent:.42em;color:rgba(240,246,255,.92);
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .ttl p{margin:5px 0 0;font-size:10px;letter-spacing:.16em;color:rgba(205,220,248,.42)}
+  .who{flex:0 0 auto;display:flex;gap:5px}
+  .who button{border:1px solid var(--line);background:rgba(8,12,24,.28);
+    color:rgba(218,230,252,.58);border-radius:999px;padding:7px 11px;
+    font:11px/1 inherit;letter-spacing:.12em}
+  .who button.on{color:#fff0da;border-color:rgba(255,214,160,.42);background:rgba(255,214,160,.12)}
+  main{max-width:760px;margin:0 auto;padding:18px 16px calc(42px + var(--sab))}
+  .glass{background:linear-gradient(180deg, rgba(20,28,48,.46), rgba(8,12,24,.28));
+    border:1px solid rgba(190,215,255,.16);border-radius:20px;
+    box-shadow:0 18px 48px rgba(0,0,0,.22);
+    backdrop-filter:blur(18px) saturate(1.12);-webkit-backdrop-filter:blur(18px) saturate(1.12)}
+  .composer{padding:14px;margin-bottom:16px}
+  .kinds,.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+  .chip{border:1px solid var(--line);background:rgba(6,10,20,.22);
+    color:rgba(218,230,252,.55);border-radius:999px;padding:7px 12px;
+    font:11px/1 inherit;letter-spacing:.10em}
+  .chip.on{color:#fff0da;border-color:rgba(255,214,160,.42);background:rgba(255,214,160,.12)}
+  .field{margin-bottom:9px}
+  .field label{display:block;margin-bottom:5px;font-size:10px;letter-spacing:.12em;color:var(--muted)}
+  input[type=text],input[type=url],input[type=date],textarea{width:100%;
+    background:rgba(3,6,14,.42);border:1px solid rgba(190,215,255,.15);
+    color:var(--ink);border-radius:12px;padding:11px 12px;
+    font:14px/1.6 inherit;outline:none;-webkit-appearance:none;appearance:none}
+  textarea{resize:vertical;min-height:84px;white-space:pre-wrap}
+  input::placeholder,textarea::placeholder{color:rgba(205,220,248,.26)}
+  input:focus,textarea:focus{border-color:rgba(255,214,160,.40)}
+  .row{display:flex;gap:10px}
+  .row>*{flex:1;min-width:0}
+  .btns{display:flex;align-items:center;justify-content:flex-end;gap:10px;margin-top:10px}
+  .btn{border:1px solid rgba(255,214,160,.38);
+    background:linear-gradient(180deg, rgba(255,222,174,.18), rgba(255,200,130,.07));
+    color:#ffe8cb;border-radius:999px;padding:9px 16px;
+    font:12px/1 inherit;letter-spacing:.12em}
+  .btn:active{background:rgba(255,214,160,.22)}
+  .btn[disabled]{opacity:.45}
+  .btn.ghost{border-color:var(--line);background:rgba(8,12,24,.26);color:rgba(218,230,252,.68)}
+  .file-name{font-size:10.5px;letter-spacing:.05em;color:var(--muted);margin-top:6px;min-height:14px}
+  .hint{font-size:11.5px;letter-spacing:.06em;line-height:1.7;color:var(--muted);min-height:18px;margin:0 2px 10px}
+  .hint.err{color:#ffb8b8}
+  .empty{padding:60px 18px;text-align:center;color:rgba(200,220,250,.26);
+    font-size:12px;letter-spacing:.22em;line-height:2}
+  .empty .big{display:block;font-size:26px;letter-spacing:0;margin-bottom:12px;opacity:.42}
+  .item{padding:14px 16px;margin-bottom:12px}
+  .meta{display:flex;align-items:center;gap:8px;margin-bottom:7px;
+    font-size:10px;letter-spacing:.10em;color:rgba(204,220,250,.36)}
+  .meta .name{color:rgba(255,226,190,.74)}
+  .meta .sp{flex:1}
+  .del{border:0;background:transparent;color:rgba(255,190,190,.44);font:10.5px/1 inherit;padding:2px 0}
+  .txt{margin:0;font-size:14px;line-height:1.95;letter-spacing:.015em;
+    white-space:pre-wrap;word-break:break-word;color:rgba(238,245,255,.9)}
+  .txt a{color:var(--accent);text-decoration:none;border-bottom:1px solid rgba(255,214,160,.28)}
+  .note{margin:8px 0 0;font-size:12px;line-height:1.8;color:rgba(214,226,248,.52);white-space:pre-wrap;word-break:break-word}
+  .badge{display:inline-block;border:1px solid rgba(255,214,160,.25);color:rgba(255,224,184,.78);
+    border-radius:999px;padding:3px 8px;font-size:9.5px;letter-spacing:.10em}
+  .photo{width:100%;max-height:380px;object-fit:cover;border-radius:14px;display:block;background:#070b15}
+  .photo-cap{margin-top:8px}
+  .tag{font-size:10px;letter-spacing:.12em;color:rgba(255,224,184,.6);margin-bottom:6px}
+  @media (max-width:420px){
+    main{padding:14px 12px calc(38px + var(--sab))}
+    .top{gap:9px;padding-left:12px;padding-right:12px}
+    .who button{padding:7px 9px}
+  }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <a class="back" href="main3.html" aria-label="返回">‹</a>
+  <div class="ttl"><h1 id="title">星轨下的风雨兰</h1><p id="sub"></p></div>
+  <div class="who" id="who" aria-label="身份">
+    <button type="button" data-who="me">我</button>
+    <button type="button" data-who="her">她</button>
+  </div>
+</header>
+
+<main>
+  <section id="composer" class="glass composer" aria-label="添加"></section>
+  <div id="hint" class="hint"></div>
+  <section id="list" class="list" aria-label="内容"></section>
+</main>
+
+<script src="cloud2.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  var CLOUD = window.CLOUD2;
+  var WHO_KEY = 'starlily-who';
+
+  var SECTIONS = {
+    bag:    { title: '行 囊', sub: '链接 · 图文 · 文件', empty: '行囊还空着，放一点想留下的东西吧', ico: '行' },
+    letter: { title: '信 纸', sub: '我的 · 她的',       empty: '还没有信',                                   ico: '信' },
+    mood:   { title: '动 态', sub: '今天',             empty: '今天还没有动态',                             ico: '今' },
+    bloom:  { title: '花 期', sub: '纪念日 · 约定',     empty: '还没有纪念日',                               ico: '期' }
+  };
+
+  var params = new URLSearchParams(location.search);
+  var section = params.get('s') || '';
+  if (section === 'memory') { location.replace('index.html'); return; }
+  if (!SECTIONS[section]) { location.replace('main3.html'); return; }
+
+  var info = SECTIONS[section];
+  var titleEl = document.getElementById('title');
+  var subEl = document.getElementById('sub');
+  var composerEl = document.getElementById('composer');
+  var listEl = document.getElementById('list');
+  var hintEl = document.getElementById('hint');
+  var whoEl = document.getElementById('who');
+
+  titleEl.textContent = info.title;
+  subEl.textContent = info.sub;
+  document.title = info.title.replace(/\s/g, '') + ' · 风雨兰';
+
+  var state = {
+    who: 'me',
+    kind: 'link',
+    filter: 'all',
+    rows: [],
+    photos: [],
+    busy: false
+  };
+
+  try { var saved = localStorage.getItem(WHO_KEY); if (saved === 'me' || saved === 'her') state.who = saved; } catch (e) {}
+
+  function whoLabel(a) { return a === 'her' ? '她' : '我'; }
+
+  function setWho(w) {
+    state.who = w;
+    try { localStorage.setItem(WHO_KEY, w); } catch (e) {}
+    var bs = whoEl.querySelectorAll('button');
+    for (var i = 0; i < bs.length; i++) bs[i].classList.toggle('on', bs[i].getAttribute('data-who') === w);
+    var lb = document.getElementById('writeLabel');
+    if (lb) lb.textContent = '以「' + whoLabel(w) + '」写下';
+  }
+
+  function el(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text !== undefined && text !== null) e.textContent = text;
+    return e;
+  }
+
+  function fmtTime(s) {
+    var d = new Date(s);
+    if (isNaN(d.getTime())) return '';
+    return d.getFullYear() + '.' + String(d.getMonth() + 1).padStart(2, '0') + '.' + String(d.getDate()).padStart(2, '0');
+  }
+
+  function setHint(text, isErr) {
+    hintEl.textContent = text || '';
+    hintEl.classList.toggle('err', !!isErr);
+  }
+
+  function photoUrl(path) { return CLOUD.publicPhoto(path); }
+
+  function makeMeta(author, time, onDelete) {
+    var meta = el('div', 'meta');
+    meta.appendChild(el('span', 'name', whoLabel(author)));
+    meta.appendChild(el('span', 'sp', fmtTime(time)));
+    if (onDelete) {
+      var b = el('button', 'del', '删除');
+      b.type = 'button';
+      b.addEventListener('click', function () {
+        if (confirm('删除这一条？')) onDelete();
+      });
+      meta.appendChild(b);
+    }
+    return meta;
+  }
+
+  function emptyEl() {
+    var e = el('div', 'empty');
+    e.appendChild(el('span', 'big', info.ico));
+    e.appendChild(el('span', '', info.empty));
+    return e;
+  }
+
+  function renderList() {
+    listEl.textContent = '';
+    if (section === 'letter') {
+      var filters = el('div', 'filters');
+      [['all', '全部'], ['me', '我的'], ['her', '她的']].forEach(function (it) {
+        var b = el('button', 'chip' + (state.filter === it[0] ? ' on' : ''), it[1]);
+        b.type = 'button';
+        b.addEventListener('click', function () { state.filter = it[0]; renderList(); });
+        filters.appendChild(b);
+      });
+      listEl.appendChild(filters);
+    }
+
+    var rows = state.rows.slice();
+    if (section === 'letter' && state.filter !== 'all') rows = rows.filter(function (r) { return r.author === state.filter; });
+
+    if (!rows.length && !(section === 'bag' && state.photos.length)) {
+      listEl.appendChild(emptyEl());
+      return;
+    }
+
+    if (section === 'bag' && state.photos.length) {
+      // 图片和行囊条目按时间混排
+      var all = [];
+      rows.forEach(function (r) { all.push({ kind: 'row', t: r.created_at, r: r }); });
+      state.photos.forEach(function (p) { all.push({ kind: 'photo', t: p.created_at, r: p }); });
+      all.sort(function (a, b) { return new Date(b.t) - new Date(a.t); });
+      all.forEach(function (x) { listEl.appendChild(x.kind === 'photo' ? photoEl(x.r) : bagEl(x.r)); });
+    } else if (section === 'bag') {
+      rows.forEach(function (r) { listEl.appendChild(bagEl(r)); });
+    } else if (section === 'letter') {
+      rows.forEach(function (r) { listEl.appendChild(letterEl(r)); });
+    } else if (section === 'mood') {
+      rows.forEach(function (r) { listEl.appendChild(moodEl(r)); });
+    } else if (section === 'bloom') {
+      rows.forEach(function (r) { listEl.appendChild(bloomEl(r)); });
+    }
+  }
+
+  function bagEl(r) {
+    var it = el('article', 'glass item');
+    it.appendChild(makeMeta(r.author, r.created_at, function () { removeRow('bag', r); }));
+    if (r.kind === 'link') {
+      var a = el('a', 'txt', r.title || r.url || '链接');
+      var href = String(r.url || '');
+      if (/^https?:\/\//i.test(href)) { a.href = href; a.target = '_blank'; a.rel = 'noopener noreferrer'; }
+      it.appendChild(a);
+      if (r.note) it.appendChild(el('p', 'note', r.note));
+    } else {
+      it.appendChild(el('p', 'txt', r.note || r.title || ''));
+    }
+    return it;
+  }
+
+  function letterEl(r) {
+    var it = el('article', 'glass item');
+    it.appendChild(makeMeta(r.author, r.created_at, function () { removeRow('letters', r); }));
+    it.appendChild(el('p', 'txt', r.text || ''));
+    return it;
+  }
+
+  function moodEl(r) {
+    var it = el('article', 'glass item');
+    it.appendChild(makeMeta(r.author, r.created_at, function () { removeRow('moments', r); }));
+    if (r.mood) {
+      var t = el('div', 'tag', r.mood);
+      it.appendChild(t);
+    }
+    it.appendChild(el('p', 'txt', r.text || ''));
+    return it;
+  }
+
+  function bloomEl(r) {
+    var it = el('article', 'glass item');
+    it.appendChild(makeMeta(r.author, r.created_at, function () { removeRow('blooms', r); }));
+    var t = el('div', 'tag', (r.date || '') + (r.date ? ' · ' : '') + (r.title || ''));
+    it.appendChild(t);
+    if (r.note) it.appendChild(el('p', 'txt', r.note));
+    return it;
+  }
+
+  function photoEl(r) {
+    var it = el('article', 'glass item');
+    var meta = makeMeta(r.author, r.created_at, function () { removeRow('photos', r); });
+    it.appendChild(meta);
+    var img = el('img', 'photo');
+    img.loading = 'lazy';
+    img.alt = r.caption || '';
+    img.src = photoUrl(r.path);
+    it.appendChild(img);
+    if (r.caption) it.appendChild(el('p', 'txt photo-cap', r.caption));
+    return it;
+  }
+
+  async function removeRow(table, r) {
+    try {
+      await CLOUD.del(table, r.id);
+      if (table === 'bag') state.rows = state.rows.filter(function (x) { return x.id !== r.id; });
+      else if (table === 'photos') state.photos = state.photos.filter(function (x) { return x.id !== r.id; });
+      else state.rows = state.rows.filter(function (x) { return x.id !== r.id; });
+      renderList();
+    } catch (e) { setHint('删除失败：' + e.message, true); }
+  }
+
+  async function load() {
+    setHint('');
+    try {
+      if (section === 'letter') {
+        state.rows = (await CLOUD.list('letters')) || [];
+      } else if (section === 'mood') {
+        state.rows = (await CLOUD.list('moments')) || [];
+      } else if (section === 'bloom') {
+        state.rows = (await CLOUD.list('blooms')) || [];
+      } else if (section === 'bag') {
+        var pair = await Promise.all([CLOUD.list('bag'), CLOUD.list('photos')]);
+        state.rows = (pair[0] || []);
+        state.photos = (pair[1] || []).filter(function (p) { return p.section === 'bag'; });
+      }
+      renderList();
+    } catch (e) {
+      listEl.textContent = '';
+      var msg = String(e.message || e);
+      if (/404|schema|table/i.test(msg)) msg = '数据表还没建好：先在 Supabase 的 SQL Editor 里运行 supabase.sql。';
+      setHint(msg, true);
+      listEl.appendChild(emptyEl());
+    }
+  }
+
+  function buildComposer() {
+    composerEl.textContent = '';
+    if (section === 'bag') {
+      composerEl.innerHTML =
+        '<div class="kinds">' +
+          '<button type="button" class="chip on" data-kind="link">链接</button>' +
+          '<button type="button" class="chip" data-kind="note">文字</button>' +
+          '<button type="button" class="chip" data-kind="photo">照片</button>' +
+        '</div>' +
+        '<form id="bagForm">' +
+          '<div id="bagLinkFields">' +
+            '<div class="field"><label>标题</label><input id="bagTitle" type="text" placeholder="给它的名字"></div>' +
+            '<div class="field"><label>链接</label><input id="bagUrl" type="url" placeholder="https://..."></div>' +
+          '</div>' +
+          '<div class="field"><label id="bagNoteLabel">一句话</label><textarea id="bagNote" placeholder="想说的话"></textarea></div>' +
+          '<div class="field" id="bagPhotoField" style="display:none">' +
+            '<label>照片</label>' +
+            '<input id="bagFile" type="file" accept="image/*" capture="environment" style="display:none">' +
+            '<button type="button" class="btn ghost" id="bagPick">选一张照片</button>' +
+            '<div class="file-name" id="bagFileName"></div>' +
+          '</div>' +
+          '<div class="btns"><button class="btn" id="writeLabel" type="submit">以「我」写下</button></div>' +
+        '</form>';
+
+      var form = document.getElementById('bagForm');
+      var kinds = composerEl.querySelectorAll('[data-kind]');
+      var linkFields = document.getElementById('bagLinkFields');
+      var photoField = document.getElementById('bagPhotoField');
+      var noteLabel = document.getElementById('bagNoteLabel');
+      var file = document.getElementById('bagFile');
+      var fileName = document.getElementById('bagFileName');
+
+      function setKind(k) {
+        state.kind = k;
+        for (var i = 0; i < kinds.length; i++) kinds[i].classList.toggle('on', kinds[i].getAttribute('data-kind') === k);
+        linkFields.style.display = k === 'link' ? '' : 'none';
+        photoField.style.display = k === 'photo' ? '' : 'none';
+        noteLabel.textContent = k === 'photo' ? '配一句话' : '一句话';
+      }
+      for (var i = 0; i < kinds.length; i++) kinds[i].addEventListener('click', function () { setKind(this.getAttribute('data-kind')); });
+      document.getElementById('bagPick').addEventListener('click', function () { file.click(); });
+      file.addEventListener('change', function () { fileName.textContent = (file.files[0] && file.files[0].name) || ''; });
+
+      form.addEventListener('submit', async function (ev) {
+        ev.preventDefault();
+        if (state.busy) return;
+        var note = (document.getElementById('bagNote').value || '').trim();
+        try {
+          if (state.kind === 'link') {
+            var title = (document.getElementById('bagTitle').value || '').trim();
+            var url = (document.getElementById('bagUrl').value || '').trim();
+            if (!url) return setHint('先把链接填上', true);
+            if (!/^https?:\/\//i.test(url)) return setHint('链接要以 http:// 或 https:// 开头', true);
+            state.busy = true;
+            await CLOUD.add('bag', { kind: 'link', title: title || url, url: url, note: note, author: state.who });
+            form.reset();
+            await load();
+            setHint('');
+          } else if (state.kind === 'note') {
+            if (!note) return setHint('先写一点什么', true);
+            state.busy = true;
+            await CLOUD.add('bag', { kind: 'note', title: null, url: null, note: note, author: state.who });
+            form.reset();
+            await load();
+            setHint('');
+          } else if (state.kind === 'photo') {
+            var f = file.files[0];
+            if (!f) return setHint('先选一张照片', true);
+            if (f.size > 8 * 1024 * 1024) return setHint('照片超过 8MB，换一张小一点的', true);
+            state.busy = true;
+            var path = await CLOUD.uploadPhoto(f);
+            await CLOUD.add('photos', { section: 'bag', author: state.who, path: path, caption: note || null });
+            form.reset();
+            fileName.textContent = '';
+            await load();
+            setHint('');
+          }
+        } catch (e) {
+          setHint('保存失败：' + e.message, true);
+        } finally {
+          state.busy = false;
+        }
+      });
+    } else if (section === 'letter') {
+      composerEl.innerHTML =
+        '<form id="letterForm">' +
+          '<div class="field"><label>想对她说的话</label><textarea id="letterText" placeholder="慢慢写，写长一点也没关系……"></textarea></div>' +
+          '<div class="btns"><button class="btn" id="writeLabel" type="submit">以「我」写下</button></div>' +
+        '</form>';
+      var f = document.getElementById('letterForm');
+      f.addEventListener('submit', async function (ev) {
+        ev.preventDefault();
+        if (state.busy) return;
+        var text = (document.getElementById('letterText').value || '').trim();
+        if (!text) return setHint('还没有写内容', true);
+        state.busy = true;
+        try {
+          await CLOUD.add('letters', { author: state.who, text: text });
+          document.getElementById('letterText').value = '';
+          await load();
+          setHint('');
+        } catch (e) { setHint('保存失败：' + e.message, true); }
+        finally { state.busy = false; }
+      });
+    } else if (section === 'mood') {
+      composerEl.innerHTML =
+        '<form id="moodForm">' +
+          '<div class="field"><label>今天怎么样</label><textarea id="moodText" placeholder="今天……"></textarea></div>' +
+          '<div class="field"><label>一句心情（可选）</label><input id="moodTag" type="text" placeholder="比如：有点累 / 很开心"></div>' +
+          '<div class="btns"><button class="btn" id="writeLabel" type="submit">以「我」写下</button></div>' +
+        '</form>';
+      var f = document.getElementById('moodForm');
+      f.addEventListener('submit', async function (ev) {
+        ev.preventDefault();
+        if (state.busy) return;
+        var text = (document.getElementById('moodText').value || '').trim();
+        var mood = (document.getElementById('moodTag').value || '').trim();
+        if (!text) return setHint('还没有写内容', true);
+        state.busy = true;
+        try {
+          await CLOUD.add('moments', { author: state.who, text: text, mood: mood || null });
+          document.getElementById('moodText').value = '';
+          document.getElementById('moodTag').value = '';
+          await load();
+          setHint('');
+        } catch (e) { setHint('保存失败：' + e.message, true); }
+        finally { state.busy = false; }
+      });
+    } else if (section === 'bloom') {
+      composerEl.innerHTML =
+        '<form id="bloomForm">' +
+          '<div class="field"><label>名字</label><input id="bloomTitle" type="text" placeholder="比如：第一次见面"></div>' +
+          '<div class="row">' +
+            '<div class="field"><label>日期</label><input id="bloomDate" type="date"></div>' +
+          '</div>' +
+          '<div class="field"><label>备注（可选）</label><textarea id="bloomNote" placeholder="那天……"></textarea></div>' +
+          '<div class="btns"><button class="btn" id="writeLabel" type="submit">以「我」写下</button></div>' +
+        '</form>';
+      var f = document.getElementById('bloomForm');
+      f.addEventListener('submit', async function (ev) {
+        ev.preventDefault();
+        if (state.busy) return;
+        var title = (document.getElementById('bloomTitle').value || '').trim();
+        var date = (document.getElementById('bloomDate').value || '').trim();
+        var note = (document.getElementById('bloomNote').value || '').trim();
+        if (!title) return setHint('先给它一个名字', true);
+        state.busy = true;
+        try {
+          await CLOUD.add('blooms', { author: state.who, title: title, date: date || null, note: note || null });
+          document.getElementById('bloomTitle').value = '';
+          document.getElementById('bloomDate').value = '';
+          document.getElementById('bloomNote').value = '';
+          await load();
+          setHint('');
+        } catch (e) { setHint('保存失败：' + e.message, true); }
+        finally { state.busy = false; }
+      });
+    }
+  }
+
+  // 身份切换
+  var whoButtons = whoEl.querySelectorAll('button');
+  for (var i = 0; i < whoButtons.length; i++) {
+    whoButtons[i].addEventListener('click', function () { setWho(this.getAttribute('data-who')); });
+  }
+
+  setWho(state.who);
+  buildComposer();
+  setWho(state.who);
+  load();
+})();
+</script>
+</body>
+</html>

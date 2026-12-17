@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<link rel="icon" href="icon-192.png">
 <title>风雨兰</title>
 <style>
   *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -301,11 +302,14 @@
   }
   requestAnimationFrame(loop);
 
-  /* 记忆 → 开场 */
-  const mem = document.querySelector('.isle[data-go="memory"]');
-  if (mem) mem.addEventListener('click', function (e) {
-    e.stopPropagation();
-    location.href = 'index.html';
+  /* 五个入口 */
+  document.querySelectorAll('.isle[data-go]').forEach(function (el) {
+    el.addEventListener('click', function (e) {
+      e.stopPropagation();
+      const go = el.getAttribute('data-go');
+      if (go === 'memory') location.href = 'index.html';
+      else location.href = 'subpage.html?s=' + encodeURIComponent(go);
+    });
   });
 
   window.addEventListener('resize', layoutAll);
