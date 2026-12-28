@@ -184,6 +184,7 @@
   /* ---------- 重要的日子：农历生日、月历、纪念日 ---------- */
   .mini-link{border:0;background:transparent;padding:0;font:10px/1 inherit;letter-spacing:.1em;font-family:var(--zh);color:rgba(205,222,250,.56);cursor:pointer}
   .mini-link:hover{color:rgba(255,238,214,.92)}
+  .mini-link.cal-toggle{display:none}
   .imp-card{padding:13px 14px 12px}
   .imp-head{display:flex;align-items:center;gap:8px}
   .imp-head .kicker{flex:1}
@@ -245,6 +246,8 @@
   #fnToggle:hover{color:rgba(255,246,230,.96)}
   #fnToggle:active{transform:translateY(-50%) scale(.9)}
   #fnToggle svg{width:19px;height:32px;display:block;transition:transform .35s ease}
+  #fnToggle .ico-menu{display:none}
+  #fnToggle .ico-close{display:none}
   body.fn-open #fnToggle svg{transform:rotate(180deg)}
 
   /* ---------- 功能区侧栏 ---------- */
@@ -277,6 +280,7 @@
   .tile.wide .txt{display:flex;flex-direction:column}
   .tile.wide .arrow{margin:0 0 0 auto;align-self:center}
   .panel-foot{margin:12px 0 0;font-size:10px;letter-spacing:.08em;line-height:1.7;color:rgba(205,222,250,.38)}
+  .foot-mobile{display:none}
 
   /* ---------- 相册查看层 ---------- */
   #albumVeil{position:fixed;inset:0;z-index:750;display:flex;align-items:center;justify-content:center;padding:22px;background:rgba(2,5,12,.92);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);opacity:0;pointer-events:none;transition:opacity .25s ease}
@@ -380,6 +384,66 @@
     .clock-date{margin-top:8px}
     .cal-day{height:20px}
   }
+  /* ---------- 手机单列：顶部紧凑状态条 + 自然滚动 ---------- */
+  @media (max-width:640px){
+    :root{--mobTop:calc(var(--sat) + 132px)}
+    html{height:auto;min-height:100%;overflow-x:hidden;overflow-y:auto;scrollbar-width:none}
+    html::-webkit-scrollbar{display:none}
+    body{position:relative;inset:auto;width:100%;height:auto;min-height:100vh;overflow:visible}
+    #homeLayer{position:relative;left:auto;right:auto;top:auto;bottom:auto;width:auto;max-height:none;transform:none;
+      display:flex;flex-direction:column;gap:12px;padding:var(--mobTop) 14px calc(var(--sab) + 84px);
+      overflow:visible;z-index:10;pointer-events:auto}
+    #leftCol{position:static;width:auto;max-height:none;overflow:visible;padding-right:0;gap:11px;flex:0 0 auto}
+    #clockBanner{position:relative;left:auto;top:auto;width:100%;transform:none;flex:0 0 auto;pointer-events:auto}
+    #diaryCard{display:none}
+    #rightDock{position:fixed;left:10px;right:10px;top:calc(var(--sat) + 50px);width:auto;z-index:20;
+      display:flex;flex-direction:row;align-items:stretch;gap:0;padding:7px 12px;border-radius:18px;
+      background:linear-gradient(155deg, rgba(16,27,48,.78), rgba(5,9,18,.58));
+      border:1px solid rgba(190,215,255,.17);
+      -webkit-backdrop-filter:blur(18px) saturate(1.12);backdrop-filter:blur(18px) saturate(1.12);
+      box-shadow:0 14px 36px rgba(0,0,0,.28), inset 0 1px 0 rgba(255,255,255,.06)}
+    #rightDock .city-widget{flex:1;min-width:0;padding:0;border:0;border-radius:0;background:transparent;
+      box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+    #rightDock .city-head{display:none}
+    #rightDock .city-row{min-height:27px;padding:3px 0}
+    #rightDock .city-time,#rightDock .city-temp{font-size:14px}
+    #rightDock .days-card{flex:0 0 104px;margin-left:10px;padding:0 0 0 12px;border:0;border-left:1px solid rgba(190,215,255,.12);border-radius:0;
+      background:transparent;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;
+      display:flex;flex-direction:column;justify-content:center}
+    #rightDock .days-card .kicker{display:flex;font-family:var(--zh);font-size:8px;letter-spacing:.12em;gap:4px;margin-bottom:3px;color:rgba(255,226,190,.6)}
+    #rightDock .days-card .kicker span{display:none}
+    #rightDock .days-card .kicker::after{display:none}
+    #rightDock .days-card .days-line{margin-top:0;flex-direction:column;align-items:flex-start;gap:2px}
+    #rightDock .days-card .days-num{font-size:30px}
+    #rightDock .days-card .days-unit{font-size:10px}
+    #rightDock .days-card .duo,#rightDock .days-card .days-since{display:none}
+    #fnToggle{left:auto;right:10px;top:calc(var(--sat) + 10px);width:38px;height:38px;transform:none;border-radius:50%;
+      border:1px solid rgba(190,215,255,.2);background:rgba(6,10,20,.42);color:rgba(235,243,255,.78);
+      -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:0 8px 24px rgba(0,0,0,.22);z-index:80}
+    #fnToggle:hover{color:rgba(255,244,224,.95)}
+    #fnToggle:active{transform:scale(.94)}
+    #fnToggle svg{width:17px;height:17px}
+    #fnToggle .ico-arrow{display:none}
+    #fnToggle .ico-menu{display:block}
+    #fnToggle .ico-close{display:none}
+    body.fn-open #fnToggle .ico-menu{display:none;transform:none}
+    body.fn-open #fnToggle .ico-close{display:block;transform:none}
+    #funcPanel{left:10px;right:10px;top:var(--mobTop);width:auto;max-height:calc(100vh - var(--mobTop) - var(--sab) - 84px);
+      transform:translateY(-16px);padding:16px 14px 14px;border-radius:22px}
+    body.fn-open #funcPanel{transform:translateY(0)}
+    .album-card{padding:10px 12px 9px}
+    .album-frame{aspect-ratio:16/8}
+    .album-note{display:none}
+    #calToggle{display:inline-block}
+    .imp-card .cal{display:none}
+    .imp-card.cal-open .cal{display:block}
+    .foot-desktop{display:none}
+    .foot-mobile{display:inline}
+    .imp-card{padding:11px 12px 10px}
+    .imp-card .birth-block{margin-top:7px;padding-top:6px}
+    .imp-head{gap:10px}
+    .cal-day{height:21px}
+  }
   @media (prefers-reduced-motion:reduce){
     #sky,#fg{animation:none}
     #leftCol,#clockBanner,#diaryCard,#funcPanel,#fnToggle svg,.bubble-text{transition:none}
@@ -434,6 +498,7 @@
     <section class="glass imp-card" aria-label="重要的日子：农历生日、日历和纪念日">
       <div class="imp-head">
         <div class="kicker">重要的日子 <span>IMPORTANT DAYS</span></div>
+        <button class="mini-link cal-toggle" id="calToggle" type="button" aria-expanded="false">月历</button>
         <button class="mini-link" type="button" data-open-settings>设置</button>
       </div>
       <div class="birth-block" aria-label="农历生日倒计时">
@@ -491,7 +556,9 @@
 </aside>
 
 <button id="fnToggle" type="button" aria-label="展开功能区" aria-expanded="false">
-  <svg viewBox="0 0 20 32" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5l10 11L5 27"></path></svg>
+  <svg class="ico-arrow" viewBox="0 0 20 32" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5l10 11L5 27"></path></svg>
+  <svg class="ico-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h14"></path></svg>
+  <svg class="ico-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg>
 </button>
 
 <aside id="funcPanel" aria-label="功能区" aria-hidden="true">
@@ -503,7 +570,7 @@
     <a class="tile" href="subpage.html?s=bloom"><span class="no">IV</span><span class="en">Blooms</span><span class="nm">花期</span><span class="ds">纪念日 · 约定</span><span class="arrow">›</span></a>
     <a class="tile wide" href="index.html"><span class="no">V</span><span class="en">Memory</span><span class="txt"><span class="nm">记忆</span><span class="ds">星河</span></span><span class="arrow">›</span></a>
   </nav>
-  <p class="panel-foot">轻触左侧箭头，回到此刻。</p>
+  <p class="panel-foot"><span class="foot-desktop">轻触左侧箭头，回到此刻。</span><span class="foot-mobile">轻触右上角按钮，回到此刻。</span></p>
 </aside>
 
 <div id="albumVeil" aria-hidden="true"><div class="card"><button class="x" type="button" aria-label="关闭相册">×</button><img alt=""><div class="note"></div></div></div>
@@ -1036,6 +1103,16 @@
     renderDiary();
     renderCalendar();
   });
+  var calToggleEl = $('calToggle');
+  var impCardEl = document.querySelector('.imp-card');
+  if (calToggleEl && impCardEl) {
+    calToggleEl.addEventListener('click', function () {
+      var open = impCardEl.classList.toggle('cal-open');
+      calToggleEl.setAttribute('aria-expanded', open ? 'true' : 'false');
+      calToggleEl.textContent = open ? '收起月历' : '月历';
+      if (open) renderCalendar();
+    });
+  }
   async function loadBlooms() {
     blooms = [];
     if (CLOUD) {
@@ -1191,7 +1268,9 @@
     diaryIdx = 0;
     renderDiary();
     renderCalendar();
-    if (window.matchMedia && window.matchMedia('(max-width: 979px)').matches) {
+    if (window.matchMedia && window.matchMedia('(max-width: 640px)').matches) {
+      try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) { window.scrollTo(0, 0); }
+    } else if (window.matchMedia && window.matchMedia('(max-width: 979px)').matches) {
       var hl = $('homeLayer');
       if (hl && hl.scrollTo) {
         try { hl.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) { hl.scrollTop = 0; }
