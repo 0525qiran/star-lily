@@ -458,7 +458,7 @@
         state.rows = (await CLOUD.list('blooms')) || [];
       } else if (section === 'bag') {
         var pair = await Promise.all([CLOUD.list('bag'), CLOUD.list('photos')]);
-        state.rows = (pair[0] || []).filter(function (r) { return r.title !== '__STARLILY_PROFILE__'; });
+        state.rows = (pair[0] || []).filter(function (r) { return !/^__STARLILY_/.test(String(r.title || '')); });
         state.photos = (pair[1] || []).filter(function (p) { return p.section === 'bag'; });
         state.memoryPhotos = (pair[1] || []).filter(function (p) { return p.section === 'memory'; });
       }

@@ -1,0 +1,382 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#04070e">
+<link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="assets/fonts/lxgw-wenkai/lxgwwenkai-regular.css">
+<link rel="stylesheet" href="assets/fonts/cormorant/cormorant.css">
+<title>记忆 · 星河文案</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  :root{
+    --zh:"LXGW WenKai","Songti SC","STSong",serif;
+    --serif:"Cormorant Garamond","Times New Roman",serif;
+    --ink:#eef3ff;
+    --muted:rgba(214,226,248,.54);
+    --line:rgba(190,215,255,.16);
+    --accent:#ffd6a0;
+    --sat:env(safe-area-inset-top,0px);
+    --sab:env(safe-area-inset-bottom,0px);
+  }
+  html,body{margin:0;min-height:100%;background:#04070e;color:var(--ink);font-family:var(--zh)}
+  body{position:relative;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+  body::before{content:"";position:fixed;inset:0;z-index:0;
+    background:url("assets/sky-bg.jpg") center/cover no-repeat;
+    filter:brightness(.44) saturate(1.05);transform:scale(1.08)}
+  body::after{content:"";position:fixed;inset:0;z-index:1;pointer-events:none;
+    background:linear-gradient(180deg,rgba(4,7,14,.34),rgba(4,7,14,.55) 38%,rgba(4,7,14,.9))}
+  .top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:12px;
+    padding:calc(12px + var(--sat)) 16px 12px;
+    background:rgba(4,7,14,.76);border-bottom:1px solid var(--line);
+    -webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
+  .back{flex:0 0 auto;width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+    color:rgba(225,236,255,.82);text-decoration:none;font-size:22px;line-height:1;
+    border:1px solid var(--line);background:rgba(8,12,24,.32)}
+  .ttl{flex:1;min-width:0}
+  .overline{font-family:var(--serif);font-size:8px;letter-spacing:.3em;color:rgba(255,214,160,.54);margin-bottom:4px}
+  .ttl h1{margin:0;font-weight:400;font-size:18px;letter-spacing:.22em;color:rgba(240,246,255,.94)}
+  .ttl p{margin:4px 0 0;font-size:10px;letter-spacing:.08em;color:var(--muted)}
+  .view{flex:0 0 auto;color:rgba(255,222,180,.72);text-decoration:none;font-size:10px;letter-spacing:.1em;
+    border-bottom:1px solid rgba(255,214,160,.28);padding-bottom:2px}
+  main{position:relative;z-index:2;max-width:760px;margin:0 auto;padding:16px 14px calc(154px + var(--sab))}
+  .tip{margin:0 0 10px;font-size:11px;line-height:1.9;letter-spacing:.04em;color:rgba(215,228,250,.58)}
+  .tip b{font-weight:400;color:rgba(255,222,180,.8)}
+  .status{min-height:20px;margin:0 0 8px;font-size:10.5px;letter-spacing:.04em;line-height:1.7;color:rgba(190,215,255,.72)}
+  .status.err{color:#ffb4a8}
+  .block{padding:14px;border-radius:18px;border:1px solid var(--line);
+    background:linear-gradient(155deg,rgba(18,28,50,.72),rgba(6,10,20,.6));
+    -webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);
+    box-shadow:0 16px 40px rgba(0,0,0,.22);margin-bottom:14px}
+  .block h2{margin:0 0 10px;padding-bottom:8px;border-bottom:1px solid rgba(255,214,160,.14);
+    font-weight:400;font-size:13px;letter-spacing:.16em;color:rgba(255,236,208,.86);
+    display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+  .block h2 span{font-family:var(--serif);font-size:9px;letter-spacing:.18em;color:rgba(205,222,250,.4)}
+  .p-row{display:grid;grid-template-columns:62px 1fr;gap:10px;padding:12px 0;border-bottom:1px solid rgba(190,215,255,.09)}
+  .p-row:last-child{border-bottom:0;padding-bottom:2px}
+  .p-no{font-family:var(--serif);font-size:20px;line-height:1.2;color:rgba(255,222,180,.68)}
+  .p-no small{display:block;margin-top:4px;font-family:var(--zh);font-size:8px;letter-spacing:0;color:rgba(205,222,250,.34);line-height:1.4;white-space:nowrap}
+  .p-fields{display:flex;flex-direction:column;gap:6px;min-width:0}
+  .t-row{display:grid;grid-template-columns:24px 1fr;gap:8px;align-items:start;padding:7px 0;border-bottom:1px solid rgba(190,215,255,.08)}
+  .t-row:last-child{border-bottom:0}
+  .t-no{font-family:var(--serif);font-size:12px;line-height:2;color:rgba(255,222,180,.5)}
+  input,textarea{width:100%;min-width:0;border:1px solid rgba(190,215,255,.16);border-radius:10px;
+    background:rgba(4,8,16,.48);color:rgba(238,245,255,.94);font-family:var(--zh);font-size:16px;line-height:1.65;
+    padding:9px 11px;outline:none;-webkit-appearance:none;appearance:none;resize:none}
+  input::placeholder,textarea::placeholder{color:rgba(205,222,250,.28)}
+  input:focus,textarea:focus{border-color:rgba(255,214,160,.45);box-shadow:0 0 0 2px rgba(255,214,160,.08)}
+  textarea{min-height:44px;overflow-y:auto;display:block}
+  .bar{position:fixed;left:0;right:0;bottom:0;z-index:50;padding:10px 12px calc(10px + var(--sab));
+    background:linear-gradient(180deg,rgba(4,7,14,.15),rgba(4,7,14,.95));
+    -webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border-top:1px solid rgba(190,215,255,.12)}
+  .bar-grid{max-width:760px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  button{font-family:var(--zh);cursor:pointer;-webkit-tap-highlight-color:transparent}
+  .btn{min-height:44px;padding:10px 12px;border-radius:12px;border:1px solid rgba(190,215,255,.18);
+    background:rgba(10,16,30,.62);color:rgba(225,236,255,.82);font-size:12px;letter-spacing:.08em}
+  .btn:active{background:rgba(190,215,255,.12)}
+  .btn.primary{border-color:rgba(255,214,160,.44);background:rgba(255,214,160,.14);color:rgba(255,244,226,.94)}
+  .btn:disabled{opacity:.45}
+  @media (min-width:640px){
+    main{padding-left:24px;padding-right:24px}
+    .bar{padding-left:24px;padding-right:24px}
+  }
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="back" href="main3.html" aria-label="返回">‹</a>
+  <div class="ttl"><div class="overline">MEMORY WRITER</div><h1>记忆 · 星河文案</h1><p>先写文字，明天接入星河</p></div>
+  <a class="view" href="index.html">看星河</a>
+</header>
+<main>
+  <p class="tip">照片文件不用改名：<b>photos/01.jpg</b> 到 <b>photos/10.jpg</b>。下面每组写一个“小标题”和“一句话”；再写 12 条文字光点。输入会自动保存在这台手机上；写完点下面“保存到云端草稿”，明天我直接接着用。</p>
+  <div id="status" class="status" role="status"></div>
+  <section class="block" aria-label="照片文案">
+    <h2>照片与它们的话 <span>01 — 10</span></h2>
+    <div id="photoFields"></div>
+  </section>
+  <section class="block" aria-label="文字光点">
+    <h2>文字光点 <span>12 条</span></h2>
+    <div id="textFields"></div>
+  </section>
+  <p class="tip">写完后记得点“保存到云端草稿”。如果想从头再来，可以点“恢复当前页”，那会把这里恢复成星河页现在用的旧文案。</p>
+</main>
+<footer class="bar">
+  <div class="bar-grid">
+    <button type="button" class="btn primary" id="saveCloud">保存到云端草稿</button>
+    <button type="button" class="btn" id="loadCloud">云端读取</button>
+    <button type="button" class="btn" id="copyAll">复制全部</button>
+    <button type="button" class="btn" id="resetDefaults">恢复当前页</button>
+  </div>
+</footer>
+<script src="cloud2.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  var CLOUD = window.CLOUD2;
+  var LOCAL_KEY = 'starlily-memory-draft-v1';
+  var DRAFT_TITLE = '__STARLILY_MEMORY_DRAFT__';
+
+  var DEFAULTS = {
+    photoWords: [
+      { cap: '第一次一起熬夜', txt: '你说再写十分钟就睡。结果我们看见天亮。' },
+      { cap: '那家关门了的烧烤店', txt: '老板记得我们，因为每次都点十串茄子。' },
+      { cap: '毕业那天的雨', txt: '伞只有一把，你半边肩膀全湿了，还说没事。' },
+      { cap: '你教我骑车', txt: '你松手的时候我还在喊别松，回头你已经离得很远。' },
+      { cap: '凌晨三点的便利店', txt: '关东煮只剩萝卜，我们蹲在门口分着吃完。' },
+      { cap: '冬天那条很长很长的路', txt: '走到最后谁都没说话，但谁也没先转身。' },
+      { cap: '你做饭那次', txt: '盐放成了糖，我们还是吃完了。' },
+      { cap: '第一次看海', txt: '你说海好吵，然后又站了半小时没走。' },
+      { cap: '去年今天', txt: '你说明年也要一起过。所以有了这个。' },
+      { cap: '今年', txt: '想说的都在这儿了。圣诞快乐，明年也一起。' }
+    ],
+    textLines: [
+      '有些话一直没找到合适的时机说。',
+      '谢谢你在我最不像样的时候没有走。',
+      '你大概不记得了，但我记得很清楚。',
+      '那天你说“没事”，我信了很久。',
+      '我们好像总是在很晚的时候才说真话。',
+      '希望你以后少熬夜一点。',
+      '你值得所有好的事情，真的。',
+      '如果有一天走散了，记得抬头看星星。',
+      '我存了很多你的照片，你不知道。',
+      '其实我一直很羡慕你。',
+      '别怕，慢慢来。',
+      '圣诞快乐。这句是认真的。'
+    ]
+  };
+
+  var photoBox = document.getElementById('photoFields');
+  var textBox = document.getElementById('textFields');
+  var statusEl = document.getElementById('status');
+  var saveBtn = document.getElementById('saveCloud');
+  var loadBtn = document.getElementById('loadCloud');
+  var copyBtn = document.getElementById('copyAll');
+  var resetBtn = document.getElementById('resetDefaults');
+  var draftRow = null;
+  var busy = false;
+  var inputTimer = null;
+
+  function setStatus(text, isErr) {
+    statusEl.textContent = text || '';
+    statusEl.classList.toggle('err', !!isErr);
+  }
+  function nowHM() {
+    var d = new Date();
+    return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+  }
+  function pad2(n) { return String(n).padStart(2, '0'); }
+
+  function renderFields() {
+    var html = '';
+    DEFAULTS.photoWords.forEach(function (item, i) {
+      var n = pad2(i + 1);
+      html += '<div class="p-row"><div class="p-no">' + n + '<small>photos/' + n + '.jpg</small></div>' +
+        '<div class="p-fields">' +
+        '<input class="cap" data-i="' + i + '" type="text" maxlength="40" placeholder="小标题" aria-label="照片 ' + n + ' 的小标题">' +
+        '<textarea class="txt" data-i="' + i + '" rows="1" placeholder="一句话" aria-label="照片 ' + n + ' 的一句话"></textarea>' +
+        '</div></div>';
+    });
+    photoBox.innerHTML = html;
+
+    html = '';
+    DEFAULTS.textLines.forEach(function (line, i) {
+      html += '<div class="t-row"><span class="t-no">' + pad2(i + 1) + '</span>' +
+        '<textarea class="line" data-i="' + i + '" rows="1" placeholder="第 ' + (i + 1) + ' 条文字光点" aria-label="第 ' + (i + 1) + ' 条文字光点"></textarea></div>';
+    });
+    textBox.innerHTML = html;
+  }
+
+  function autoGrow(el) {
+    if (!el || el.tagName !== 'TEXTAREA') return;
+    el.style.height = 'auto';
+    var h = Math.min(Math.max(el.scrollHeight, 44), 180);
+    el.style.height = h + 'px';
+  }
+  function growAll() {
+    var ts = document.querySelectorAll('textarea');
+    for (var i = 0; i < ts.length; i++) autoGrow(ts[i]);
+  }
+
+  function apply(data) {
+    var pw = Array.isArray(data && data.photoWords) ? data.photoWords : [];
+    var rows = document.querySelectorAll('#photoFields .p-row');
+    for (var i = 0; i < rows.length; i++) {
+      var item = pw[i] || {};
+      rows[i].querySelector('.cap').value = item.cap || '';
+      rows[i].querySelector('.txt').value = item.txt || '';
+    }
+    var lines = Array.isArray(data && data.textLines) ? data.textLines : [];
+    var ts = document.querySelectorAll('#textFields .line');
+    for (var j = 0; j < ts.length; j++) ts[j].value = lines[j] || '';
+    growAll();
+  }
+
+  function collect() {
+    var photoWords = [];
+    var rows = document.querySelectorAll('#photoFields .p-row');
+    for (var i = 0; i < rows.length; i++) {
+      photoWords.push({
+        cap: (rows[i].querySelector('.cap').value || '').trim(),
+        txt: (rows[i].querySelector('.txt').value || '').trim()
+      });
+    }
+    var textLines = [];
+    var ts = document.querySelectorAll('#textFields .line');
+    for (var j = 0; j < ts.length; j++) textLines.push((ts[j].value || '').trim());
+    return { photoWords: photoWords, textLines: textLines };
+  }
+
+  function readLocal() {
+    try {
+      var d = JSON.parse(localStorage.getItem(LOCAL_KEY) || 'null');
+      return d && typeof d === 'object' ? d : null;
+    } catch (e) { return null; }
+  }
+  function writeLocal(silent) {
+    try { localStorage.setItem(LOCAL_KEY, JSON.stringify(collect())); } catch (e) {}
+    if (!silent) setStatus('已保存到这台手机上 · ' + nowHM());
+  }
+
+  async function findDraft() {
+    if (!CLOUD) throw new Error('云同步不可用');
+    var rows = await CLOUD.list('bag');
+    return (rows || []).filter(function (r) { return r.title === DRAFT_TITLE; })[0] || null;
+  }
+
+  async function saveCloud() {
+    if (busy) return;
+    busy = true;
+    saveBtn.disabled = true;
+    setStatus('正在保存到云端…');
+    try {
+      var row = await findDraft();
+      var data = collect();
+      var note = JSON.stringify({ photoWords: data.photoWords, textLines: data.textLines, updatedAt: new Date().toISOString() });
+      if (row) await CLOUD.patch('bag', row.id, { note: note });
+      else {
+        var created = await CLOUD.add('bag', { kind: 'note', title: DRAFT_TITLE, url: null, note: note, author: 'me' });
+        if (Array.isArray(created)) created = created[0];
+        if (created && created.id) draftRow = created;
+      }
+      writeLocal(true);
+      setStatus('已保存到云端草稿 · ' + nowHM());
+    } catch (e) {
+      setStatus('保存到云端失败：' + (e.message || e), true);
+    } finally {
+      busy = false;
+      saveBtn.disabled = false;
+    }
+  }
+
+  async function loadCloud() {
+    if (busy) return;
+    busy = true;
+    loadBtn.disabled = true;
+    setStatus('正在读取云端草稿…');
+    try {
+      var row = await findDraft();
+      if (!row) { setStatus('云端还没有草稿'); return; }
+      var data = JSON.parse(row.note || '{}');
+      apply(data);
+      writeLocal(true);
+      setStatus('已从云端草稿读取 · ' + nowHM());
+    } catch (e) {
+      setStatus('读取云端失败：' + (e.message || e), true);
+    } finally {
+      busy = false;
+      loadBtn.disabled = false;
+    }
+  }
+
+  function formatText(data) {
+    var out = ['记忆 · 星河文案', '', '=== 照片与它们的话 ==='];
+    data.photoWords.forEach(function (item, i) {
+      var n = pad2(i + 1);
+      out.push(n + ' 小标题：' + item.cap);
+      out.push(n + ' 一句话：' + item.txt);
+      out.push('');
+    });
+    out.push('=== 文字光点 ===');
+    data.textLines.forEach(function (line, i) { out.push(pad2(i + 1) + ' ' + line); });
+    return out.join('\n');
+  }
+
+  async function copyText(text) {
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(text);
+        return true;
+      }
+    } catch (e) {}
+    try {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      var ok = document.execCommand('copy');
+      ta.remove();
+      return ok;
+    } catch (e) { return false; }
+  }
+
+  document.querySelector('main').addEventListener('input', function (e) {
+    if (e.target && e.target.tagName === 'TEXTAREA') autoGrow(e.target);
+    clearTimeout(inputTimer);
+    inputTimer = setTimeout(function () {
+      writeLocal(true);
+      setStatus('已自动保存在这台手机上 · ' + nowHM());
+    }, 350);
+  });
+  document.querySelector('main').addEventListener('change', function (e) {
+    if (e.target && e.target.tagName === 'INPUT') {
+      clearTimeout(inputTimer);
+      inputTimer = setTimeout(function () {
+        writeLocal(true);
+        setStatus('已自动保存在这台手机上 · ' + nowHM());
+      }, 100);
+    }
+  });
+
+  saveBtn.addEventListener('click', saveCloud);
+  loadBtn.addEventListener('click', loadCloud);
+  copyBtn.addEventListener('click', async function () {
+    var ok = await copyText(formatText(collect()));
+    setStatus(ok ? '已复制全部文案，可以粘贴到聊天里' : '复制失败，请长按文本框手动复制', !ok);
+  });
+  resetBtn.addEventListener('click', function () {
+    if (!window.confirm('恢复为星河页现在使用的旧文案？本机草稿会被覆盖。')) return;
+    apply(DEFAULTS);
+    writeLocal(true);
+    setStatus('已恢复为当前星河页的文案');
+  });
+
+  renderFields();
+  apply(DEFAULTS);
+  var local = readLocal();
+  if (local) {
+    apply(local);
+    setStatus('已恢复这台手机上的草稿');
+  } else {
+    setStatus('正在读取云端草稿…');
+    findDraft().then(function (row) {
+      if (row) {
+        try {
+          apply(JSON.parse(row.note || '{}'));
+          writeLocal(true);
+          setStatus('已恢复云端草稿');
+        } catch (e) { setStatus(''); }
+      } else {
+        setStatus('');
+      }
+    }).catch(function () { setStatus(''); });
+  }
+})();
+</script>
+</body>
+</html>
