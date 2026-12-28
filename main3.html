@@ -97,12 +97,13 @@
   .clock-greet{margin:13px 0 0;font-size:13px;line-height:1.8;letter-spacing:.08em;color:rgba(255,232,198,.82)}
 
   /* 动态气泡 */
-  .bubble{display:flex;align-items:flex-start;gap:8px;width:100%;margin-top:10px;padding:8px 10px;border-radius:12px;
+  .bubble{display:flex;align-items:flex-start;gap:6px;width:100%;margin-top:10px;padding:8px 10px;border-radius:12px;
     border:1px solid rgba(190,215,255,.12);background:rgba(6,11,22,.34);color:inherit;
     font-family:var(--zh);text-align:left;cursor:pointer;appearance:none;-webkit-appearance:none;
     transition:border-color .2s ease,background .2s ease}
   .bubble:hover{border-color:rgba(255,214,160,.28);background:rgba(10,17,32,.44)}
   .bubble .who-orb{width:18px;height:18px;font-size:9px;margin-top:1px}
+  .bubble-date{flex:0 0 auto;margin-top:2px;font-family:var(--serif);font-size:10px;line-height:1.7;letter-spacing:.03em;color:rgba(255,222,180,.6);white-space:nowrap}
   .bubble.is-empty .bubble-orb{display:none}
   .bubble-text{flex:1;min-width:0;font-size:11px;line-height:1.58;letter-spacing:.04em;color:rgba(225,236,255,.74);
     display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:34.8px;
@@ -185,6 +186,9 @@
   .cal-week span{text-align:center;font-size:8px;letter-spacing:.04em;color:rgba(205,222,250,.35);padding-bottom:3px}
   .cal-day{height:22px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border-radius:6px}
   .cal-day .d{font-family:var(--serif);font-size:11px;line-height:1;color:rgba(225,236,255,.72)}
+  .cal-day.pick{cursor:pointer}
+  .cal-day.pick:hover{background:rgba(190,215,255,.07)}
+  .cal-day.selected{background:rgba(188,212,255,.10);box-shadow:inset 0 0 0 1px rgba(188,212,255,.30)}
   .cal-day.today{background:rgba(255,214,160,.14);box-shadow:inset 0 0 0 1px rgba(255,214,160,.32)}
   .cal-day.today .d{color:#fff5e4}
   .cal-day.out .d{color:rgba(205,222,250,.17)}
@@ -193,11 +197,13 @@
   .cal-day .dot.y{background:#ffd6a0}
   .cal-day .dot.l{background:#bcd4ff}
   .cal-day .dot.a{background:#f0ebe1}
+  .cal-day .dot.j{background:#d7c4ff}
   .cal-legend{margin-top:4px;display:flex;align-items:center;justify-content:center;gap:12px;font-size:8px;letter-spacing:.06em;color:rgba(205,222,250,.4)}
   .cal-legend i{display:inline-block;width:4px;height:4px;border-radius:50%;margin-right:4px;vertical-align:middle}
   .cal-legend i.y{background:#ffd6a0}
   .cal-legend i.l{background:#bcd4ff}
   .cal-legend i.a{background:#f0ebe1}
+  .cal-legend i.j{background:#d7c4ff}
   .ann-head{margin-top:10px;display:flex;align-items:center;justify-content:space-between;gap:8px}
   .ann-title{font-size:10.5px;letter-spacing:.16em;color:rgba(255,232,198,.76)}
   .ann-tools{display:flex;align-items:center;gap:10px}
@@ -376,9 +382,10 @@
     <div class="clock-time"><span class="hm" id="hm">--:--</span><span class="ss" id="ss">:--</span></div>
     <div class="clock-date"><span id="date">--月--日</span><span class="sep"></span><span id="week">星期</span></div>
     <p class="clock-greet" id="greet">你好。</p>
-    <button class="bubble" id="bubble" type="button" aria-label="动态气泡">
+    <button class="bubble" id="bubble" type="button" aria-label="随笔">
       <span class="who-orb bubble-orb y" id="bubbleWho">Y</span>
-      <span class="bubble-text" id="bubbleText">正在看你们的动态…</span>
+      <span class="bubble-date" id="bubbleDate">随笔 --.--</span>
+      <span class="bubble-text" id="bubbleText">正在看这一天的随笔…</span>
     </button>
   </div>
 
@@ -414,7 +421,7 @@
         </div>
         <div class="cal-week" aria-hidden="true"><span>日</span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span></div>
         <div class="cal-grid" id="calGrid"></div>
-        <div class="cal-legend" aria-hidden="true"><span><i class="y"></i>Y 生日</span><span><i class="l"></i>L 生日</span><span><i class="a"></i>纪念日</span></div>
+        <div class="cal-legend" aria-hidden="true"><span><i class="y"></i>Y 生日</span><span><i class="l"></i>L 生日</span><span><i class="a"></i>纪念日</span><span><i class="j"></i>随笔</span></div>
       </div>
       <div class="ann-head">
         <span class="ann-title">纪念日</span>
@@ -615,8 +622,26 @@
     fetchAllWeather();
     updateBirthdays(true);
     renderCalendar();
+    renderDiary();
     renderCityTimes();
   }
+
+  function savedWriterWho() {
+    try {
+      var w = localStorage.getItem('starlily-who');
+      return (w === 'me' || w === 'her') ? w : '';
+    } catch (e) { return ''; }
+  }
+  function timezoneWriterWho() {
+    var tz = '';
+    try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {}
+    if (!tz) return '';
+    var yTz = profile.y && profile.y.tz, lTz = profile.l && profile.l.tz;
+    var yMatch = !!(yTz && yTz === tz), lMatch = !!(lTz && lTz === tz);
+    if (yMatch !== lMatch) return lMatch ? 'her' : 'me';
+    return '';
+  }
+  function defaultWriterWho() { return savedWriterWho() || timezoneWriterWho() || 'me'; }
 
   /* =========================================================
      二、时钟
@@ -917,13 +942,20 @@
       var p = parseBloomDate(b.date);
       if (p && y >= p.y) annSet[p.m + '-' + p.d] = true;
     });
+    var selectedKey = dateKeyOfYMD(diaryDate);
+    var diarySet = {};
+    (moments || []).forEach(function (m) {
+      var k = momentDayKey(m);
+      if (k) diarySet[k] = true;
+    });
     calGrid.textContent = '';
     for (var i = 0; i < 42; i++) {
       var dt = new Date(startTs + i * 86400000);
       var cy = dt.getUTCFullYear(), cm = dt.getUTCMonth() + 1, cd = dt.getUTCDate();
       var inMonth = cy === y && cm === m;
+      var cellKey = cy + '-' + pad(cm) + '-' + pad(cd);
       var cell = document.createElement('div');
-      cell.className = 'cal-day' + (inMonth ? '' : ' out') + ((cy === t.y && cm === t.m && cd === t.d) ? ' today' : '');
+      cell.className = 'cal-day' + (inMonth ? ' pick' : ' out') + ((inMonth && cellKey === selectedKey) ? ' selected' : '') + ((cy === t.y && cm === t.m && cd === t.d) ? ' today' : '');
       var num = document.createElement('span');
       num.className = 'd';
       num.textContent = String(cd);
@@ -945,8 +977,14 @@
           da.className = 'dot a';
           dots.appendChild(da);
         }
+        if (diarySet[cellKey]) {
+          var dj = document.createElement('i');
+          dj.className = 'dot j';
+          dots.appendChild(dj);
+        }
       }
       cell.appendChild(dots);
+      if (inMonth) bindDiaryDay(cell, cy, cm, cd);
       calGrid.appendChild(cell);
     }
     calTitleEl.textContent = y + '.' + pad(m);
@@ -962,6 +1000,9 @@
   if (calTitleEl) calTitleEl.addEventListener('click', function () {
     var t = todayLocalYMD();
     calCursor = { y: t.y, m: t.m };
+    diaryDate = t;
+    diaryIdx = 0;
+    renderDiary();
     renderCalendar();
   });
   async function loadBlooms() {
@@ -979,7 +1020,7 @@
     annTitleInput.value = '';
     var t = todayLocalYMD();
     annDateInput.value = t.y + '-' + pad(t.m) + '-' + pad(t.d);
-    annWho.value = 'me';
+    annWho.value = defaultWriterWho();
     annVeil.classList.add('on');
     annVeil.setAttribute('aria-hidden', 'false');
     setTimeout(function () { try { annTitleInput.focus(); } catch (e) {} }, 80);
@@ -1022,28 +1063,72 @@
   }
 
   /* =========================================================
-     六、动态气泡：从 moments 随机抽一条
+     六、随笔：沿用 moments 作为随笔内容，按日期联动日历
+     日期按作者所在城市的时区归档；默认显示今天，点日历切到那一天。
      ========================================================= */
-  var bubble = $('bubble'), bubbleWho = $('bubbleWho'), bubbleText = $('bubbleText');
-  var moments = [], momentIdx = -1, momentTimer = null;
+  var bubble = $('bubble'), bubbleWho = $('bubbleWho'), bubbleText = $('bubbleText'), bubbleDate = $('bubbleDate');
+  var moments = [];
+  var diaryDate = todayLocalYMD();
+  var diaryTodayKey = dateKeyOfYMD(diaryDate);
+  var diaryList = [];
+  var diaryIdx = 0;
+  var momentTimer = null;
   function authorLabel(a) { return a === 'her' ? 'L' : (a === 'me' ? 'Y' : String(a || '·')); }
   function authorClass(a) { return a === 'her' ? 'l' : 'y'; }
-  function showMoment() {
-    if (!moments.length) {
-      bubble.classList.add('is-empty');
-      bubbleText.textContent = '还没有动态，去记一条今天。';
-      bubble.removeAttribute('title');
-      bubble.setAttribute('aria-label', '去写一条动态');
-      return;
-    }
+  function dateKeyOfYMD(p) { return p.y + '-' + pad(p.m) + '-' + pad(p.d); }
+  function ymdKeyInTz(value, tz) {
+    var d = new Date(value);
+    if (isNaN(d.getTime())) return '';
+    var fmt;
+    try { fmt = new Intl.DateTimeFormat('en-CA', { timeZone: tz || undefined, year: 'numeric', month: '2-digit', day: '2-digit' }); }
+    catch (e) { fmt = new Intl.DateTimeFormat('en-CA', { year: 'numeric', month: '2-digit', day: '2-digit' }); }
+    var parts = {};
+    fmt.formatToParts(d).forEach(function (x) { parts[x.type] = x.value; });
+    return parts.year + '-' + parts.month + '-' + parts.day;
+  }
+  function momentDayKey(m) {
+    var k = m.author === 'her' ? 'l' : 'y';
+    var tz = profile[k] && profile[k].tz ? profile[k].tz : '';
+    return ymdKeyInTz(m.created_at, tz);
+  }
+  function isTodaySelected() { return dateKeyOfYMD(diaryDate) === dateKeyOfYMD(todayLocalYMD()); }
+  function diaryEntries() {
+    var key = dateKeyOfYMD(diaryDate);
+    return moments.filter(function (m) { return momentDayKey(m) === key; });
+  }
+  function showDiaryEntry() {
+    var m = diaryList[diaryIdx];
     bubble.classList.remove('is-empty');
-    var m = moments[momentIdx];
     bubbleWho.textContent = authorLabel(m.author);
     bubbleWho.className = 'who-orb bubble-orb ' + authorClass(m.author);
     var text = String(m.text).replace(/\s+/g, ' ').trim();
     bubbleText.textContent = text;
-    bubble.title = authorLabel(m.author) + '：' + text;
-    bubble.setAttribute('aria-label', '点一下换一条动态，来自 ' + authorLabel(m.author));
+    bubble.dataset.canWrite = '0';
+    bubble.title = '随笔 ' + pad(diaryDate.m) + '.' + pad(diaryDate.d) + ' · ' + authorLabel(m.author) + '：' + text + (diaryList.length > 1 ? '（点一下看下一条）' : '');
+    bubble.setAttribute('aria-label', '随笔，' + authorLabel(m.author) + (diaryList.length > 1 ? '，点一下换一条' : ''));
+  }
+  function renderDiary() {
+    clearInterval(momentTimer);
+    momentTimer = null;
+    diaryList = diaryEntries();
+    if (bubbleDate) bubbleDate.textContent = '随笔 ' + pad(diaryDate.m) + '.' + pad(diaryDate.d);
+    if (diaryList.length) {
+      if (diaryIdx < 0 || diaryIdx >= diaryList.length) diaryIdx = 0;
+      showDiaryEntry();
+      if (diaryList.length > 1) {
+        momentTimer = setInterval(function () {
+          if (!document.hidden) { diaryIdx = (diaryIdx + 1) % diaryList.length; showDiaryEntry(); }
+        }, 18000);
+      }
+    } else {
+      diaryIdx = 0;
+      bubble.classList.add('is-empty');
+      var today = isTodaySelected();
+      bubbleText.textContent = today ? '今天还没有随笔，点一下去写一条。' : '这一天没有留下随笔。';
+      bubble.removeAttribute('title');
+      bubble.dataset.canWrite = today ? '1' : '0';
+      bubble.setAttribute('aria-label', today ? '去写一条今天的随笔' : '这一天没有留下随笔');
+    }
   }
   async function loadMoments() {
     moments = [];
@@ -1053,28 +1138,52 @@
         moments = (rows || []).filter(function (r) { return r && r.text && String(r.text).trim(); });
       } catch (e) { moments = []; }
     }
-    clearInterval(momentTimer);
-    if (moments.length) {
-      momentIdx = Math.floor(Math.random() * moments.length);
-      showMoment();
-      if (moments.length > 1) {
-        momentTimer = setInterval(function () {
-          if (!document.hidden) { momentIdx = (momentIdx + 1) % moments.length; showMoment(); }
-        }, 18000);
+    renderDiary();
+    renderCalendar();
+  }
+  function selectDiaryDate(y, m, d) {
+    diaryDate = { y: y, m: m, d: d };
+    diaryIdx = 0;
+    renderDiary();
+    renderCalendar();
+    if (window.matchMedia && window.matchMedia('(max-width: 979px)').matches) {
+      var hl = $('homeLayer');
+      if (hl && hl.scrollTo) {
+        try { hl.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) { hl.scrollTop = 0; }
       }
-    } else {
-      momentIdx = -1;
-      showMoment();
     }
   }
+  function bindDiaryDay(cell, y, m, d) {
+    cell.setAttribute('role', 'button');
+    cell.tabIndex = 0;
+    cell.setAttribute('aria-label', '查看' + m + '月' + d + '日的随笔');
+    cell.addEventListener('click', function () { selectDiaryDate(y, m, d); });
+    cell.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); selectDiaryDate(y, m, d); }
+    });
+  }
+  function followDiaryDay() {
+    var t = todayLocalYMD();
+    var key = dateKeyOfYMD(t);
+    if (key === diaryTodayKey) return;
+    var follow = dateKeyOfYMD(diaryDate) === diaryTodayKey;
+    diaryTodayKey = key;
+    if (follow) {
+      diaryDate = t;
+      diaryIdx = 0;
+      renderDiary();
+    }
+    renderCalendar();
+  }
   bubble.addEventListener('click', function () {
-    if (!moments.length) { location.href = 'subpage.html?s=mood'; return; }
-    if (moments.length > 1) {
-      var next = momentIdx;
-      while (next === momentIdx) next = Math.floor(Math.random() * moments.length);
-      momentIdx = next;
+    if (!diaryList.length) {
+      if (bubble.dataset.canWrite === '1') location.href = 'subpage.html?s=mood';
+      return;
+    }
+    if (diaryList.length > 1) {
+      diaryIdx = (diaryIdx + 1) % diaryList.length;
       bubbleText.classList.add('swap');
-      setTimeout(function () { showMoment(); bubbleText.classList.remove('swap'); }, 150);
+      setTimeout(function () { showDiaryEntry(); bubbleText.classList.remove('swap'); }, 150);
     }
   });
 
@@ -1312,11 +1421,12 @@
   tick();
   setInterval(tick, 1000);
   updateDays();
-  setInterval(function () { updateDays(); updateBirthdays(false); renderAnniversaries(); renderCalendar(); }, 60000);
+  setInterval(function () { updateDays(); updateBirthdays(false); renderAnniversaries(); followDiaryDay(); renderCalendar(); }, 60000);
   setInterval(fetchAllWeather, 900000);
   loadProfile();
   loadAlbum();
   loadMoments();
+  renderDiary();
   renderAnniversaries();
   renderCalendar();
   loadBlooms();

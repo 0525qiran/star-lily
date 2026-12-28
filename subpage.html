@@ -211,17 +211,41 @@
     busy: false
   };
 
-  try { var saved = localStorage.getItem(WHO_KEY); if (saved === 'me' || saved === 'her') state.who = saved; } catch (e) {}
+  var hasSavedWho = false;
+  var whoTouched = false;
+  try { var saved = localStorage.getItem(WHO_KEY); if (saved === 'me' || saved === 'her') { state.who = saved; hasSavedWho = true; } } catch (e) {}
 
   function whoLabel(a) { return a === 'her' ? 'L' : 'Y'; }
 
-  function setWho(w) {
+  function setWho(w, persist) {
     state.who = w;
-    try { localStorage.setItem(WHO_KEY, w); } catch (e) {}
+    if (persist !== false) { try { localStorage.setItem(WHO_KEY, w); } catch (e) {} }
     var bs = whoEl.querySelectorAll('button');
     for (var i = 0; i < bs.length; i++) bs[i].classList.toggle('on', bs[i].getAttribute('data-who') === w);
     var lb = document.getElementById('writeLabel');
     if (lb) lb.textContent = '以「' + whoLabel(w) + '」写下';
+  }
+
+  // 第一次打开时，如果这台设备的时区刚好只匹配 Y 或 L 的城市，就默认成那个人。
+  // 只是默认值：手动切换依然有效，并会记住在本机。IP / 地理定位不参与判断。
+  async function applyDeviceWhoHint() {
+    if (hasSavedWho || !CLOUD) return;
+    try {
+      var rows = await CLOUD.list('bag');
+      var row = (rows || []).filter(function (r) { return r.title === '__STARLILY_PROFILE__'; })[0];
+      if (!row) return;
+      var prof = JSON.parse(row.note || '{}');
+      var tz = '';
+      try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {}
+      if (!tz) return;
+      var yTz = prof && prof.y && prof.y.tz || '';
+      var lTz = prof && prof.l && prof.l.tz || '';
+      var yMatch = !!(yTz && yTz === tz);
+      var lMatch = !!(lTz && lTz === tz);
+      if (yMatch === lMatch) return;
+      if (whoTouched) return;
+      setWho(lMatch ? 'her' : 'me');
+    } catch (e) {}
   }
 
   function el(tag, cls, text) {
@@ -612,13 +636,14 @@
   // 身份切换
   var whoButtons = whoEl.querySelectorAll('button');
   for (var i = 0; i < whoButtons.length; i++) {
-    whoButtons[i].addEventListener('click', function () { setWho(this.getAttribute('data-who')); });
+    whoButtons[i].addEventListener('click', function () { whoTouched = true; setWho(this.getAttribute('data-who')); });
   }
 
-  setWho(state.who);
+  setWho(state.who, false);
   buildComposer();
   setComposerOpen(false);
-  setWho(state.who);
+  setWho(state.who, false);
+  applyDeviceWhoHint();
   load();
 })();
 </script>
