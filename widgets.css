@@ -1,0 +1,43 @@
+/* 风雨兰主界面的小挂件：时钟 / 相册 */
+.star-widget{position:fixed;z-index:30;font-family:var(--zh);color:rgba(235,243,255,.86);-webkit-tap-highlight-color:transparent}
+.w-clock{right:16px;top:calc(env(safe-area-inset-top,0px) + 16px);min-width:112px;padding:10px 14px;border-radius:16px;
+  background:linear-gradient(155deg, rgba(16,25,44,.68), rgba(5,9,18,.46));border:1px solid rgba(190,215,255,.16);
+  -webkit-backdrop-filter:blur(16px) saturate(1.1);backdrop-filter:blur(16px) saturate(1.1);box-shadow:0 12px 34px rgba(0,0,0,.22)}
+.w-clock .w-time{font-family:var(--serif);font-size:31px;line-height:1;letter-spacing:.02em;color:rgba(242,248,255,.96)}
+.w-clock .w-date{margin-top:6px;font-size:10px;letter-spacing:.1em;color:rgba(205,220,248,.6);white-space:nowrap}
+.w-clock .w-greet{margin-top:2px;font-size:10px;letter-spacing:.08em;color:rgba(255,222,170,.62)}
+.w-album{left:16px;bottom:calc(env(safe-area-inset-bottom,0px) + 16px);padding:0;border:0;background:transparent;cursor:pointer;text-align:left}
+.w-album .w-stack{display:block;position:relative;width:116px;height:92px}
+.w-album .w-photo{position:absolute;left:0;top:0;width:78px;height:90px;padding:5px 5px 14px;background:#e8e1d1;border-radius:3px;box-shadow:0 10px 24px rgba(0,0,0,.35);transform-origin:50% 100%;transition:transform .35s ease}
+.w-album .w-photo img{width:100%;height:100%;object-fit:cover;display:block;background:#0a1220}
+.w-album .w-photo:nth-child(1){transform:rotate(-9deg)}
+.w-album .w-photo:nth-child(2){transform:rotate(2deg) translate(16px,3px)}
+.w-album .w-photo:nth-child(3){transform:rotate(12deg) translate(32px,7px)}
+.w-album:hover .w-photo:nth-child(1){transform:rotate(-13deg) translateY(-5px)}
+.w-album:hover .w-photo:nth-child(2){transform:rotate(1deg) translate(16px,-2px)}
+.w-album:hover .w-photo:nth-child(3){transform:rotate(16deg) translate(32px,1px)}
+.w-album .w-cap{position:absolute;left:5px;bottom:4px;font-family:var(--zh);font-size:9px;color:#4a4136;letter-spacing:.08em}
+.w-album .w-label{display:block;margin-top:8px;font-size:10px;letter-spacing:.16em;color:rgba(255,224,170,.72);text-align:center}
+.widgets-hidden .star-widget{opacity:0;pointer-events:none}
+.star-widget{transition:opacity .3s ease}
+#wAlbumVeil{position:fixed;inset:0;z-index:750;display:flex;align-items:center;justify-content:center;padding:22px;background:rgba(2,5,12,.9);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);opacity:0;pointer-events:none;transition:opacity .25s ease}
+#wAlbumVeil.on{opacity:1;pointer-events:auto}
+#wAlbumVeil .w-veil-card{position:relative;max-width:min(88vw,420px);max-height:84vh;text-align:center}
+#wAlbumVeil img{display:block;max-width:100%;max-height:70vh;width:auto;height:auto;margin:0 auto;border-radius:6px;box-shadow:0 20px 60px rgba(0,0,0,.6);background:#0a1220}
+#wAlbumVeil .w-veil-note{margin-top:14px;font-family:var(--zh);font-size:11px;line-height:1.8;letter-spacing:.06em;color:rgba(220,233,255,.55)}
+#wAlbumVeil .w-close{position:absolute;right:-8px;top:-12px;width:34px;height:34px;border-radius:50%;border:1px solid rgba(210,225,255,.25);background:rgba(10,14,24,.75);color:rgba(240,247,255,.82);font-size:20px;line-height:1;cursor:pointer}
+@media (max-width:420px){
+  .w-clock{right:10px;top:calc(env(safe-area-inset-top,0px) + 10px);min-width:96px;padding:8px 11px}
+  .w-clock .w-time{font-size:26px}
+  .w-clock .w-date{font-size:9px}
+  .w-album{left:10px;bottom:calc(env(safe-area-inset-bottom,0px) + 12px)}
+  .w-album .w-stack{width:96px;height:78px}
+  .w-album .w-photo{width:66px;height:76px;padding:4px 4px 12px}
+  .w-album .w-photo:nth-child(2){transform:rotate(2deg) translate(13px,3px)}
+  .w-album .w-photo:nth-child(3){transform:rotate(12deg) translate(27px,6px)}
+  .w-album .w-cap{font-size:8px}
+  .w-album .w-label{font-size:9px;margin-top:5px}
+}
+@media (prefers-reduced-motion:reduce){
+  .star-widget,.w-album .w-photo{transition:none}
+}
