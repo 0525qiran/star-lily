@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#04070e">
 <title>风雨兰</title>
+<link rel="icon" href="icon-192.png">
 <link rel="stylesheet" href="assets/fonts/lxgw-wenkai/lxgwwenkai-regular.css">
 <link rel="stylesheet" href="assets/fonts/cormorant/cormorant.css">
 <link rel="stylesheet" href="fullscreen.css">
@@ -51,6 +52,12 @@
     font-family:var(--serif);font-size:12px;letter-spacing:.38em;color:rgba(255,226,190,.72)}
   .brand-fixed small{display:block;margin-top:5px;font-family:var(--zh);font-size:9px;letter-spacing:.28em;color:rgba(205,222,250,.44)}
 
+  /* ---------- Y / L 身份色 ---------- */
+  .who-orb{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;
+    width:20px;height:20px;border-radius:50%;font-family:var(--zh);font-size:10px;line-height:1;
+    border:1px solid rgba(255,214,160,.34);background:rgba(255,214,160,.10);color:rgba(255,238,212,.9)}
+  .who-orb.l{border-color:rgba(188,212,255,.34);background:rgba(188,212,255,.10);color:rgba(226,238,255,.9)}
+
   /* ---------- 左侧组件列 ---------- */
   #homeWidgets{
     position:fixed;left:clamp(46px, 6vw, 94px);top:50%;z-index:10;
@@ -66,7 +73,7 @@
     -webkit-backdrop-filter:blur(18px) saturate(1.12);backdrop-filter:blur(18px) saturate(1.12);
     box-shadow:0 20px 50px rgba(0,0,0,.24), inset 0 1px 0 rgba(255,255,255,.08);
   }
-  .clock-card{padding:18px 20px 16px}
+  .clock-card{padding:16px 19px 14px}
   .kicker{font-family:var(--serif);font-size:10px;letter-spacing:.3em;color:rgba(255,222,180,.62);text-transform:uppercase;display:flex;align-items:center;gap:9px}
   .kicker span{font-family:var(--zh);font-size:9px;letter-spacing:.2em;color:rgba(205,222,250,.42)}
   .kicker::after{content:'';height:1px;flex:1;background:linear-gradient(90deg,rgba(255,214,160,.3),transparent)}
@@ -76,6 +83,19 @@
   .clock-date{margin-top:12px;display:flex;align-items:center;gap:9px;font-size:11px;letter-spacing:.16em;color:rgba(225,236,255,.66)}
   .clock-date .sep{width:16px;height:1px;background:rgba(255,214,160,.4)}
   .clock-greet{margin:13px 0 0;font-size:13px;line-height:1.8;letter-spacing:.08em;color:rgba(255,232,198,.82)}
+
+  /* 动态气泡 */
+  .bubble{display:flex;align-items:flex-start;gap:8px;width:100%;margin-top:10px;padding:8px 10px;border-radius:12px;
+    border:1px solid rgba(190,215,255,.12);background:rgba(6,11,22,.34);color:inherit;
+    font-family:var(--zh);text-align:left;cursor:pointer;appearance:none;-webkit-appearance:none;
+    transition:border-color .2s ease,background .2s ease}
+  .bubble:hover{border-color:rgba(255,214,160,.28);background:rgba(10,17,32,.44)}
+  .bubble .who-orb{width:18px;height:18px;font-size:9px;margin-top:1px}
+  .bubble.is-empty .bubble-orb{display:none}
+  .bubble-text{flex:1;min-width:0;font-size:11px;line-height:1.58;letter-spacing:.04em;color:rgba(225,236,255,.74);
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:34.8px;
+    transition:opacity .15s ease}
+  .bubble-text.swap{opacity:0}
 
   /* ---------- 相册轮播 ---------- */
   .album-card{padding:14px 14px 13px}
@@ -94,37 +114,53 @@
   .album-dots i.on{width:14px;border-radius:4px;background:rgba(255,222,180,.82)}
   .album-note{margin:8px 0 0;font-size:10px;line-height:1.7;letter-spacing:.05em;color:rgba(205,222,250,.38)}
 
-
-  /* ---------- 天气 ---------- */
-  .weather-widget{position:fixed;right:18px;top:calc(var(--sat) + 16px);z-index:20;
-    width:min(174px,44vw);padding:12px 14px 11px;border:0;text-align:left;font-family:var(--zh);
-    color:rgba(235,243,255,.86);cursor:pointer;appearance:none;-webkit-appearance:none;
+  /* ---------- 双城：时间与天气 ---------- */
+  .city-widget{position:fixed;right:18px;top:calc(var(--sat) + 16px);z-index:20;
+    width:min(214px,52vw);padding:11px 13px 10px;
     transition:opacity .4s ease,transform .5s cubic-bezier(.2,.75,.2,1),filter .45s ease}
-  .weather-widget:hover{background:linear-gradient(155deg, rgba(24,38,64,.74), rgba(7,12,24,.5))}
-  .weather-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
-  .weather-place{font-size:11px;letter-spacing:.14em;color:rgba(255,226,190,.72)}
-  .weather-refresh{font-family:var(--serif);font-size:8px;letter-spacing:.16em;color:rgba(205,222,250,.38)}
-  .weather-main{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:5px}
-  .weather-temp{font-family:var(--serif);font-size:32px;line-height:1;color:rgba(244,249,255,.97)}
-  .weather-icon{width:35px;height:35px;flex:0 0 auto;color:rgba(255,226,180,.76)}
-  .weather-icon svg{width:100%;height:100%;display:block}
-  .weather-desc{margin-top:2px;font-size:11px;letter-spacing:.08em;color:rgba(225,236,255,.72);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .weather-range{margin-top:5px;font-size:9px;letter-spacing:.06em;color:rgba(205,222,250,.42);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  body.fn-open .weather-widget{opacity:0;transform:translateX(42px);filter:blur(12px);pointer-events:none}
+  .city-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:5px}
+  .city-title{font-family:var(--serif);font-size:9px;letter-spacing:.26em;text-transform:uppercase;color:rgba(255,222,180,.62)}
+  .city-title span{font-family:var(--zh);font-size:8.5px;letter-spacing:.16em;color:rgba(205,222,250,.42)}
+  .city-gear{border:0;background:transparent;padding:2px 0;font:10px/1 inherit;letter-spacing:.12em;color:rgba(205,222,250,.56);cursor:pointer;font-family:var(--zh)}
+  .city-gear:hover{color:rgba(255,238,214,.92)}
+  .city-row{display:flex;align-items:center;gap:7px;width:100%;min-height:30px;padding:5px 0;border:0;border-radius:8px;
+    background:transparent;color:inherit;font-family:var(--zh);text-align:left;cursor:pointer;appearance:none;-webkit-appearance:none}
+  .city-row + .city-row{border-top:1px solid rgba(190,215,255,.08);border-radius:0}
+  .city-mid{display:flex;align-items:baseline;gap:6px;min-width:0;flex:1}
+  .city-name{font-size:11px;letter-spacing:.06em;color:rgba(238,245,255,.8);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .city-time{font-family:var(--serif);font-size:15px;line-height:1;letter-spacing:.01em;color:rgba(244,249,255,.94);white-space:nowrap}
+  .city-weather{display:flex;align-items:baseline;gap:4px;flex:0 0 auto;min-width:0}
+  .city-temp{font-family:var(--serif);font-size:15px;line-height:1;color:rgba(244,249,255,.95)}
+  .city-desc{font-size:9px;letter-spacing:.04em;color:rgba(205,222,250,.56);white-space:nowrap}
+  .city-row.is-unset .city-name{color:rgba(205,222,250,.42)}
+  .city-row.is-unset .city-desc{color:rgba(255,222,180,.62)}
+  .city-row.is-unset .city-temp{color:rgba(205,222,250,.35)}
+  body.fn-open .city-widget{opacity:0;transform:translateX(42px);filter:blur(12px);pointer-events:none}
 
-  /* ---------- 在一起的天数（双人共享） ---------- */
+  /* ---------- 在一起的天数 + 农历生日 ---------- */
   .days-card{padding:14px 18px 13px}
-  .days-label{margin-top:8px;font-size:11px;letter-spacing:.14em;color:rgba(225,236,255,.62)}
-  .days-main{margin-top:3px;display:flex;align-items:baseline;gap:6px;font-family:var(--serif)}
+  .days-top{display:flex;align-items:center;gap:10px}
+  .days-top .kicker{flex:1}
+  .mini-link{border:0;background:transparent;padding:0;font:10px/1 inherit;letter-spacing:.1em;font-family:var(--zh);color:rgba(205,222,250,.56);cursor:pointer}
+  .mini-link:hover{color:rgba(255,238,214,.92)}
+  .days-line{margin-top:6px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+  .days-main{display:flex;align-items:baseline;gap:6px;font-family:var(--serif)}
   .days-num{font-size:clamp(42px,5vw,58px);line-height:.95;color:rgba(244,249,255,.97);letter-spacing:.01em}
   .days-unit{font-family:var(--zh);font-size:12px;letter-spacing:.12em;color:rgba(255,226,190,.7)}
-  .duo{display:flex;align-items:center;gap:9px;margin-top:9px}
-  .duo-orb{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;
-    border:1px solid rgba(255,214,160,.32);background:rgba(255,214,160,.08);
-    font-family:var(--zh);font-size:10px;letter-spacing:0;color:rgba(255,238,212,.86);flex:0 0 auto}
-  .duo-bridge{position:relative;flex:1;height:1px;background:linear-gradient(90deg,rgba(255,214,160,.45),rgba(190,215,255,.2),rgba(255,214,160,.45))}
+  .duo{display:flex;align-items:center;gap:9px;flex:1;max-width:164px}
+  .duo-orb{width:24px;height:24px}
+  .duo-bridge{position:relative;flex:1;height:1px;background:linear-gradient(90deg,rgba(255,214,160,.5),rgba(190,215,255,.25),rgba(188,212,255,.5))}
   .duo-bridge::after{content:'';position:absolute;left:50%;top:50%;width:4px;height:4px;transform:translate(-50%,-50%) rotate(45deg);background:rgba(255,222,180,.7);box-shadow:0 0 8px rgba(255,214,160,.5)}
-  .days-since{margin-top:8px;font-size:9px;letter-spacing:.12em;color:rgba(205,222,250,.38)}
+  .days-since{margin-top:6px;font-size:9px;letter-spacing:.12em;color:rgba(205,222,250,.38)}
+  .birth-block{margin-top:8px;padding-top:7px;border-top:1px solid rgba(190,215,255,.12);display:flex;flex-direction:column;gap:2px}
+  .birth-row{display:flex;align-items:center;gap:7px;width:100%;padding:3px 0;border:0;background:transparent;color:inherit;
+    font-family:var(--zh);text-align:left;cursor:pointer;appearance:none;-webkit-appearance:none}
+  .birth-row .who-orb{width:18px;height:18px;font-size:9px}
+  .birth-lunar{font-size:10.5px;letter-spacing:.06em;color:rgba(235,243,255,.78);white-space:nowrap}
+  .birth-next{margin-left:auto;font-size:9.5px;letter-spacing:.04em;color:rgba(205,222,250,.5);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .birth-row.is-set .birth-next{color:rgba(255,226,190,.72)}
+  .birth-row:hover .birth-next{color:rgba(255,238,214,.92)}
+
   /* ---------- 左侧纯图标箭头 ---------- */
   #fnToggle{position:fixed;left:12px;top:50%;transform:translateY(-50%);z-index:80;
     width:28px;height:58px;padding:0;border:0;background:transparent;color:rgba(255,235,208,.62);
@@ -174,18 +210,58 @@
   #albumVeil .note{margin-top:14px;font-size:11px;line-height:1.8;letter-spacing:.06em;color:rgba(220,233,255,.55)}
   #albumVeil .x{position:absolute;right:-8px;top:-14px;width:34px;height:34px;border-radius:50%;border:1px solid rgba(210,225,255,.25);background:rgba(10,14,24,.78);color:rgba(240,247,255,.82);font-size:20px;line-height:1;cursor:pointer}
 
+  /* ---------- 设置弹窗 ---------- */
+  #profileVeil{position:fixed;inset:0;z-index:760;display:flex;align-items:center;justify-content:center;padding:18px;
+    background:rgba(2,5,12,.86);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
+    opacity:0;pointer-events:none;transition:opacity .25s ease}
+  #profileVeil.on{opacity:1;pointer-events:auto}
+  .profile-card{width:min(540px,100%);max-height:88vh;overflow-y:auto;padding:18px 18px 14px;border-radius:22px;color-scheme:dark}
+  .p-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .p-title{font-size:15px;letter-spacing:.24em;color:rgba(242,247,255,.94)}
+  .p-title span{font-family:var(--serif);font-size:9px;letter-spacing:.22em;color:rgba(255,222,180,.55);margin-left:8px}
+  .p-x{width:30px;height:30px;padding:0;border-radius:50%;border:1px solid rgba(210,225,255,.22);background:rgba(8,12,24,.5);color:rgba(235,243,255,.8);font-size:18px;line-height:1;cursor:pointer}
+  .p-tip{margin:10px 0 14px;font-size:10.5px;line-height:1.8;letter-spacing:.05em;color:rgba(205,222,250,.5)}
+  .p-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .p-block{padding:12px;border-radius:16px;border:1px solid rgba(190,215,255,.12);background:rgba(8,12,24,.28)}
+  .p-who{display:flex;align-items:center;gap:8px;font-size:11.5px;letter-spacing:.08em;color:rgba(238,245,255,.86);margin-bottom:10px}
+  .p-field{display:block;margin-bottom:9px}
+  .p-field>span{display:block;margin-bottom:5px;font-size:9.5px;letter-spacing:.12em;color:rgba(205,222,250,.5)}
+  .p-field input,.p-field select{width:100%;min-width:0;padding:8px 10px;border-radius:10px;border:1px solid rgba(190,215,255,.16);
+    background:rgba(4,8,16,.5);color:rgba(242,248,255,.92);font-size:12px;font-family:var(--zh);outline:none}
+  .p-field input:focus,.p-field select:focus{border-color:rgba(255,214,160,.45);box-shadow:0 0 0 2px rgba(255,214,160,.08)}
+  .p-pair{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .p-msg{min-height:18px;margin:10px 0 0;font-size:10.5px;letter-spacing:.06em;line-height:1.7;color:rgba(215,229,252,.62)}
+  .p-actions{display:flex;gap:9px;margin-top:4px}
+  .p-save,.p-cancel{flex:1;padding:11px 14px;border-radius:12px;font:12px/1 inherit;letter-spacing:.16em;font-family:var(--zh);cursor:pointer}
+  .p-save{border:1px solid rgba(255,214,160,.42);background:rgba(255,214,160,.14);color:rgba(255,244,226,.92)}
+  .p-cancel{border:1px solid rgba(190,215,255,.16);background:rgba(8,12,24,.35);color:rgba(220,233,255,.62)}
+  .p-save:disabled{opacity:.5}
+  .p-foot{margin:10px 0 0;font-size:9.5px;line-height:1.7;letter-spacing:.04em;color:rgba(205,222,250,.36)}
+
   @media (max-width:520px){
     .brand-fixed{left:14px;top:calc(var(--sat) + 12px);font-size:10px}
     .brand-fixed small{font-size:8px}
-    #homeWidgets{left:46px;right:14px;width:auto;gap:11px;top:55%}
-    .clock-card{padding:14px 16px 13px}
+    #homeWidgets{left:46px;right:14px;width:auto;gap:11px;top:calc(var(--sat) + 124px);transform:none;
+      max-height:calc(100vh - var(--sat) - var(--sab) - 194px);overflow-y:auto;padding-right:2px;scrollbar-width:none}
+    #homeWidgets::-webkit-scrollbar{display:none}
+    body.fn-open #homeWidgets{transform:translateX(52vw)}
+    .clock-card{padding:12px 15px 11px}
     .clock-time{margin-top:8px}
-    .clock-time .hm{font-size:clamp(42px,13vw,58px)}
-    .clock-greet{font-size:12px;margin-top:9px}
+    .clock-time .hm{font-size:clamp(42px,12.8vw,58px)}
     .clock-date{font-size:10px;margin-top:9px}
+    .clock-greet{display:none}
+    .bubble{margin-top:9px;padding:7px 9px}
     .album-card{padding:11px 11px 10px}
-    .album-frame{aspect-ratio:16/10}
-    .album-note{font-size:9px}
+    .album-frame{aspect-ratio:16/9}
+    .album-note{display:none}
+    .city-widget{right:10px;top:calc(var(--sat) + 10px);width:min(206px,52.8vw);padding:10px 11px 9px}
+    .city-head{margin-bottom:4px}
+    .city-row{min-height:28px;padding:4px 0}
+    .city-time,.city-temp{font-size:14px}
+    .days-card{padding:12px 14px 11px}
+    .days-line{gap:10px}
+    .days-since{font-size:8.5px;letter-spacing:.08em}
+    .duo-orb{width:23px;height:23px}
     #fnToggle{left:7px;width:24px}
     #funcPanel{left:36px;right:10px;width:auto;padding:16px 14px 14px;max-height:86vh;border-radius:20px}
     .tiles{gap:8px}
@@ -194,16 +270,29 @@
     .tile .ds{font-size:9px}
     .tile.wide{min-height:72px}
     .panel-foot{font-size:9px}
+    .profile-card{padding:15px 14px 12px;max-height:90vh}
+    .p-grid{grid-template-columns:1fr}
   }
-  @media (max-height:680px){
-    .clock-card{padding-top:12px;padding-bottom:11px}
-    .clock-greet{margin-top:7px}
-    .album-note{display:none}
+  @media (max-height:820px){
+    .brand-fixed{display:none}
+    #homeWidgets{gap:10px}
+    .clock-card{padding:12px 17px 11px}
+    .clock-greet{display:none}
+    .clock-time .hm{font-size:clamp(42px,5vw,58px)}
     .album-frame{aspect-ratio:16/9}
+    .album-note{display:none}
+    .days-num{font-size:clamp(38px,4.6vw,48px)}
+  }
+  @media (max-height:720px){
+    #homeWidgets{gap:9px}
+    .album-frame{aspect-ratio:16/8}
+    .days-since{display:none}
+    .birth-block{margin-top:6px;padding-top:5px}
+    .clock-date{margin-top:8px}
   }
   @media (prefers-reduced-motion:reduce){
     #sky,#fg{animation:none}
-    #homeWidgets,#funcPanel,#fnToggle svg{transition:none}
+    #homeWidgets,#funcPanel,#fnToggle svg,.city-widget,.bubble-text{transition:none}
   }
 </style>
 </head>
@@ -217,23 +306,37 @@
 </div>
 <div class="brand-fixed">STARLILY<small>星轨下的风雨兰</small></div>
 
-<button class="glass weather-widget" id="weatherWidget" type="button" aria-label="刷新天气">
-  <div class="weather-head"><span class="weather-place" id="weatherPlace">重庆</span><span class="weather-refresh">今天 · 点一下刷新</span></div>
-  <div class="weather-main"><span class="weather-temp" id="weatherTemp">--°</span><span class="weather-icon" id="weatherIcon"></span></div>
-  <div class="weather-desc" id="weatherDesc">正在看天气…</div>
-  <div class="weather-range" id="weatherRange"></div>
-</button>
+<aside class="glass city-widget" id="cityWidget" aria-label="Y 和 L 两边的城市、时间与天气">
+  <div class="city-head">
+    <span class="city-title">双城 <span>Y / L</span></span>
+    <button class="city-gear" type="button" data-open-settings>设置</button>
+  </div>
+  <button class="city-row" id="rowY" type="button" aria-label="刷新 Y 的天气">
+    <span class="who-orb y">Y</span>
+    <span class="city-mid"><span class="city-name" id="yCity">重庆</span><span class="city-time" id="yTime">--:--</span></span>
+    <span class="city-weather"><span class="city-temp" id="yTemp">--°</span><span class="city-desc" id="yDesc">…</span></span>
+  </button>
+  <button class="city-row" id="rowL" type="button" aria-label="刷新 L 的天气">
+    <span class="who-orb l">L</span>
+    <span class="city-mid"><span class="city-name" id="lCity">未设置</span><span class="city-time" id="lTime">--:--</span></span>
+    <span class="city-weather"><span class="city-temp" id="lTemp">—</span><span class="city-desc" id="lDesc">去设置</span></span>
+  </button>
+</aside>
 
 <button id="fnToggle" type="button" aria-label="展开功能区" aria-expanded="false">
   <svg viewBox="0 0 20 32" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5l10 11L5 27"></path></svg>
 </button>
 
-<section id="homeWidgets" aria-label="此刻与相册">
+<section id="homeWidgets" aria-label="此刻、相册与在一起的日子">
   <div class="glass clock-card">
     <div class="kicker">此刻 <span>RIGHT NOW</span></div>
     <div class="clock-time"><span class="hm" id="hm">--:--</span><span class="ss" id="ss">:--</span></div>
     <div class="clock-date"><span id="date">--月--日</span><span class="sep"></span><span id="week">星期</span></div>
     <p class="clock-greet" id="greet">你好。</p>
+    <button class="bubble" id="bubble" type="button" aria-label="动态气泡">
+      <span class="who-orb bubble-orb y" id="bubbleWho">Y</span>
+      <span class="bubble-text" id="bubbleText">正在看你们的动态…</span>
+    </button>
   </div>
 
   <div class="glass album-card">
@@ -246,12 +349,24 @@
     <p class="album-note">在「行囊」的照片上点「放入首页」，就会出现在这里。</p>
   </div>
 
-  <div class="glass days-card" aria-label="我们在一起的天数">
-    <div class="kicker">在一起 <span>TOGETHER</span></div>
-    <div class="days-label">我们已经在一起</div>
-    <div class="days-main"><span class="days-num" id="daysNum">--</span><span class="days-unit">天</span></div>
-    <div class="duo"><span class="duo-orb">我</span><span class="duo-bridge"></span><span class="duo-orb">你</span></div>
+  <div class="glass days-card" aria-label="Y 和 L 在一起的天数与农历生日">
+    <div class="days-top">
+      <div class="kicker">在一起 <span>TOGETHER</span></div>
+      <button class="mini-link" type="button" data-open-settings>设置</button>
+    </div>
+    <div class="days-line">
+      <div class="days-main"><span class="days-num" id="daysNum">--</span><span class="days-unit">天</span></div>
+      <div class="duo" aria-label="Y 和 L"><span class="who-orb duo-orb y">Y</span><span class="duo-bridge"></span><span class="who-orb duo-orb l">L</span></div>
+    </div>
     <div class="days-since">从 2026.07.12 开始 · 两个人同一份时间</div>
+    <div class="birth-block" aria-label="农历生日倒计时">
+      <button class="birth-row" id="birthY" type="button" data-open-settings>
+        <span class="who-orb y">Y</span><span class="birth-lunar" id="birthLunarY">农历生日未设置</span><span class="birth-next" id="birthNextY">去设置</span>
+      </button>
+      <button class="birth-row" id="birthL" type="button" data-open-settings>
+        <span class="who-orb l">L</span><span class="birth-lunar" id="birthLunarL">农历生日未设置</span><span class="birth-next" id="birthNextL">去设置</span>
+      </button>
+    </div>
   </div>
 </section>
 
@@ -259,7 +374,7 @@
   <div class="panel-head"><div class="panel-brand">STARLILY</div><div class="panel-sub">星轨下的风雨兰</div></div>
   <nav class="tiles" aria-label="功能区入口">
     <a class="tile" href="subpage.html?s=bag"><span class="no">I</span><span class="en">Bag</span><span class="nm">行囊</span><span class="ds">链接 · 图文 · 照片</span><span class="arrow">›</span></a>
-    <a class="tile" href="subpage.html?s=letter"><span class="no">II</span><span class="en">Letters</span><span class="nm">信纸</span><span class="ds">我的 · 她的</span><span class="arrow">›</span></a>
+    <a class="tile" href="subpage.html?s=letter"><span class="no">II</span><span class="en">Letters</span><span class="nm">信纸</span><span class="ds">Y · L</span><span class="arrow">›</span></a>
     <a class="tile" href="subpage.html?s=mood"><span class="no">III</span><span class="en">Moment</span><span class="nm">动态</span><span class="ds">今天</span><span class="arrow">›</span></a>
     <a class="tile" href="subpage.html?s=bloom"><span class="no">IV</span><span class="en">Blooms</span><span class="nm">花期</span><span class="ds">纪念日 · 约定</span><span class="arrow">›</span></a>
     <a class="tile wide" href="index.html"><span class="no">V</span><span class="en">Memory</span><span class="txt"><span class="nm">记忆</span><span class="ds">星河</span></span><span class="arrow">›</span></a>
@@ -269,17 +384,137 @@
 
 <div id="albumVeil" aria-hidden="true"><div class="card"><button class="x" type="button" aria-label="关闭相册">×</button><img alt=""><div class="note"></div></div></div>
 
+<div id="profileVeil" aria-hidden="true">
+  <div class="glass profile-card" role="dialog" aria-modal="true" aria-labelledby="profileTitle">
+    <div class="p-head">
+      <div class="p-title" id="profileTitle">设置 <span>SETTINGS</span></div>
+      <button class="p-x" type="button" aria-label="关闭设置" data-close-settings>×</button>
+    </div>
+    <p class="p-tip">两个人的城市和农历生日存在云端，哪台设备打开都是同一份。天气按城市坐标取，时间按城市时区走，不是按打开网页的手机来猜。</p>
+    <div class="p-grid">
+      <section class="p-block" aria-label="Y 的设置">
+        <div class="p-who"><span class="who-orb y">Y</span><span>Y 的城市与生日</span></div>
+        <label class="p-field"><span>城市</span><input id="pCityY" type="text" maxlength="40" placeholder="例如 重庆 / 莫斯科" autocomplete="off"></label>
+        <div class="p-pair">
+          <label class="p-field"><span>农历月</span><select id="pMonthY"></select></label>
+          <label class="p-field"><span>农历日</span><select id="pDayY"></select></label>
+        </div>
+      </section>
+      <section class="p-block" aria-label="L 的设置">
+        <div class="p-who"><span class="who-orb l">L</span><span>L 的城市与生日</span></div>
+        <label class="p-field"><span>城市</span><input id="pCityL" type="text" maxlength="40" placeholder="例如 重庆 / 莫斯科" autocomplete="off"></label>
+        <div class="p-pair">
+          <label class="p-field"><span>农历月</span><select id="pMonthL"></select></label>
+          <label class="p-field"><span>农历日</span><select id="pDayL"></select></label>
+        </div>
+      </section>
+    </div>
+    <p class="p-msg" id="profileMsg" role="status"></p>
+    <div class="p-actions">
+      <button class="p-save" id="pSave" type="button">保存</button>
+      <button class="p-cancel" type="button" data-close-settings>取消</button>
+    </div>
+    <p class="p-foot">城市留空就显示“未设置”。农历生日按平月计算；如果生日在闰月，请选择对应的平月。城市只用来取天气和时区。</p>
+  </div>
+</div>
+
 <script src="cloud2.js"></script>
+<script src="lunar.js"></script>
 <script src="fullscreen.js"></script>
 <script>
 (function () {
   'use strict';
 
-  /* ---------- 时钟 ---------- */
-  var hm = document.getElementById('hm'), ss = document.getElementById('ss');
-  var dateEl = document.getElementById('date'), weekEl = document.getElementById('week'), greetEl = document.getElementById('greet');
-  var WEEK = ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'];
+  var CLOUD = window.CLOUD2;
+  function $(id) { return document.getElementById(id); }
   function pad(n) { return String(n).padStart(2, '0'); }
+
+  /* =========================================================
+     一、共享配置：Y / L 的城市与农历生日
+     存在 bag 表的一条隐藏行里（title = __STARLILY_PROFILE__），
+     行囊页会过滤掉它，不会出现在列表里。
+     ========================================================= */
+  var PROFILE_TITLE = '__STARLILY_PROFILE__';
+  var DEFAULT_PROFILE = {
+    y: { city: '重庆', lat: 29.56026, lon: 106.55771, tz: 'Asia/Shanghai', lunarMonth: null, lunarDay: null },
+    l: { city: '', lat: null, lon: null, tz: '', lunarMonth: null, lunarDay: null }
+  };
+  var profile = { y: Object.assign({}, DEFAULT_PROFILE.y), l: Object.assign({}, DEFAULT_PROFILE.l) };
+  var profileRowId = null;
+  var birthCache = {};
+
+  function numOrNull(v) {
+    if (v === null || v === undefined || v === '') return null;
+    var n = Number(v);
+    return isFinite(n) ? n : null;
+  }
+  function normPerson(p, base) {
+    var out = Object.assign({}, base);
+    if (p && typeof p === 'object') {
+      if (typeof p.city === 'string') out.city = p.city;
+      out.lat = numOrNull(p.lat);
+      out.lon = numOrNull(p.lon);
+      if (typeof p.tz === 'string') out.tz = p.tz;
+      var mm = numOrNull(p.lunarMonth), dd = numOrNull(p.lunarDay);
+      out.lunarMonth = (mm && mm % 1 === 0 && mm >= 1 && mm <= 12) ? mm : null;
+      out.lunarDay = (dd && dd % 1 === 0 && dd >= 1 && dd <= 30) ? dd : null;
+    }
+    if (!out.city) { out.city = ''; out.lat = null; out.lon = null; out.tz = ''; }
+    return out;
+  }
+  function normalizeProfile(raw) {
+    var src = raw && typeof raw === 'object' ? raw : {};
+    return { y: normPerson(src.y, DEFAULT_PROFILE.y), l: normPerson(src.l, DEFAULT_PROFILE.l) };
+  }
+
+  async function loadProfile() {
+    if (CLOUD) {
+      try {
+        var rows = await CLOUD.list('bag');
+        var row = (rows || []).filter(function (r) { return r.title === PROFILE_TITLE; })[0];
+        if (row) {
+          profileRowId = row.id;
+          try { profile = normalizeProfile(JSON.parse(row.note || '{}')); }
+          catch (e) { profile = normalizeProfile(null); }
+        }
+      } catch (e) { /* 云端暂时不可用时先用默认配置 */ }
+    }
+    onProfileChanged();
+  }
+
+  async function saveProfile(next) {
+    if (!CLOUD) throw new Error('云端暂时不可用');
+    var json = JSON.stringify(next);
+    var res;
+    if (profileRowId) {
+      res = await CLOUD.patch('bag', profileRowId, { note: json });
+      if (Array.isArray(res) && !res.length) {
+        res = await CLOUD.add('bag', { kind: 'note', title: PROFILE_TITLE, url: null, note: json, author: 'me' });
+        if (Array.isArray(res)) res = res[0];
+        if (res && res.id) profileRowId = res.id;
+      }
+    } else {
+      res = await CLOUD.add('bag', { kind: 'note', title: PROFILE_TITLE, url: null, note: json, author: 'me' });
+      if (Array.isArray(res)) res = res[0];
+      if (res && res.id) profileRowId = res.id;
+    }
+    profile = next;
+    birthCache = {};
+    onProfileChanged();
+  }
+
+  function onProfileChanged() {
+    renderCityRows();
+    fetchAllWeather();
+    updateBirthdays(true);
+    renderCityTimes();
+  }
+
+  /* =========================================================
+     二、时钟
+     ========================================================= */
+  var hm = $('hm'), ss = $('ss'), dateEl = $('date'), weekEl = $('week'), greetEl = $('greet');
+  var WEEK = ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'];
   function tick() {
     var d = new Date();
     hm.textContent = pad(d.getHours()) + ':' + pad(d.getMinutes());
@@ -288,95 +523,362 @@
     weekEl.textContent = WEEK[d.getDay()];
     var h = d.getHours();
     greetEl.textContent = h < 5 ? '夜深了，还好吗？' : h < 11 ? '早安，今天也慢慢来。' : h < 14 ? '午安，记得好好吃饭。' : h < 18 ? '下午好，光正落在窗边。' : '晚上好，欢迎回到这里。';
+    renderCityTimes();
   }
-  tick(); setInterval(tick, 1000);
 
-
-  /* ---------- 在一起的天数（日期固定，所以所有设备同一份） ---------- */
+  /* =========================================================
+     三、在一起的天数
+     ========================================================= */
   var TOGETHER_START = new Date(2026, 6, 12); // 2026-07-12
-  var daysNum = document.getElementById('daysNum');
+  var daysNum = $('daysNum');
   function updateDays() {
     var now = new Date();
     var today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
     var diff = Math.floor((today - TOGETHER_START) / 86400000) + 1;
     daysNum.textContent = String(Math.max(0, diff));
   }
-  updateDays();
-  setInterval(updateDays, 60000);
 
-  /* ---------- 天气：Open-Meteo，无 key ---------- */
-  var weatherWidget = document.getElementById('weatherWidget');
-  var weatherPlace = document.getElementById('weatherPlace');
-  var weatherTemp = document.getElementById('weatherTemp');
-  var weatherIcon = document.getElementById('weatherIcon');
-  var weatherDesc = document.getElementById('weatherDesc');
-  var weatherRange = document.getElementById('weatherRange');
-  var WEATHER_FALLBACK = { name: '重庆', lat: 29.5630, lon: 106.5516 };
-  var SUN = '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="24" cy="24" r="8"></circle><path d="M24 7v5M24 36v5M7 24h5M36 24h5M12 12l3.5 3.5M32.5 32.5L36 36M36 12l-3.5 3.5M15.5 32.5L12 36"></path></svg>';
-  var W_CLOUD = '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 34h22a8 8 0 0 0 .6-16 12 12 0 0 0-23-2A9 9 0 0 0 13 34z"></path></svg>';
-  var PARTLY = '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="31" cy="17" r="6"></circle><path d="M31 6v3M42 17h3M39 8l2-2M23 8l2 2M13 26h20a7 7 0 0 0 .5-14 10 10 0 0 0-18.8 4A7 7 0 0 0 13 26z"></path></svg>';
-  var RAIN = '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 27h22a7 7 0 0 0 .5-14 11 11 0 0 0-21-2A8 8 0 0 0 13 27z"></path><path d="M16 34l-2 5M25 34l-2 5M34 34l-2 5"></path></svg>';
-  var SNOW = '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 27h22a7 7 0 0 0 .5-14 11 11 0 0 0-21-2A8 8 0 0 0 13 27z"></path><path d="M17 35v5M14.5 37.5h5M30 35v5M27.5 37.5h5"></path></svg>';
-  var FOG = '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M10 20h28M7 27h34M12 34h24"></path></svg>';
-  var STORM = '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 26h22a7 7 0 0 0 .5-14 11 11 0 0 0-21-2A8 8 0 0 0 13 26z"></path><path d="M25 28l-4 8h6l-3 6"></path></svg>';
+  /* =========================================================
+     四、双城：各自城市的时间与天气
+     ========================================================= */
+  var whoState = {
+    y: { row: $('rowY'), city: $('yCity'), time: $('yTime'), temp: $('yTemp'), desc: $('yDesc') },
+    l: { row: $('rowL'), city: $('lCity'), time: $('lTime'), temp: $('lTemp'), desc: $('lDesc') }
+  };
+  function whoName(k) { return k === 'y' ? 'Y' : 'L'; }
+
+  var tzFormatters = {};
+  function tzFmt(tz) {
+    var key = tz || '__local__';
+    if (!tzFormatters[key]) {
+      try {
+        tzFormatters[key] = new Intl.DateTimeFormat('zh-CN', { timeZone: tz || undefined, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
+      } catch (e) {
+        tzFormatters[key] = new Intl.DateTimeFormat('zh-CN', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
+      }
+    }
+    return tzFormatters[key];
+  }
+  function renderCityTimes() {
+    var now = new Date();
+    ['y', 'l'].forEach(function (k) {
+      var p = profile[k], els = whoState[k];
+      if (!p.city) { els.time.textContent = '--:--'; return; }
+      try { els.time.textContent = tzFmt(p.tz).format(now); }
+      catch (e) { els.time.textContent = '--:--'; }
+    });
+  }
+  function renderCityRows() {
+    ['y', 'l'].forEach(function (k) {
+      var p = profile[k], els = whoState[k];
+      els.city.textContent = p.city || '未设置';
+      els.row.classList.toggle('is-unset', !p.city);
+      els.row.setAttribute('aria-label', p.city ? ('刷新 ' + whoName(k) + ' 在' + p.city + '的天气') : (whoName(k) + ' 还没设置城市，点一下去设置'));
+      if (!p.city) {
+        els.time.textContent = '--:--';
+        els.temp.textContent = '—';
+        els.desc.textContent = '去设置';
+        els.row.removeAttribute('title');
+      } else {
+        els.temp.textContent = '--°';
+        els.desc.textContent = '…';
+      }
+    });
+  }
+
   function weatherInfo(code) {
-    if (code === 0) return { t: '晴', i: SUN };
-    if (code === 1 || code === 2) return { t: '晴间多云', i: PARTLY };
-    if (code === 3) return { t: '阴', i: W_CLOUD };
-    if (code === 45 || code === 48) return { t: '有雾', i: FOG };
-    if (code >= 51 && code <= 67) return { t: '小雨', i: RAIN };
-    if (code >= 71 && code <= 77) return { t: '雪', i: SNOW };
-    if (code >= 80 && code <= 82) return { t: '阵雨', i: RAIN };
-    if (code === 85 || code === 86) return { t: '阵雪', i: SNOW };
-    if (code >= 95) return { t: '雷雨', i: STORM };
-    return { t: '多云', i: W_CLOUD };
+    if (code === 0) return '晴';
+    if (code === 1 || code === 2) return '晴间多云';
+    if (code === 3) return '阴';
+    if (code === 45 || code === 48) return '有雾';
+    if (code >= 51 && code <= 67) return '小雨';
+    if (code >= 71 && code <= 77) return '雪';
+    if (code >= 80 && code <= 82) return '阵雨';
+    if (code === 85 || code === 86) return '阵雪';
+    if (code >= 95) return '雷雨';
+    return '多云';
   }
-  function showWeatherError() {
-    weatherDesc.textContent = '天气暂时没回来，点一下重试';
-    weatherRange.textContent = '';
-  }
-  async function loadWeather(lat, lon, place) {
-    weatherPlace.textContent = place;
-    weatherDesc.textContent = '正在看天气…';
-    weatherRange.textContent = '';
+
+  async function loadWeatherFor(k) {
+    var p = profile[k], els = whoState[k];
+    if (!p.city || p.lat == null || p.lon == null) return;
+    els.desc.textContent = '…';
+    els.temp.textContent = '--°';
     try {
-      var u = 'https://api.open-meteo.com/v1/forecast?latitude=' + encodeURIComponent(lat) +
-        '&longitude=' + encodeURIComponent(lon) +
-        '&current=temperature_2m,weather_code,relative_humidity_2m,apparent_temperature' +
-        '&daily=temperature_2m_max,temperature_2m_min&timezone=auto&forecast_days=1';
+      var u = 'https://api.open-meteo.com/v1/forecast?latitude=' + encodeURIComponent(p.lat) +
+        '&longitude=' + encodeURIComponent(p.lon) +
+        '&current=temperature_2m,weather_code,apparent_temperature,relative_humidity_2m' +
+        '&daily=temperature_2m_max,temperature_2m_min' +
+        '&timezone=' + encodeURIComponent(p.tz || 'auto') + '&forecast_days=1';
       var res = await fetch(u);
       if (!res.ok) throw new Error('weather ' + res.status);
       var d = await res.json();
       var cur = d.current || {}, daily = d.daily || {};
       var info = weatherInfo(Number(cur.weather_code));
-      weatherTemp.textContent = Math.round(Number(cur.temperature_2m)) + '°';
-      weatherIcon.innerHTML = info.i;
-      weatherDesc.textContent = info.t + (cur.apparent_temperature != null ? ' · 体感 ' + Math.round(Number(cur.apparent_temperature)) + '°' : '');
+      els.temp.textContent = cur.temperature_2m != null ? Math.round(Number(cur.temperature_2m)) + '°' : '—';
+      els.desc.textContent = info;
+      var bits = [info];
+      if (cur.apparent_temperature != null) bits.push('体感 ' + Math.round(Number(cur.apparent_temperature)) + '°');
       var hi = daily.temperature_2m_max && daily.temperature_2m_max[0];
       var lo = daily.temperature_2m_min && daily.temperature_2m_min[0];
-      weatherRange.textContent = (hi != null && lo != null ? '最高 ' + Math.round(hi) + '° / 最低 ' + Math.round(lo) + '°' : '') + (cur.relative_humidity_2m != null ? ' · 湿度 ' + Math.round(cur.relative_humidity_2m) + '%' : '');
+      if (hi != null && lo != null) bits.push('最高 ' + Math.round(hi) + '° / 最低 ' + Math.round(lo) + '°');
+      if (cur.relative_humidity_2m != null) bits.push('湿度 ' + Math.round(Number(cur.relative_humidity_2m)) + '%');
+      els.row.title = p.city + ' · ' + bits.join(' · ');
     } catch (e) {
-      showWeatherError();
+      els.temp.textContent = '—';
+      els.desc.textContent = '没回来';
+      els.row.title = p.city + ' 的天气暂时没回来，点一下重试';
     }
   }
-  function refreshWeather() {
-    if (navigator.geolocation && window.isSecureContext) {
-      weatherDesc.textContent = '正在看天气…';
-      navigator.geolocation.getCurrentPosition(
-        function (pos) { loadWeather(pos.coords.latitude, pos.coords.longitude, '你那儿'); },
-        function () { loadWeather(WEATHER_FALLBACK.lat, WEATHER_FALLBACK.lon, WEATHER_FALLBACK.name); },
-        { enableHighAccuracy: false, timeout: 6000, maximumAge: 600000 }
-      );
-    } else {
-      loadWeather(WEATHER_FALLBACK.lat, WEATHER_FALLBACK.lon, WEATHER_FALLBACK.name);
-    }
-  }
-  weatherWidget.addEventListener('click', refreshWeather);
-  refreshWeather();
+  function fetchAllWeather() { ['y', 'l'].forEach(loadWeatherFor); }
 
-  /* ---------- 功能区展开 ---------- */
-  var toggle = document.getElementById('fnToggle');
-  var panel = document.getElementById('funcPanel');
+  ['y', 'l'].forEach(function (k) {
+    whoState[k].row.addEventListener('click', function () {
+      if (!profile[k].city) { openSettings(); return; }
+      loadWeatherFor(k);
+    });
+  });
+
+  /* =========================================================
+     五、农历生日倒计时
+     用项目内置的农历历表（lunar.js，1900–2100）从各自的“今天”往后找，
+     最多 400 天，跳过闰月；生日按各自的时区算。
+     ========================================================= */
+  var LUNAR_MONTHS = ['正月', '二月', '三月', '四月', '五月', '六月', '七月', '八月', '九月', '十月', '冬月', '腊月'];
+  var LUNAR_DAYS = ['初一', '初二', '初三', '初四', '初五', '初六', '初七', '初八', '初九', '初十',
+    '十一', '十二', '十三', '十四', '十五', '十六', '十七', '十八', '十九', '二十',
+    '廿一', '廿二', '廿三', '廿四', '廿五', '廿六', '廿七', '廿八', '廿九', '三十'];
+  var LUNAR = window.STARLILY_LUNAR;
+  var lunarOk = !!(LUNAR && typeof LUNAR.solarToLunar === 'function');
+
+  function localYMD(tz) {
+    var fmt;
+    try { fmt = new Intl.DateTimeFormat('en-CA', { timeZone: tz || undefined, year: 'numeric', month: '2-digit', day: '2-digit' }); }
+    catch (e) { fmt = new Intl.DateTimeFormat('en-CA', { year: 'numeric', month: '2-digit', day: '2-digit' }); }
+    var parts = fmt.formatToParts(new Date()), y = '', m = '', d = '';
+    parts.forEach(function (p) {
+      if (p.type === 'year') y = p.value;
+      else if (p.type === 'month') m = p.value;
+      else if (p.type === 'day') d = p.value;
+    });
+    return { y: Number(y), m: Number(m), d: Number(d) };
+  }
+  function lunarOfYMD(y, m, d) {
+    if (!lunarOk) return null;
+    var l = LUNAR.solarToLunar(y, m, d);
+    if (!l) return null;
+    return { month: l.month, day: l.day, leap: l.leap };
+  }
+  function nextLunarBirthday(month, day, tz) {
+    if (!lunarOk || !month || !day) return null;
+    var t = localYMD(tz);
+    var base = Date.UTC(t.y, t.m - 1, t.d, 12);
+    for (var i = 0; i <= 400; i++) {
+      var dt = new Date(base + i * 86400000);
+      var gy = dt.getUTCFullYear(), gm = dt.getUTCMonth() + 1, gd = dt.getUTCDate();
+      var l = lunarOfYMD(gy, gm, gd);
+      if (l && !l.leap && l.month === month && l.day === day) {
+        return { days: i, y: gy, m: gm, d: gd };
+      }
+    }
+    return null;
+  }
+
+  var birthEls = {
+    y: { lunar: $('birthLunarY'), next: $('birthNextY'), row: $('birthY') },
+    l: { lunar: $('birthLunarL'), next: $('birthNextL'), row: $('birthL') }
+  };
+  function updateBirthdays(force) {
+    ['y', 'l'].forEach(function (k) {
+      var p = profile[k], els = birthEls[k];
+      var has = p.lunarMonth && p.lunarDay;
+      els.row.classList.toggle('is-set', !!has);
+      if (!has) {
+        els.lunar.textContent = '农历生日未设置';
+        els.next.textContent = '去设置';
+        els.row.removeAttribute('title');
+        return;
+      }
+      els.lunar.textContent = '农历' + LUNAR_MONTHS[p.lunarMonth - 1] + LUNAR_DAYS[p.lunarDay - 1];
+      if (!lunarOk) { els.next.textContent = '当前浏览器不支持农历'; return; }
+      var tz = p.tz || '';
+      var today = localYMD(tz);
+      var key = [p.lunarMonth, p.lunarDay, tz, today.y, today.m, today.d].join('|');
+      var res;
+      if (!force && birthCache[k] && birthCache[k].key === key) res = birthCache[k].res;
+      else { res = nextLunarBirthday(p.lunarMonth, p.lunarDay, tz); birthCache[k] = { key: key, res: res }; }
+      if (!res) {
+        els.next.textContent = '没找到下一次';
+        els.row.classList.remove('is-set');
+        els.row.title = '生日需要在平月中存在（每月只有廿九或三十）';
+        return;
+      }
+      els.row.classList.add('is-set');
+      var ds = res.y + '.' + pad(res.m) + '.' + pad(res.d);
+      els.next.textContent = res.days === 0 ? ds + ' · 今天' : ds + ' · 还有 ' + res.days + ' 天';
+      els.row.title = whoName(k) + ' 的农历生日：' + LUNAR_MONTHS[p.lunarMonth - 1] + LUNAR_DAYS[p.lunarDay - 1] + ' → ' + ds + (tz ? '（' + tz + '）' : '');
+    });
+  }
+
+  /* =========================================================
+     六、动态气泡：从 moments 随机抽一条
+     ========================================================= */
+  var bubble = $('bubble'), bubbleWho = $('bubbleWho'), bubbleText = $('bubbleText');
+  var moments = [], momentIdx = -1, momentTimer = null;
+  function authorLabel(a) { return a === 'her' ? 'L' : (a === 'me' ? 'Y' : String(a || '·')); }
+  function authorClass(a) { return a === 'her' ? 'l' : 'y'; }
+  function showMoment() {
+    if (!moments.length) {
+      bubble.classList.add('is-empty');
+      bubbleText.textContent = '还没有动态，去记一条今天。';
+      bubble.removeAttribute('title');
+      bubble.setAttribute('aria-label', '去写一条动态');
+      return;
+    }
+    bubble.classList.remove('is-empty');
+    var m = moments[momentIdx];
+    bubbleWho.textContent = authorLabel(m.author);
+    bubbleWho.className = 'who-orb bubble-orb ' + authorClass(m.author);
+    var text = String(m.text).replace(/\s+/g, ' ').trim();
+    bubbleText.textContent = text;
+    bubble.title = authorLabel(m.author) + '：' + text;
+    bubble.setAttribute('aria-label', '点一下换一条动态，来自 ' + authorLabel(m.author));
+  }
+  async function loadMoments() {
+    moments = [];
+    if (CLOUD) {
+      try {
+        var rows = await CLOUD.list('moments');
+        moments = (rows || []).filter(function (r) { return r && r.text && String(r.text).trim(); });
+      } catch (e) { moments = []; }
+    }
+    clearInterval(momentTimer);
+    if (moments.length) {
+      momentIdx = Math.floor(Math.random() * moments.length);
+      showMoment();
+      if (moments.length > 1) {
+        momentTimer = setInterval(function () {
+          if (!document.hidden) { momentIdx = (momentIdx + 1) % moments.length; showMoment(); }
+        }, 18000);
+      }
+    } else {
+      momentIdx = -1;
+      showMoment();
+    }
+  }
+  bubble.addEventListener('click', function () {
+    if (!moments.length) { location.href = 'subpage.html?s=mood'; return; }
+    if (moments.length > 1) {
+      var next = momentIdx;
+      while (next === momentIdx) next = Math.floor(Math.random() * moments.length);
+      momentIdx = next;
+      bubbleText.classList.add('swap');
+      setTimeout(function () { showMoment(); bubbleText.classList.remove('swap'); }, 150);
+    }
+  });
+
+  /* =========================================================
+     七、设置弹窗
+     ========================================================= */
+  var profileVeil = $('profileVeil'), profileMsg = $('profileMsg'), pSave = $('pSave');
+  var fields = {
+    y: { city: $('pCityY'), month: $('pMonthY'), day: $('pDayY') },
+    l: { city: $('pCityL'), month: $('pMonthL'), day: $('pDayL') }
+  };
+  function buildLunarSelects() {
+    ['y', 'l'].forEach(function (k) {
+      fields[k].month.innerHTML = '<option value="">未设置</option>' + LUNAR_MONTHS.map(function (n, i) {
+        return '<option value="' + (i + 1) + '">' + n + '</option>';
+      }).join('');
+      fields[k].day.innerHTML = '<option value="">未设置</option>' + LUNAR_DAYS.map(function (n, i) {
+        return '<option value="' + (i + 1) + '">' + n + '</option>';
+      }).join('');
+    });
+  }
+  function openSettings() {
+    profileMsg.textContent = '';
+    ['y', 'l'].forEach(function (k) {
+      var p = profile[k];
+      fields[k].city.value = p.city || '';
+      fields[k].month.value = p.lunarMonth ? String(p.lunarMonth) : '';
+      fields[k].day.value = p.lunarDay ? String(p.lunarDay) : '';
+    });
+    profileVeil.classList.add('on');
+    profileVeil.setAttribute('aria-hidden', 'false');
+    setTimeout(function () { try { fields.y.city.focus(); } catch (e) {} }, 80);
+  }
+  function closeSettings() {
+    profileVeil.classList.remove('on');
+    profileVeil.setAttribute('aria-hidden', 'true');
+  }
+  function geocode(city) {
+    var u = 'https://geocoding-api.open-meteo.com/v1/search?name=' + encodeURIComponent(city) + '&count=1&language=zh&format=json';
+    return fetch(u).then(function (r) {
+      if (!r.ok) throw new Error('geocode ' + r.status);
+      return r.json();
+    }).then(function (d) {
+      var r = d && d.results && d.results[0];
+      if (!r) throw new Error('not found');
+      return { name: r.name || city, lat: Number(r.latitude), lon: Number(r.longitude), tz: r.timezone || '' };
+    });
+  }
+  pSave.addEventListener('click', async function () {
+    if (pSave.disabled) return;
+    profileMsg.textContent = '';
+    var next = normalizeProfile(profile);
+    var keys = ['y', 'l'];
+    pSave.disabled = true;
+    try {
+      for (var i = 0; i < keys.length; i++) {
+        var k = keys[i];
+        var city = (fields[k].city.value || '').trim();
+        var month = Number(fields[k].month.value) || null;
+        var day = Number(fields[k].day.value) || null;
+        var label = whoName(k);
+        if ((month && !day) || (day && !month)) {
+          profileMsg.textContent = label + '：农历生日要同时选月和日。';
+          return;
+        }
+        var person = next[k];
+        person.lunarMonth = month;
+        person.lunarDay = day;
+        if (!city) {
+          person.city = ''; person.lat = null; person.lon = null; person.tz = '';
+        } else if (city === profile[k].city && profile[k].lat != null && profile[k].lon != null) {
+          // 城市没变，沿用已有坐标
+          person.city = profile[k].city; person.lat = profile[k].lat; person.lon = profile[k].lon; person.tz = profile[k].tz;
+        } else {
+          profileMsg.textContent = '正在找「' + city + '」…';
+          try {
+            var g = await geocode(city);
+            person.city = g.name; person.lat = g.lat; person.lon = g.lon; person.tz = g.tz;
+          } catch (e) {
+            profileMsg.textContent = label + ' 的城市没找到：「' + city + '」。换一种写法试试（中文或英文城市名）。';
+            return;
+          }
+        }
+      }
+      profileMsg.textContent = '正在保存到云端…';
+      await saveProfile(next);
+      profileMsg.textContent = '已保存';
+      setTimeout(closeSettings, 350);
+    } catch (e) {
+      profileMsg.textContent = '保存失败：' + (e.message || e);
+    } finally {
+      pSave.disabled = false;
+    }
+  });
+  profileVeil.addEventListener('click', function (e) { if (e.target === profileVeil) closeSettings(); });
+  var openers = document.querySelectorAll('[data-open-settings]');
+  for (var oi = 0; oi < openers.length; oi++) openers[oi].addEventListener('click', openSettings);
+  var closers = document.querySelectorAll('[data-close-settings]');
+  for (var ci = 0; ci < closers.length; ci++) closers[ci].addEventListener('click', closeSettings);
+
+  /* =========================================================
+     八、功能区展开
+     ========================================================= */
+  var toggle = $('fnToggle');
+  var panel = $('funcPanel');
   var open = false;
   function setOpen(next) {
     open = !!next;
@@ -387,14 +889,15 @@
   }
   toggle.addEventListener('click', function (e) { e.stopPropagation(); setOpen(!open); });
 
-  /* ---------- 相册轮播 ---------- */
-  var CLOUD = window.CLOUD2;
-  var imgEl = document.getElementById('albumImg');
-  var emptyEl = document.getElementById('albumEmpty');
-  var txtEl = document.getElementById('albumTxt');
-  var countEl = document.getElementById('albumCount');
-  var dotsEl = document.getElementById('albumDots');
-  var frame = document.getElementById('albumFrame');
+  /* =========================================================
+     九、相册轮播
+     ========================================================= */
+  var imgEl = $('albumImg');
+  var emptyEl = $('albumEmpty');
+  var txtEl = $('albumTxt');
+  var countEl = $('albumCount');
+  var dotsEl = $('albumDots');
+  var frame = $('albumFrame');
   var photos = [];
   var current = 0;
   var timer = null;
@@ -444,48 +947,74 @@
       dotsEl.innerHTML = '';
     }
   }
-  frame.addEventListener('click', function () { if (photos.length) openAlbum(current); });
-  frame.addEventListener('keydown', function (e) { if ((e.key === 'Enter' || e.key === ' ') && photos.length) { e.preventDefault(); openAlbum(current); } });
-
-  async function loadAlbum() {
-    try {
-      var rows = await CLOUD.list('photos');
-      var memory = (rows || []).filter(function (p) { return p.section === 'memory' && p.path; });
-      if (memory.length) {
-        setPhotos(memory.map(function (p) {
-          return { src: CLOUD.publicPhoto(p.path), cap: p.caption || '记忆' };
-        }), false);
-      } else {
-        setPhotos(fallback, true);
-      }
-    } catch (e) {
-      // 没有网络/没有数据时，显示占位，不让首页空掉
-      setPhotos(fallback, true);
-    }
-  }
-  loadAlbum();
-
-  /* ---------- 相册查看层 ---------- */
-  var veil = document.getElementById('albumVeil');
-  var veilImg = veil.querySelector('img');
-  var veilNote = veil.querySelector('.note');
-  var idx = 0;
   function openAlbum(i) {
     if (!photos.length) return;
-    idx = i;
-    veilImg.src = photos[idx].src;
+    var veil = $('albumVeil');
+    var veilImg = veil.querySelector('img');
+    var veilNote = veil.querySelector('.note');
+    veilImg.src = photos[i].src;
     veilNote.textContent = isFallback ? '先放了三张占位图。去「行囊」上传照片，并在照片上点「放入首页」。' : '记忆相册 · 轻触照片看下一张';
     veil.classList.add('on'); veil.setAttribute('aria-hidden', 'false');
+    veil.dataset.idx = String(i);
   }
-  function closeAlbum() { veil.classList.remove('on'); veil.setAttribute('aria-hidden', 'true'); }
-  veil.addEventListener('click', function (e) {
-    e.stopPropagation();
-    if (e.target === veil || e.target.closest('.x')) closeAlbum();
-    else if (e.target === veilImg && photos.length > 1) {
-      idx = (idx + 1) % photos.length; veilImg.src = photos[idx].src;
+  function closeAlbum() {
+    var veil = $('albumVeil');
+    veil.classList.remove('on'); veil.setAttribute('aria-hidden', 'true');
+  }
+  frame.addEventListener('click', function () { if (photos.length) openAlbum(current); });
+  frame.addEventListener('keydown', function (e) { if ((e.key === 'Enter' || e.key === ' ') && photos.length) { e.preventDefault(); openAlbum(current); } });
+  (function () {
+    var veil = $('albumVeil');
+    var veilImg = veil.querySelector('img');
+    veil.addEventListener('click', function (e) {
+      e.stopPropagation();
+      if (e.target === veil || e.target.closest('.x')) { closeAlbum(); return; }
+      if (e.target === veilImg && photos.length > 1) {
+        var idx = (Number(veil.dataset.idx || 0) + 1) % photos.length;
+        veil.dataset.idx = String(idx);
+        veilImg.src = photos[idx].src;
+      }
+    });
+  })();
+
+  async function loadAlbum() {
+    var fallbackOk = false;
+    if (CLOUD) {
+      try {
+        var rows = await CLOUD.list('photos');
+        var memory = (rows || []).filter(function (p) { return p.section === 'memory' && p.path; });
+        if (memory.length) {
+          setPhotos(memory.map(function (p) {
+            return { src: CLOUD.publicPhoto(p.path), cap: p.caption || '记忆' };
+          }), false);
+          return;
+        }
+        fallbackOk = true;
+      } catch (e) { fallbackOk = true; }
     }
+    setPhotos(fallback, true);
+  }
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Escape') return;
+    if (profileVeil.classList.contains('on')) { closeSettings(); return; }
+    if ($('albumVeil').classList.contains('on')) { closeAlbum(); return; }
+    if (open) setOpen(false);
   });
-  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { if (veil.classList.contains('on')) closeAlbum(); else if (open) setOpen(false); } });
+
+  /* =========================================================
+     十、启动
+     ========================================================= */
+  buildLunarSelects();
+  renderCityRows();
+  tick();
+  setInterval(tick, 1000);
+  updateDays();
+  setInterval(function () { updateDays(); updateBirthdays(false); }, 60000);
+  setInterval(fetchAllWeather, 900000);
+  loadProfile();
+  loadAlbum();
+  loadMoments();
 })();
 </script>
 </body>

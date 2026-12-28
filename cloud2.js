@@ -49,6 +49,12 @@ window.CLOUD2 = (function () {
       return await req('DELETE', table + '?id=eq.' + encodeURIComponent(id));
     },
 
+    async patch(table, id, obj) {
+      const body = Object.assign({}, obj);
+      delete body.id;
+      return await req('PATCH', table + '?id=eq.' + encodeURIComponent(id), body, { Prefer: 'return=representation' });
+    },
+
     async delPhoto(path) {
       const r = await fetch(URL + '/storage/v1/object/starlily/' + escPath(path), {
         method: 'DELETE',
