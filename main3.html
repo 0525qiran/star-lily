@@ -110,6 +110,26 @@
     transition:opacity .15s ease}
   .bubble-text.swap{opacity:0}
 
+  /* 宽屏时随笔独立放在时钟与右上固定区之间；窄屏回落到时钟卡内 */
+  #diaryCard{display:none}
+  .diary-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+  .diary-title{font-family:var(--serif);font-size:10px;letter-spacing:.24em;color:rgba(255,222,180,.62);text-transform:uppercase}
+  .diary-title span{font-family:var(--zh);font-size:9px;letter-spacing:.16em;color:rgba(205,222,250,.42)}
+  .diary-date{font-family:var(--serif);font-size:10px;letter-spacing:.06em;color:rgba(255,222,180,.6)}
+  #diaryCard .bubble{margin-top:8px;padding:6px 9px}
+  #diaryCard .bubble-text{min-height:34.8px}
+  @media (min-width:1280px){
+    #diaryCard{display:block;position:fixed;z-index:13;top:calc(var(--sat) + 14px);
+      left:calc(50% + clamp(140px, 13vw, 170px) + 14px);
+      right:calc(18px + clamp(198px, 18vw, 214px) + 14px);
+      width:auto;max-width:380px;margin-left:auto;margin-right:auto;
+      padding:12px 14px 11px;
+      transition:transform .62s cubic-bezier(.2,.75,.2,1),opacity .48s ease,filter .55s ease;
+      will-change:transform,filter,opacity}
+    #clockBanner .bubble{display:none}
+    body.fn-open #diaryCard{transform:translateY(-150%);opacity:0;filter:blur(14px);pointer-events:none}
+  }
+
   /* ---------- 相册轮播 ---------- */
   .album-card{padding:14px 14px 13px}
   .album-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:10px}
@@ -362,7 +382,7 @@
   }
   @media (prefers-reduced-motion:reduce){
     #sky,#fg{animation:none}
-    #leftCol,#clockBanner,#funcPanel,#fnToggle svg,.bubble-text{transition:none}
+    #leftCol,#clockBanner,#diaryCard,#funcPanel,#fnToggle svg,.bubble-text{transition:none}
   }
 </style>
 </head>
@@ -388,6 +408,17 @@
       <span class="bubble-text" id="bubbleText">正在看这一天的随笔…</span>
     </button>
   </div>
+
+  <aside class="glass" id="diaryCard" aria-label="随笔">
+    <div class="diary-head">
+      <span class="diary-title">随笔 <span>DIARY</span></span>
+      <span class="diary-date" id="diaryDate2">--.--</span>
+    </div>
+    <button class="bubble" id="diaryBubble" type="button" aria-label="随笔">
+      <span class="who-orb bubble-orb y" id="diaryWho">Y</span>
+      <span class="bubble-text" id="diaryText">正在看这一天的随笔…</span>
+    </button>
+  </aside>
 
   <div id="leftCol">
     <div class="glass album-card">
@@ -1067,6 +1098,11 @@
      日期按作者所在城市的时区归档；默认显示今天，点日历切到那一天。
      ========================================================= */
   var bubble = $('bubble'), bubbleWho = $('bubbleWho'), bubbleText = $('bubbleText'), bubbleDate = $('bubbleDate');
+  var diaryBubble = $('diaryBubble'), diaryWho = $('diaryWho'), diaryText = $('diaryText'), diaryDate2 = $('diaryDate2');
+  var diaryViews = [
+    { btn: bubble, who: bubbleWho, text: bubbleText, date: bubbleDate, prefix: '随笔 ' },
+    { btn: diaryBubble, who: diaryWho, text: diaryText, date: diaryDate2, prefix: '' }
+  ].filter(function (v) { return v.btn && v.who && v.text && v.date; });
   var moments = [];
   var diaryDate = todayLocalYMD();
   var diaryTodayKey = dateKeyOfYMD(diaryDate);
@@ -1098,20 +1134,26 @@
   }
   function showDiaryEntry() {
     var m = diaryList[diaryIdx];
-    bubble.classList.remove('is-empty');
-    bubbleWho.textContent = authorLabel(m.author);
-    bubbleWho.className = 'who-orb bubble-orb ' + authorClass(m.author);
     var text = String(m.text).replace(/\s+/g, ' ').trim();
-    bubbleText.textContent = text;
-    bubble.dataset.canWrite = '0';
-    bubble.title = '随笔 ' + pad(diaryDate.m) + '.' + pad(diaryDate.d) + ' · ' + authorLabel(m.author) + '：' + text + (diaryList.length > 1 ? '（点一下看下一条）' : '');
-    bubble.setAttribute('aria-label', '随笔，' + authorLabel(m.author) + (diaryList.length > 1 ? '，点一下换一条' : ''));
+    var tip = '随笔 ' + pad(diaryDate.m) + '.' + pad(diaryDate.d) + ' · ' + authorLabel(m.author) + '：' + text + (diaryList.length > 1 ? '（点一下看下一条）' : '');
+    var aria = '随笔，' + authorLabel(m.author) + (diaryList.length > 1 ? '，点一下换一条' : '');
+    diaryViews.forEach(function (v) {
+      v.btn.classList.remove('is-empty');
+      v.who.textContent = authorLabel(m.author);
+      v.who.className = 'who-orb bubble-orb ' + authorClass(m.author);
+      v.text.textContent = text;
+      v.btn.dataset.canWrite = '0';
+      v.btn.title = tip;
+      v.btn.setAttribute('aria-label', aria);
+    });
   }
   function renderDiary() {
     clearInterval(momentTimer);
     momentTimer = null;
     diaryList = diaryEntries();
-    if (bubbleDate) bubbleDate.textContent = '随笔 ' + pad(diaryDate.m) + '.' + pad(diaryDate.d);
+    diaryViews.forEach(function (v) {
+      v.date.textContent = v.prefix + pad(diaryDate.m) + '.' + pad(diaryDate.d);
+    });
     if (diaryList.length) {
       if (diaryIdx < 0 || diaryIdx >= diaryList.length) diaryIdx = 0;
       showDiaryEntry();
@@ -1122,12 +1164,15 @@
       }
     } else {
       diaryIdx = 0;
-      bubble.classList.add('is-empty');
       var today = isTodaySelected();
-      bubbleText.textContent = today ? '今天还没有随笔，点一下去写一条。' : '这一天没有留下随笔。';
-      bubble.removeAttribute('title');
-      bubble.dataset.canWrite = today ? '1' : '0';
-      bubble.setAttribute('aria-label', today ? '去写一条今天的随笔' : '这一天没有留下随笔');
+      var emptyText = today ? '今天还没有随笔，点一下去写一条。' : '这一天没有留下随笔。';
+      diaryViews.forEach(function (v) {
+        v.btn.classList.add('is-empty');
+        v.text.textContent = emptyText;
+        v.btn.removeAttribute('title');
+        v.btn.dataset.canWrite = today ? '1' : '0';
+        v.btn.setAttribute('aria-label', today ? '去写一条今天的随笔' : '这一天没有留下随笔');
+      });
     }
   }
   async function loadMoments() {
@@ -1175,16 +1220,18 @@
     }
     renderCalendar();
   }
-  bubble.addEventListener('click', function () {
-    if (!diaryList.length) {
-      if (bubble.dataset.canWrite === '1') location.href = 'subpage.html?s=mood';
-      return;
-    }
-    if (diaryList.length > 1) {
-      diaryIdx = (diaryIdx + 1) % diaryList.length;
-      bubbleText.classList.add('swap');
-      setTimeout(function () { showDiaryEntry(); bubbleText.classList.remove('swap'); }, 150);
-    }
+  diaryViews.forEach(function (v) {
+    v.btn.addEventListener('click', function () {
+      if (!diaryList.length) {
+        if (v.btn.dataset.canWrite === '1') location.href = 'subpage.html?s=mood';
+        return;
+      }
+      if (diaryList.length > 1) {
+        diaryIdx = (diaryIdx + 1) % diaryList.length;
+        v.text.classList.add('swap');
+        setTimeout(function () { showDiaryEntry(); v.text.classList.remove('swap'); }, 150);
+      }
+    });
   });
 
   /* =========================================================
