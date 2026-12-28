@@ -58,15 +58,27 @@
     border:1px solid rgba(255,214,160,.34);background:rgba(255,214,160,.10);color:rgba(255,238,212,.9)}
   .who-orb.l{border-color:rgba(188,212,255,.34);background:rgba(188,212,255,.10);color:rgba(226,238,255,.9)}
 
-  /* ---------- 左侧组件列 ---------- */
-  #homeWidgets{
-    position:fixed;left:clamp(46px, 6vw, 94px);top:50%;z-index:10;
-    width:min(32vw, 340px);transform:translateY(-50%);
+  /* ---------- 首页三区：左列 / 中央时钟 / 右上固定 ---------- */
+  #leftCol{
+    position:fixed;left:clamp(46px, 6vw, 94px);top:calc(var(--sat) + 84px);z-index:11;
+    width:clamp(250px, 28vw, 340px);max-height:calc(100vh - var(--sat) - var(--sab) - 100px);
+    overflow-y:auto;padding-right:2px;scrollbar-width:none;
     display:flex;flex-direction:column;gap:14px;
     transition:transform .62s cubic-bezier(.2,.75,.2,1),opacity .48s ease,filter .55s ease;
     will-change:transform,filter,opacity;
   }
-  body.fn-open #homeWidgets{transform:translateX(52vw) translateY(-50%);opacity:0;filter:blur(16px);pointer-events:none}
+  #leftCol::-webkit-scrollbar{display:none}
+  body.fn-open #leftCol{transform:translateX(52vw);opacity:0;filter:blur(16px);pointer-events:none}
+  #hangClock{position:fixed;left:50%;top:50%;z-index:12;width:clamp(270px, 30vw, 360px);
+    transform:translate(-50%,-50%);
+    transition:transform .62s cubic-bezier(.2,.75,.2,1),opacity .48s ease,filter .55s ease;
+    will-change:transform,filter,opacity}
+  #hangClock::before{content:'';position:absolute;left:50%;bottom:100%;width:1px;height:50vh;pointer-events:none;
+    background:linear-gradient(180deg,rgba(255,214,160,0),rgba(255,214,160,.24) 55%,rgba(255,214,160,.5))}
+  #hangClock::after{content:'';position:absolute;left:50%;top:-3px;width:6px;height:6px;
+    transform:translateX(-50%) rotate(45deg);background:rgba(255,222,180,.8);
+    box-shadow:0 0 10px rgba(255,214,160,.55);pointer-events:none}
+  body.fn-open #hangClock{transform:translate(-50%,calc(-50% - 170px));opacity:0;filter:blur(14px);pointer-events:none}
   .glass{
     background:linear-gradient(155deg, rgba(16,27,48,.66), rgba(5,9,18,.42));
     border:1px solid rgba(190,215,255,.17);border-radius:20px;
@@ -114,10 +126,10 @@
   .album-dots i.on{width:14px;border-radius:4px;background:rgba(255,222,180,.82)}
   .album-note{margin:8px 0 0;font-size:10px;line-height:1.7;letter-spacing:.05em;color:rgba(205,222,250,.38)}
 
-  /* ---------- 双城：时间与天气 ---------- */
-  .city-widget{position:fixed;right:18px;top:calc(var(--sat) + 16px);z-index:20;
-    width:min(214px,52vw);padding:11px 13px 10px;
-    transition:opacity .4s ease,transform .5s cubic-bezier(.2,.75,.2,1),filter .45s ease}
+  /* ---------- 右上固定：双城与在一起的天数 ---------- */
+  #rightDock{position:fixed;right:18px;top:calc(var(--sat) + 16px);z-index:20;
+    width:clamp(198px, 18vw, 214px);display:flex;flex-direction:column;gap:10px}
+  .city-widget{padding:11px 13px 10px}
   .city-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:5px}
   .city-title{font-family:var(--serif);font-size:9px;letter-spacing:.26em;text-transform:uppercase;color:rgba(255,222,180,.62)}
   .city-title span{font-family:var(--zh);font-size:8.5px;letter-spacing:.16em;color:rgba(205,222,250,.42)}
@@ -135,31 +147,69 @@
   .city-row.is-unset .city-name{color:rgba(205,222,250,.42)}
   .city-row.is-unset .city-desc{color:rgba(255,222,180,.62)}
   .city-row.is-unset .city-temp{color:rgba(205,222,250,.35)}
-  body.fn-open .city-widget{opacity:0;transform:translateX(42px);filter:blur(12px);pointer-events:none}
 
-  /* ---------- 在一起的天数 + 农历生日 ---------- */
-  .days-card{padding:14px 18px 13px}
-  .days-top{display:flex;align-items:center;gap:10px}
-  .days-top .kicker{flex:1}
-  .mini-link{border:0;background:transparent;padding:0;font:10px/1 inherit;letter-spacing:.1em;font-family:var(--zh);color:rgba(205,222,250,.56);cursor:pointer}
-  .mini-link:hover{color:rgba(255,238,214,.92)}
-  .days-line{margin-top:6px;display:flex;align-items:center;justify-content:space-between;gap:12px}
-  .days-main{display:flex;align-items:baseline;gap:6px;font-family:var(--serif)}
-  .days-num{font-size:clamp(42px,5vw,58px);line-height:.95;color:rgba(244,249,255,.97);letter-spacing:.01em}
-  .days-unit{font-family:var(--zh);font-size:12px;letter-spacing:.12em;color:rgba(255,226,190,.7)}
-  .duo{display:flex;align-items:center;gap:9px;flex:1;max-width:164px}
-  .duo-orb{width:24px;height:24px}
+  /* ---------- 右上固定：在一起的天数 ---------- */
+  .days-card{padding:11px 13px 10px}
+  .days-line{margin-top:5px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .days-main{display:flex;align-items:baseline;gap:4px;font-family:var(--serif)}
+  .days-num{font-size:clamp(34px, 3.8vw, 42px);line-height:.95;color:rgba(244,249,255,.97);letter-spacing:.01em}
+  .days-unit{font-family:var(--zh);font-size:11px;letter-spacing:.1em;color:rgba(255,226,190,.7)}
+  .duo{display:flex;align-items:center;gap:7px;flex:1;min-width:0}
+  .duo-orb{width:21px;height:21px;font-size:9px}
   .duo-bridge{position:relative;flex:1;height:1px;background:linear-gradient(90deg,rgba(255,214,160,.5),rgba(190,215,255,.25),rgba(188,212,255,.5))}
   .duo-bridge::after{content:'';position:absolute;left:50%;top:50%;width:4px;height:4px;transform:translate(-50%,-50%) rotate(45deg);background:rgba(255,222,180,.7);box-shadow:0 0 8px rgba(255,214,160,.5)}
-  .days-since{margin-top:6px;font-size:9px;letter-spacing:.12em;color:rgba(205,222,250,.38)}
-  .birth-block{margin-top:8px;padding-top:7px;border-top:1px solid rgba(190,215,255,.12);display:flex;flex-direction:column;gap:2px}
-  .birth-row{display:flex;align-items:center;gap:7px;width:100%;padding:3px 0;border:0;background:transparent;color:inherit;
+  .days-since{margin-top:4px;font-size:8px;letter-spacing:.06em;color:rgba(205,222,250,.38);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+  /* ---------- 重要的日子：农历生日、月历、纪念日 ---------- */
+  .mini-link{border:0;background:transparent;padding:0;font:10px/1 inherit;letter-spacing:.1em;font-family:var(--zh);color:rgba(205,222,250,.56);cursor:pointer}
+  .mini-link:hover{color:rgba(255,238,214,.92)}
+  .imp-card{padding:13px 14px 12px}
+  .imp-head{display:flex;align-items:center;gap:8px}
+  .imp-head .kicker{flex:1}
+  .imp-head .mini-link{flex:0 0 auto}
+  .imp-card .birth-block{margin-top:8px;padding-top:7px;border-top:1px solid rgba(190,215,255,.12);display:flex;flex-direction:column;gap:2px}
+  .birth-row{display:flex;align-items:center;gap:7px;width:100%;padding:2px 0;border:0;background:transparent;color:inherit;
     font-family:var(--zh);text-align:left;cursor:pointer;appearance:none;-webkit-appearance:none}
   .birth-row .who-orb{width:18px;height:18px;font-size:9px}
-  .birth-lunar{font-size:10.5px;letter-spacing:.06em;color:rgba(235,243,255,.78);white-space:nowrap}
-  .birth-next{margin-left:auto;font-size:9.5px;letter-spacing:.04em;color:rgba(205,222,250,.5);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .birth-lunar{font-size:10px;letter-spacing:.06em;color:rgba(235,243,255,.78);white-space:nowrap}
+  .birth-next{margin-left:auto;font-size:9px;letter-spacing:.04em;color:rgba(205,222,250,.5);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .birth-row.is-set .birth-next{color:rgba(255,226,190,.72)}
   .birth-row:hover .birth-next{color:rgba(255,238,214,.92)}
+  .cal{margin-top:9px}
+  .cal-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .cal-title{flex:1;text-align:center;border:0;background:transparent;padding:0;font-family:var(--serif);font-size:13px;letter-spacing:.08em;color:rgba(242,248,255,.86);cursor:pointer}
+  .cal-nav{width:22px;height:22px;border-radius:50%;border:1px solid rgba(190,215,255,.14);background:rgba(6,11,22,.3);color:rgba(225,236,255,.6);font-size:15px;line-height:1;cursor:pointer;padding:0}
+  .cal-nav:hover{color:rgba(255,238,214,.92);border-color:rgba(255,214,160,.3)}
+  .cal-week,.cal-grid{display:grid;grid-template-columns:repeat(7,1fr)}
+  .cal-week{margin-top:7px}
+  .cal-week span{text-align:center;font-size:8px;letter-spacing:.04em;color:rgba(205,222,250,.35);padding-bottom:3px}
+  .cal-day{height:22px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border-radius:6px}
+  .cal-day .d{font-family:var(--serif);font-size:11px;line-height:1;color:rgba(225,236,255,.72)}
+  .cal-day.today{background:rgba(255,214,160,.14);box-shadow:inset 0 0 0 1px rgba(255,214,160,.32)}
+  .cal-day.today .d{color:#fff5e4}
+  .cal-day.out .d{color:rgba(205,222,250,.17)}
+  .cal-day .dots{display:flex;gap:2px;height:4px}
+  .cal-day .dot{width:3px;height:3px;border-radius:50%;display:block}
+  .cal-day .dot.y{background:#ffd6a0}
+  .cal-day .dot.l{background:#bcd4ff}
+  .cal-day .dot.a{background:#f0ebe1}
+  .cal-legend{margin-top:4px;display:flex;align-items:center;justify-content:center;gap:12px;font-size:8px;letter-spacing:.06em;color:rgba(205,222,250,.4)}
+  .cal-legend i{display:inline-block;width:4px;height:4px;border-radius:50%;margin-right:4px;vertical-align:middle}
+  .cal-legend i.y{background:#ffd6a0}
+  .cal-legend i.l{background:#bcd4ff}
+  .cal-legend i.a{background:#f0ebe1}
+  .ann-head{margin-top:10px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .ann-title{font-size:10.5px;letter-spacing:.16em;color:rgba(255,232,198,.76)}
+  .ann-tools{display:flex;align-items:center;gap:10px}
+  .ann-tools a{font-size:9.5px;letter-spacing:.08em;color:rgba(205,222,250,.44);text-decoration:none;border-bottom:1px solid rgba(190,215,255,.18)}
+  .ann-tools a:hover{color:rgba(255,238,214,.9)}
+  .ann-list{margin-top:5px;display:flex;flex-direction:column;gap:2px}
+  .ann-row{display:flex;align-items:center;gap:6px;min-height:21px;font-size:9.5px;letter-spacing:.03em}
+  .ann-row .who-orb{width:16px;height:16px;font-size:8px}
+  .ann-name{flex:1;min-width:0;color:rgba(232,240,255,.75);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .ann-when{flex:0 0 auto;color:rgba(205,222,250,.45);font-size:8.5px;white-space:nowrap}
+  .ann-when.soon{color:rgba(255,226,190,.72)}
+  .ann-empty{margin:4px 0 0;font-size:9px;line-height:1.7;letter-spacing:.04em;color:rgba(205,222,250,.36)}
 
   /* ---------- 左侧纯图标箭头 ---------- */
   #fnToggle{position:fixed;left:12px;top:50%;transform:translateY(-50%);z-index:80;
@@ -211,11 +261,12 @@
   #albumVeil .x{position:absolute;right:-8px;top:-14px;width:34px;height:34px;border-radius:50%;border:1px solid rgba(210,225,255,.25);background:rgba(10,14,24,.78);color:rgba(240,247,255,.82);font-size:20px;line-height:1;cursor:pointer}
 
   /* ---------- 设置弹窗 ---------- */
-  #profileVeil{position:fixed;inset:0;z-index:760;display:flex;align-items:center;justify-content:center;padding:18px;
+  #profileVeil,#annVeil{position:fixed;inset:0;z-index:760;display:flex;align-items:center;justify-content:center;padding:18px;
     background:rgba(2,5,12,.86);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
     opacity:0;pointer-events:none;transition:opacity .25s ease}
-  #profileVeil.on{opacity:1;pointer-events:auto}
+  #profileVeil.on,#annVeil.on{opacity:1;pointer-events:auto}
   .profile-card{width:min(540px,100%);max-height:88vh;overflow-y:auto;padding:18px 18px 14px;border-radius:22px;color-scheme:dark}
+  .ann-card{width:min(420px,100%)}
   .p-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
   .p-title{font-size:15px;letter-spacing:.24em;color:rgba(242,247,255,.94)}
   .p-title span{font-family:var(--serif);font-size:9px;letter-spacing:.22em;color:rgba(255,222,180,.55);margin-left:8px}
@@ -238,32 +289,50 @@
   .p-save:disabled{opacity:.5}
   .p-foot{margin:10px 0 0;font-size:9.5px;line-height:1.7;letter-spacing:.04em;color:rgba(205,222,250,.36)}
 
-  @media (max-width:520px){
+  @media (max-width:979px){
+    #homeLayer{position:fixed;left:46px;right:14px;top:calc(var(--sat) + 230px);bottom:calc(var(--sab) + 72px);z-index:10;
+      display:flex;flex-direction:column;gap:11px;padding-top:28px;padding-right:2px;
+      overflow-y:auto;overflow-x:hidden;scrollbar-width:none;pointer-events:auto}
+    #homeLayer::-webkit-scrollbar{display:none}
+    #hangClock{position:relative;left:auto;top:auto;width:100%;transform:none;flex:0 0 auto;pointer-events:auto}
+    #hangClock::before{height:28px}
+    #leftCol{position:static;width:auto;max-height:none;overflow:visible;padding-right:0;gap:11px;flex:0 0 auto}
+    body.fn-open #hangClock{transform:translateY(-140px)}
+    body.fn-open #leftCol{transform:translateX(40px)}
+    body.fn-open #homeLayer{pointer-events:none}
+    #rightDock{right:10px;top:calc(var(--sat) + 10px);width:clamp(198px, 52vw, 214px);gap:8px}
     .brand-fixed{left:14px;top:calc(var(--sat) + 12px);font-size:10px}
     .brand-fixed small{font-size:8px}
-    #homeWidgets{left:46px;right:14px;width:auto;gap:11px;top:calc(var(--sat) + 124px);transform:none;
-      max-height:calc(100vh - var(--sat) - var(--sab) - 194px);overflow-y:auto;padding-right:2px;scrollbar-width:none}
-    #homeWidgets::-webkit-scrollbar{display:none}
-    body.fn-open #homeWidgets{transform:translateX(52vw)}
+  }
+  @media (min-width:521px) and (max-width:979px){
+    #homeLayer{left:50%;right:auto;width:min(430px, calc(100vw - 92px));transform:translateX(-50%)}
+  }
+  @media (max-width:520px){
+    #homeLayer{top:calc(var(--sat) + 214px)}
     .clock-card{padding:12px 15px 11px}
     .clock-time{margin-top:8px}
-    .clock-time .hm{font-size:clamp(42px,12.8vw,58px)}
+    .clock-time .hm{font-size:clamp(42px, 12.8vw, 58px)}
     .clock-date{font-size:10px;margin-top:9px}
     .clock-greet{display:none}
     .bubble{margin-top:9px;padding:7px 9px}
     .album-card{padding:11px 11px 10px}
     .album-frame{aspect-ratio:16/9}
     .album-note{display:none}
-    .city-widget{right:10px;top:calc(var(--sat) + 10px);width:min(206px,52.8vw);padding:10px 11px 9px}
+    .imp-card{padding:11px 11px 10px}
+    .cal-day{height:20px}
+    .cal-day .d{font-size:10.5px}
+    .city-widget{padding:10px 11px 9px}
     .city-head{margin-bottom:4px}
     .city-row{min-height:28px;padding:4px 0}
     .city-time,.city-temp{font-size:14px}
-    .days-card{padding:12px 14px 11px}
-    .days-line{gap:10px}
-    .days-since{font-size:8.5px;letter-spacing:.08em}
-    .duo-orb{width:23px;height:23px}
+    .days-card{padding:10px 11px 9px}
+    .days-num{font-size:34px}
+    .days-since{font-size:7.5px}
+    .duo-orb{width:20px;height:20px}
     #fnToggle{left:7px;width:24px}
-    #funcPanel{left:36px;right:10px;width:auto;padding:16px 14px 14px;max-height:86vh;border-radius:20px}
+    #funcPanel{left:36px;right:10px;width:auto;top:calc(var(--sat) + 214px);transform:translateY(-16px);
+      padding:16px 14px 14px;max-height:calc(100vh - var(--sat) - var(--sab) - 286px);border-radius:20px}
+    body.fn-open #funcPanel{transform:translateY(0)}
     .tiles{gap:8px}
     .tile{min-height:104px;padding:11px 11px 10px}
     .tile .nm{font-size:18px}
@@ -275,24 +344,22 @@
   }
   @media (max-height:820px){
     .brand-fixed{display:none}
-    #homeWidgets{gap:10px}
-    .clock-card{padding:12px 17px 11px}
+    #leftCol{gap:10px}
     .clock-greet{display:none}
-    .clock-time .hm{font-size:clamp(42px,5vw,58px)}
+    .clock-time .hm{font-size:clamp(42px, 5vw, 58px)}
     .album-frame{aspect-ratio:16/9}
     .album-note{display:none}
-    .days-num{font-size:clamp(38px,4.6vw,48px)}
   }
   @media (max-height:720px){
-    #homeWidgets{gap:9px}
+    #leftCol{gap:9px}
     .album-frame{aspect-ratio:16/8}
-    .days-since{display:none}
     .birth-block{margin-top:6px;padding-top:5px}
     .clock-date{margin-top:8px}
+    .cal-day{height:20px}
   }
   @media (prefers-reduced-motion:reduce){
     #sky,#fg{animation:none}
-    #homeWidgets,#funcPanel,#fnToggle svg,.city-widget,.bubble-text{transition:none}
+    #leftCol,#hangClock,#funcPanel,#fnToggle svg,.bubble-text{transition:none}
   }
 </style>
 </head>
@@ -306,29 +373,8 @@
 </div>
 <div class="brand-fixed">STARLILY<small>星轨下的风雨兰</small></div>
 
-<aside class="glass city-widget" id="cityWidget" aria-label="Y 和 L 两边的城市、时间与天气">
-  <div class="city-head">
-    <span class="city-title">双城 <span>Y / L</span></span>
-    <button class="city-gear" type="button" data-open-settings>设置</button>
-  </div>
-  <button class="city-row" id="rowY" type="button" aria-label="刷新 Y 的天气">
-    <span class="who-orb y">Y</span>
-    <span class="city-mid"><span class="city-name" id="yCity">重庆</span><span class="city-time" id="yTime">--:--</span></span>
-    <span class="city-weather"><span class="city-temp" id="yTemp">--°</span><span class="city-desc" id="yDesc">…</span></span>
-  </button>
-  <button class="city-row" id="rowL" type="button" aria-label="刷新 L 的天气">
-    <span class="who-orb l">L</span>
-    <span class="city-mid"><span class="city-name" id="lCity">未设置</span><span class="city-time" id="lTime">--:--</span></span>
-    <span class="city-weather"><span class="city-temp" id="lTemp">—</span><span class="city-desc" id="lDesc">去设置</span></span>
-  </button>
-</aside>
-
-<button id="fnToggle" type="button" aria-label="展开功能区" aria-expanded="false">
-  <svg viewBox="0 0 20 32" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5l10 11L5 27"></path></svg>
-</button>
-
-<section id="homeWidgets" aria-label="此刻、相册与在一起的日子">
-  <div class="glass clock-card">
+<div id="homeLayer" aria-label="此刻、相册与重要日子">
+  <div class="glass clock-card" id="hangClock" aria-label="此刻">
     <div class="kicker">此刻 <span>RIGHT NOW</span></div>
     <div class="clock-time"><span class="hm" id="hm">--:--</span><span class="ss" id="ss">:--</span></div>
     <div class="clock-date"><span id="date">--月--日</span><span class="sep"></span><span id="week">星期</span></div>
@@ -339,36 +385,79 @@
     </button>
   </div>
 
-  <div class="glass album-card">
-    <div class="album-head"><span class="title">记忆相册</span><span class="count" id="albumCount">MEMORY</span></div>
-    <div class="album-frame" id="albumFrame" role="button" tabindex="0" aria-label="打开相册">
-      <img id="albumImg" alt="">
-      <div class="empty" id="albumEmpty" style="display:none"><b>✦</b><span>相册还空着<br>在「行囊」里标记一张照片吧</span></div>
+  <div id="leftCol">
+    <div class="glass album-card">
+      <div class="album-head"><span class="title">记忆相册</span><span class="count" id="albumCount">MEMORY</span></div>
+      <div class="album-frame" id="albumFrame" role="button" tabindex="0" aria-label="打开相册">
+        <img id="albumImg" alt="">
+        <div class="empty" id="albumEmpty" style="display:none"><b>✦</b><span>相册还空着<br>在「行囊」里标记一张照片吧</span></div>
+      </div>
+      <div class="album-cap"><span class="txt" id="albumTxt">还没有放进相册的照片</span><span class="album-dots" id="albumDots"></span></div>
+      <p class="album-note">在「行囊」的照片上点「放入首页」，就会出现在这里。</p>
     </div>
-    <div class="album-cap"><span class="txt" id="albumTxt">还没有放进相册的照片</span><span class="album-dots" id="albumDots"></span></div>
-    <p class="album-note">在「行囊」的照片上点「放入首页」，就会出现在这里。</p>
-  </div>
 
-  <div class="glass days-card" aria-label="Y 和 L 在一起的天数与农历生日">
-    <div class="days-top">
-      <div class="kicker">在一起 <span>TOGETHER</span></div>
-      <button class="mini-link" type="button" data-open-settings>设置</button>
+    <section class="glass imp-card" aria-label="重要的日子：农历生日、日历和纪念日">
+      <div class="imp-head">
+        <div class="kicker">重要的日子 <span>IMPORTANT DAYS</span></div>
+        <button class="mini-link" type="button" data-open-settings>设置</button>
+      </div>
+      <div class="birth-block" aria-label="农历生日倒计时">
+        <button class="birth-row" id="birthY" type="button" data-open-settings>
+          <span class="who-orb y">Y</span><span class="birth-lunar" id="birthLunarY">农历生日未设置</span><span class="birth-next" id="birthNextY">去设置</span>
+        </button>
+        <button class="birth-row" id="birthL" type="button" data-open-settings>
+          <span class="who-orb l">L</span><span class="birth-lunar" id="birthLunarL">农历生日未设置</span><span class="birth-next" id="birthNextL">去设置</span>
+        </button>
+      </div>
+      <div class="cal" aria-label="月历">
+        <div class="cal-head">
+          <button class="cal-nav" id="calPrev" type="button" aria-label="上个月">‹</button>
+          <button class="cal-title" id="calTitle" type="button" aria-label="回到本月" title="回到本月">————</button>
+          <button class="cal-nav" id="calNext" type="button" aria-label="下个月">›</button>
+        </div>
+        <div class="cal-week" aria-hidden="true"><span>日</span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span></div>
+        <div class="cal-grid" id="calGrid"></div>
+        <div class="cal-legend" aria-hidden="true"><span><i class="y"></i>Y 生日</span><span><i class="l"></i>L 生日</span><span><i class="a"></i>纪念日</span></div>
+      </div>
+      <div class="ann-head">
+        <span class="ann-title">纪念日</span>
+        <span class="ann-tools"><a href="subpage.html?s=bloom">花期</a><button class="mini-link" type="button" data-open-ann>＋ 添加</button></span>
+      </div>
+      <div class="ann-list" id="annList" aria-live="polite"></div>
+    </section>
+  </div>
+</div>
+
+<aside id="rightDock" aria-label="Y 和 L 的城市、天气与在一起的天数">
+  <div class="glass city-widget" id="cityWidget" aria-label="Y 和 L 两边的城市、时间与天气">
+    <div class="city-head">
+      <span class="city-title">双城 <span>Y / L</span></span>
+      <button class="city-gear" type="button" data-open-settings>设置</button>
     </div>
+    <button class="city-row" id="rowY" type="button" aria-label="刷新 Y 的天气">
+      <span class="who-orb y">Y</span>
+      <span class="city-mid"><span class="city-name" id="yCity">重庆</span><span class="city-time" id="yTime">--:--</span></span>
+      <span class="city-weather"><span class="city-temp" id="yTemp">--°</span><span class="city-desc" id="yDesc">…</span></span>
+    </button>
+    <button class="city-row" id="rowL" type="button" aria-label="刷新 L 的天气">
+      <span class="who-orb l">L</span>
+      <span class="city-mid"><span class="city-name" id="lCity">未设置</span><span class="city-time" id="lTime">--:--</span></span>
+      <span class="city-weather"><span class="city-temp" id="lTemp">—</span><span class="city-desc" id="lDesc">去设置</span></span>
+    </button>
+  </div>
+  <div class="glass days-card" aria-label="Y 和 L 在一起的天数">
+    <div class="kicker">在一起 <span>TOGETHER</span></div>
     <div class="days-line">
       <div class="days-main"><span class="days-num" id="daysNum">--</span><span class="days-unit">天</span></div>
       <div class="duo" aria-label="Y 和 L"><span class="who-orb duo-orb y">Y</span><span class="duo-bridge"></span><span class="who-orb duo-orb l">L</span></div>
     </div>
-    <div class="days-since">从 2026.07.12 开始 · 两个人同一份时间</div>
-    <div class="birth-block" aria-label="农历生日倒计时">
-      <button class="birth-row" id="birthY" type="button" data-open-settings>
-        <span class="who-orb y">Y</span><span class="birth-lunar" id="birthLunarY">农历生日未设置</span><span class="birth-next" id="birthNextY">去设置</span>
-      </button>
-      <button class="birth-row" id="birthL" type="button" data-open-settings>
-        <span class="who-orb l">L</span><span class="birth-lunar" id="birthLunarL">农历生日未设置</span><span class="birth-next" id="birthNextL">去设置</span>
-      </button>
-    </div>
+    <div class="days-since">从 2026.07.12 开始</div>
   </div>
-</section>
+</aside>
+
+<button id="fnToggle" type="button" aria-label="展开功能区" aria-expanded="false">
+  <svg viewBox="0 0 20 32" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5l10 11L5 27"></path></svg>
+</button>
 
 <aside id="funcPanel" aria-label="功能区" aria-hidden="true">
   <div class="panel-head"><div class="panel-brand">STARLILY</div><div class="panel-sub">星轨下的风雨兰</div></div>
@@ -415,6 +504,27 @@
       <button class="p-cancel" type="button" data-close-settings>取消</button>
     </div>
     <p class="p-foot">城市留空就显示“未设置”。农历生日按平月计算；如果生日在闰月，请选择对应的平月。城市只用来取天气和时区。</p>
+  </div>
+</div>
+
+<div id="annVeil" aria-hidden="true">
+  <div class="glass profile-card ann-card" role="dialog" aria-modal="true" aria-labelledby="annTitleEl">
+    <div class="p-head">
+      <div class="p-title" id="annTitleEl">添加纪念日 <span>ANNIVERSARY</span></div>
+      <button class="p-x" type="button" aria-label="关闭" data-close-ann>×</button>
+    </div>
+    <p class="p-tip">这条纪念日会存进「花期」，在首页按每年的月日显示；也可以在花期里删除。</p>
+    <label class="p-field"><span>名字</span><input id="annTitleInput" type="text" maxlength="40" placeholder="例如 在一起 / 第一次见面" autocomplete="off"></label>
+    <div class="p-pair">
+      <label class="p-field"><span>日期</span><input id="annDate" type="date"></label>
+      <label class="p-field"><span>谁记下的</span><select id="annWho"><option value="me">Y</option><option value="her">L</option></select></label>
+    </div>
+    <p class="p-msg" id="annMsg" role="status"></p>
+    <div class="p-actions">
+      <button class="p-save" id="annSave" type="button">保存</button>
+      <button class="p-cancel" type="button" data-close-ann>取消</button>
+    </div>
+    <p class="p-foot">按每年同一个月日提醒；2 月 29 日只在闰年出现。带日期的「花期」记录也会自动出现在这里。</p>
   </div>
 </div>
 
@@ -507,6 +617,7 @@
     renderCityRows();
     fetchAllWeather();
     updateBirthdays(true);
+    renderCalendar();
     renderCityTimes();
   }
 
@@ -700,7 +811,7 @@
         return;
       }
       els.lunar.textContent = '农历' + LUNAR_MONTHS[p.lunarMonth - 1] + LUNAR_DAYS[p.lunarDay - 1];
-      if (!lunarOk) { els.next.textContent = '当前浏览器不支持农历'; return; }
+      if (!lunarOk) { els.next.textContent = '农历历表未加载'; return; }
       var tz = p.tz || '';
       var today = localYMD(tz);
       var key = [p.lunarMonth, p.lunarDay, tz, today.y, today.m, today.d].join('|');
@@ -718,6 +829,199 @@
       els.next.textContent = res.days === 0 ? ds + ' · 今天' : ds + ' · 还有 ' + res.days + ' 天';
       els.row.title = whoName(k) + ' 的农历生日：' + LUNAR_MONTHS[p.lunarMonth - 1] + LUNAR_DAYS[p.lunarDay - 1] + ' → ' + ds + (tz ? '（' + tz + '）' : '');
     });
+  }
+
+  /* =========================================================
+     五·二、重要的日子：月历 + 纪念日（存进 blooms，花期里也能看到）
+     ========================================================= */
+  function todayLocalYMD() { return localYMD(''); }
+  var calCursor = (function () { var t = todayLocalYMD(); return { y: t.y, m: t.m }; })();
+  var calGrid = $('calGrid'), calTitleEl = $('calTitle'), calPrev = $('calPrev'), calNext = $('calNext');
+  var annListEl = $('annList');
+  var blooms = [];
+  var annVeil = $('annVeil'), annTitleInput = $('annTitleInput'), annDateInput = $('annDate'), annWho = $('annWho'), annMsg = $('annMsg'), annSave = $('annSave');
+
+  function parseBloomDate(s) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(s || ''));
+    if (!m) return null;
+    return { y: Number(m[1]), m: Number(m[2]), d: Number(m[3]) };
+  }
+  function nextAnnualOccurrence(p) {
+    var t = todayLocalYMD();
+    var todayTs = Date.UTC(t.y, t.m - 1, t.d);
+    var start = Math.max(t.y, p.y);
+    for (var y = start; y < start + 12; y++) {
+      var ts = Date.UTC(y, p.m - 1, p.d);
+      var dt = new Date(ts);
+      if (dt.getUTCMonth() !== p.m - 1 || dt.getUTCDate() !== p.d) continue;
+      if (ts >= todayTs) return { days: Math.round((ts - todayTs) / 86400000), y: y };
+    }
+    return null;
+  }
+  function upcomingAnniversaries() {
+    var out = [];
+    (blooms || []).forEach(function (b) {
+      var p = parseBloomDate(b.date);
+      if (!p || !b.title) return;
+      var occ = nextAnnualOccurrence(p);
+      if (!occ) return;
+      out.push({ days: occ.days, y: occ.y, m: p.m, d: p.d, title: String(b.title), author: b.author });
+    });
+    out.sort(function (a, b) { return a.days - b.days; });
+    return out;
+  }
+  function renderAnniversaries() {
+    if (!annListEl) return;
+    annListEl.textContent = '';
+    var list = upcomingAnniversaries();
+    if (!list.length) {
+      var e = document.createElement('p');
+      e.className = 'ann-empty';
+      e.textContent = '还没有纪念日，点「＋ 添加」记一个重要的日子。';
+      annListEl.appendChild(e);
+      return;
+    }
+    var t = todayLocalYMD();
+    list.slice(0, 3).forEach(function (a) {
+      var row = document.createElement('div');
+      row.className = 'ann-row';
+      var orb = document.createElement('span');
+      orb.className = 'who-orb ' + (a.author === 'her' ? 'l' : 'y');
+      orb.textContent = authorLabel(a.author);
+      row.appendChild(orb);
+      var nm = document.createElement('span');
+      nm.className = 'ann-name';
+      nm.textContent = a.title;
+      nm.title = a.title;
+      row.appendChild(nm);
+      var wh = document.createElement('span');
+      wh.className = 'ann-when' + (a.days <= 30 ? ' soon' : '');
+      var ds = a.y === t.y ? (pad(a.m) + '.' + pad(a.d)) : (a.y + '.' + pad(a.m) + '.' + pad(a.d));
+      wh.textContent = ds + ' · ' + (a.days === 0 ? '今天' : '还有 ' + a.days + ' 天');
+      row.appendChild(wh);
+      annListEl.appendChild(row);
+    });
+    if (list.length > 3) {
+      var more = document.createElement('p');
+      more.className = 'ann-empty';
+      more.textContent = '还有 ' + (list.length - 3) + ' 个 · 去「花期」看全部。';
+      annListEl.appendChild(more);
+    }
+  }
+  function renderCalendar() {
+    if (!calGrid || !calTitleEl) return;
+    var y = calCursor.y, m = calCursor.m;
+    var first = new Date(Date.UTC(y, m - 1, 1));
+    var startDow = first.getUTCDay();
+    var startTs = Date.UTC(y, m - 1, 1 - startDow);
+    var t = todayLocalYMD();
+    var annSet = {};
+    (blooms || []).forEach(function (b) {
+      var p = parseBloomDate(b.date);
+      if (p && y >= p.y) annSet[p.m + '-' + p.d] = true;
+    });
+    calGrid.textContent = '';
+    for (var i = 0; i < 42; i++) {
+      var dt = new Date(startTs + i * 86400000);
+      var cy = dt.getUTCFullYear(), cm = dt.getUTCMonth() + 1, cd = dt.getUTCDate();
+      var inMonth = cy === y && cm === m;
+      var cell = document.createElement('div');
+      cell.className = 'cal-day' + (inMonth ? '' : ' out') + ((cy === t.y && cm === t.m && cd === t.d) ? ' today' : '');
+      var num = document.createElement('span');
+      num.className = 'd';
+      num.textContent = String(cd);
+      cell.appendChild(num);
+      var dots = document.createElement('span');
+      dots.className = 'dots';
+      if (inMonth) {
+        var l = lunarOfYMD(cy, cm, cd);
+        ['y', 'l'].forEach(function (k) {
+          var p = profile[k];
+          if (p.lunarMonth && p.lunarDay && l && !l.leap && l.month === p.lunarMonth && l.day === p.lunarDay) {
+            var dot = document.createElement('i');
+            dot.className = 'dot ' + k;
+            dots.appendChild(dot);
+          }
+        });
+        if (annSet[cm + '-' + cd]) {
+          var da = document.createElement('i');
+          da.className = 'dot a';
+          dots.appendChild(da);
+        }
+      }
+      cell.appendChild(dots);
+      calGrid.appendChild(cell);
+    }
+    calTitleEl.textContent = y + '.' + pad(m);
+  }
+  function shiftCalendar(delta) {
+    calCursor.m += delta;
+    if (calCursor.m < 1) { calCursor.m = 12; calCursor.y -= 1; }
+    else if (calCursor.m > 12) { calCursor.m = 1; calCursor.y += 1; }
+    renderCalendar();
+  }
+  if (calPrev) calPrev.addEventListener('click', function () { shiftCalendar(-1); });
+  if (calNext) calNext.addEventListener('click', function () { shiftCalendar(1); });
+  if (calTitleEl) calTitleEl.addEventListener('click', function () {
+    var t = todayLocalYMD();
+    calCursor = { y: t.y, m: t.m };
+    renderCalendar();
+  });
+  async function loadBlooms() {
+    blooms = [];
+    if (CLOUD) {
+      try { blooms = (await CLOUD.list('blooms')) || []; }
+      catch (e) { blooms = []; }
+    }
+    renderAnniversaries();
+    renderCalendar();
+  }
+  function openAnniversary() {
+    if (!annVeil) return;
+    annMsg.textContent = '';
+    annTitleInput.value = '';
+    var t = todayLocalYMD();
+    annDateInput.value = t.y + '-' + pad(t.m) + '-' + pad(t.d);
+    annWho.value = 'me';
+    annVeil.classList.add('on');
+    annVeil.setAttribute('aria-hidden', 'false');
+    setTimeout(function () { try { annTitleInput.focus(); } catch (e) {} }, 80);
+  }
+  function closeAnniversary() {
+    if (!annVeil) return;
+    annVeil.classList.remove('on');
+    annVeil.setAttribute('aria-hidden', 'true');
+  }
+  if (annSave) {
+    annSave.addEventListener('click', async function () {
+      if (annSave.disabled) return;
+      var title = (annTitleInput.value || '').trim();
+      var date = annDateInput.value;
+      if (!title) { annMsg.textContent = '先给它一个名字。'; return; }
+      if (!date) { annMsg.textContent = '选一个日期。'; return; }
+      if (!CLOUD) { annMsg.textContent = '云端暂时不可用。'; return; }
+      annSave.disabled = true;
+      annMsg.textContent = '正在保存到花期…';
+      try {
+        await CLOUD.add('blooms', { author: annWho.value === 'her' ? 'her' : 'me', title: title, date: date, note: null });
+        var p = parseBloomDate(date);
+        if (p) calCursor = { y: p.y, m: p.m };
+        await loadBlooms();
+        annMsg.textContent = '已保存';
+        setTimeout(closeAnniversary, 300);
+      } catch (e) {
+        annMsg.textContent = '保存失败：' + (e.message || e);
+      } finally {
+        annSave.disabled = false;
+      }
+    });
+  }
+  if (annVeil) {
+    annVeil.addEventListener('click', function (e) { if (e.target === annVeil) closeAnniversary(); });
+    var annOpeners = document.querySelectorAll('[data-open-ann]');
+    for (var ai = 0; ai < annOpeners.length; ai++) annOpeners[ai].addEventListener('click', openAnniversary);
+    var annClosers = document.querySelectorAll('[data-close-ann]');
+    for (var ac = 0; ac < annClosers.length; ac++) annClosers[ac].addEventListener('click', closeAnniversary);
   }
 
   /* =========================================================
@@ -997,6 +1301,7 @@
 
   document.addEventListener('keydown', function (e) {
     if (e.key !== 'Escape') return;
+    if (annVeil && annVeil.classList.contains('on')) { closeAnniversary(); return; }
     if (profileVeil.classList.contains('on')) { closeSettings(); return; }
     if ($('albumVeil').classList.contains('on')) { closeAlbum(); return; }
     if (open) setOpen(false);
@@ -1010,11 +1315,14 @@
   tick();
   setInterval(tick, 1000);
   updateDays();
-  setInterval(function () { updateDays(); updateBirthdays(false); }, 60000);
+  setInterval(function () { updateDays(); updateBirthdays(false); renderAnniversaries(); renderCalendar(); }, 60000);
   setInterval(fetchAllWeather, 900000);
   loadProfile();
   loadAlbum();
   loadMoments();
+  renderAnniversaries();
+  renderCalendar();
+  loadBlooms();
 })();
 </script>
 </body>
