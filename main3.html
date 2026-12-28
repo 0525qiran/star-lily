@@ -58,7 +58,7 @@
     border:1px solid rgba(255,214,160,.34);background:rgba(255,214,160,.10);color:rgba(255,238,212,.9)}
   .who-orb.l{border-color:rgba(188,212,255,.34);background:rgba(188,212,255,.10);color:rgba(226,238,255,.9)}
 
-  /* ---------- 首页三区：左列 / 中央时钟 / 右上固定 ---------- */
+  /* ---------- 首页三区：左列 / 顶部时钟 / 右上方固定 ---------- */
   #leftCol{
     position:fixed;left:clamp(46px, 6vw, 94px);top:calc(var(--sat) + 84px);z-index:11;
     width:clamp(250px, 28vw, 340px);max-height:calc(100vh - var(--sat) - var(--sab) - 100px);
@@ -69,23 +69,23 @@
   }
   #leftCol::-webkit-scrollbar{display:none}
   body.fn-open #leftCol{transform:translateX(52vw);opacity:0;filter:blur(16px);pointer-events:none}
-  #hangClock{position:fixed;left:50%;top:50%;z-index:12;width:clamp(270px, 30vw, 360px);
-    transform:translate(-50%,-50%);
+  #clockBanner{position:fixed;left:50%;top:calc(var(--sat) + 14px);z-index:14;width:clamp(280px, 26vw, 340px);
+    transform:translateX(-50%);padding:12px 16px 11px;
     transition:transform .62s cubic-bezier(.2,.75,.2,1),opacity .48s ease,filter .55s ease;
     will-change:transform,filter,opacity}
-  #hangClock::before{content:'';position:absolute;left:50%;bottom:100%;width:1px;height:50vh;pointer-events:none;
-    background:linear-gradient(180deg,rgba(255,214,160,0),rgba(255,214,160,.24) 55%,rgba(255,214,160,.5))}
-  #hangClock::after{content:'';position:absolute;left:50%;top:-3px;width:6px;height:6px;
-    transform:translateX(-50%) rotate(45deg);background:rgba(255,222,180,.8);
-    box-shadow:0 0 10px rgba(255,214,160,.55);pointer-events:none}
-  body.fn-open #hangClock{transform:translate(-50%,calc(-50% - 170px));opacity:0;filter:blur(14px);pointer-events:none}
+  body.fn-open #clockBanner{transform:translate(-50%,-150%);opacity:0;filter:blur(14px);pointer-events:none}
+  #clockBanner .clock-greet{display:none}
+  #clockBanner .clock-time{margin-top:8px}
+  #clockBanner .clock-time .hm{font-size:clamp(40px, 4.2vw, 52px)}
+  #clockBanner .clock-time .ss{font-size:clamp(14px, 1.6vw, 20px)}
+  #clockBanner .clock-date{margin-top:8px}
+  #clockBanner .bubble{margin-top:8px}
   .glass{
     background:linear-gradient(155deg, rgba(16,27,48,.66), rgba(5,9,18,.42));
     border:1px solid rgba(190,215,255,.17);border-radius:20px;
     -webkit-backdrop-filter:blur(18px) saturate(1.12);backdrop-filter:blur(18px) saturate(1.12);
     box-shadow:0 20px 50px rgba(0,0,0,.24), inset 0 1px 0 rgba(255,255,255,.08);
   }
-  .clock-card{padding:16px 19px 14px}
   .kicker{font-family:var(--serif);font-size:10px;letter-spacing:.3em;color:rgba(255,222,180,.62);text-transform:uppercase;display:flex;align-items:center;gap:9px}
   .kicker span{font-family:var(--zh);font-size:9px;letter-spacing:.2em;color:rgba(205,222,250,.42)}
   .kicker::after{content:'';height:1px;flex:1;background:linear-gradient(90deg,rgba(255,214,160,.3),transparent)}
@@ -291,13 +291,12 @@
 
   @media (max-width:979px){
     #homeLayer{position:fixed;left:46px;right:14px;top:calc(var(--sat) + 230px);bottom:calc(var(--sab) + 72px);z-index:10;
-      display:flex;flex-direction:column;gap:11px;padding-top:28px;padding-right:2px;
+      display:flex;flex-direction:column;gap:11px;padding-top:0;padding-right:2px;
       overflow-y:auto;overflow-x:hidden;scrollbar-width:none;pointer-events:auto}
     #homeLayer::-webkit-scrollbar{display:none}
-    #hangClock{position:relative;left:auto;top:auto;width:100%;transform:none;flex:0 0 auto;pointer-events:auto}
-    #hangClock::before{height:28px}
+    #clockBanner{position:relative;left:auto;top:auto;width:100%;transform:none;flex:0 0 auto;pointer-events:auto}
     #leftCol{position:static;width:auto;max-height:none;overflow:visible;padding-right:0;gap:11px;flex:0 0 auto}
-    body.fn-open #hangClock{transform:translateY(-140px)}
+    body.fn-open #clockBanner{transform:translateY(-120px)}
     body.fn-open #leftCol{transform:translateX(40px)}
     body.fn-open #homeLayer{pointer-events:none}
     #rightDock{right:10px;top:calc(var(--sat) + 10px);width:clamp(198px, 52vw, 214px);gap:8px}
@@ -309,12 +308,10 @@
   }
   @media (max-width:520px){
     #homeLayer{top:calc(var(--sat) + 214px)}
-    .clock-card{padding:12px 15px 11px}
-    .clock-time{margin-top:8px}
-    .clock-time .hm{font-size:clamp(42px, 12.8vw, 58px)}
-    .clock-date{font-size:10px;margin-top:9px}
-    .clock-greet{display:none}
-    .bubble{margin-top:9px;padding:7px 9px}
+    #clockBanner{padding:12px 15px 11px}
+    #clockBanner .clock-time .hm{font-size:clamp(40px, 11.5vw, 50px)}
+    #clockBanner .clock-time .ss{font-size:14px}
+    #clockBanner .clock-date{font-size:10px}
     .album-card{padding:11px 11px 10px}
     .album-frame{aspect-ratio:16/9}
     .album-note{display:none}
@@ -359,7 +356,7 @@
   }
   @media (prefers-reduced-motion:reduce){
     #sky,#fg{animation:none}
-    #leftCol,#hangClock,#funcPanel,#fnToggle svg,.bubble-text{transition:none}
+    #leftCol,#clockBanner,#funcPanel,#fnToggle svg,.bubble-text{transition:none}
   }
 </style>
 </head>
@@ -374,7 +371,7 @@
 <div class="brand-fixed">STARLILY<small>星轨下的风雨兰</small></div>
 
 <div id="homeLayer" aria-label="此刻、相册与重要日子">
-  <div class="glass clock-card" id="hangClock" aria-label="此刻">
+  <div class="glass" id="clockBanner" aria-label="此刻">
     <div class="kicker">此刻 <span>RIGHT NOW</span></div>
     <div class="clock-time"><span class="hm" id="hm">--:--</span><span class="ss" id="ss">:--</span></div>
     <div class="clock-date"><span id="date">--月--日</span><span class="sep"></span><span id="week">星期</span></div>
