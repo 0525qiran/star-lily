@@ -110,6 +110,17 @@
     .top{gap:9px;padding-left:12px;padding-right:12px}
     .who button{padding:7px 9px}
   }
+
+  /* 折叠录入区：先看内容，想写了再展开 */
+  .compose-toggle{display:flex;width:100%;align-items:center;justify-content:center;
+    margin:0 0 14px;padding:13px 16px;border-radius:16px;
+    border:1px dashed rgba(190,215,255,.22);
+    background:rgba(8,12,24,.22);color:rgba(225,236,255,.68);
+    font:12px/1 inherit;letter-spacing:.18em;font-family:var(--zh);cursor:pointer;
+    transition:background .2s ease,border-color .2s ease,color .2s ease}
+  .compose-toggle:active{background:rgba(190,215,255,.12);border-color:rgba(255,214,160,.34)}
+  .compose-toggle.open{border-style:solid;color:rgba(255,235,208,.8);border-color:rgba(255,214,160,.3)}
+  #composer.collapsed{display:none}
 </style>
 </head>
 <body>
@@ -124,6 +135,10 @@
 </header>
 
 <main>
+  <button class="compose-toggle" id="composeToggle" type="button" aria-expanded="false">
+    <span class="ct-title">＋ 写一点</span>
+  </button>
+
   <section id="composer" class="glass composer" aria-label="添加"></section>
   <div id="hint" class="hint"></div>
   <section id="list" class="list" aria-label="内容"></section>
@@ -154,6 +169,8 @@
   var subEl = document.getElementById('sub');
   var overlineEl = document.getElementById('overline');
   var composerEl = document.getElementById('composer');
+  var composeToggle = document.getElementById('composeToggle');
+  var COMPOSE_LABELS = { bag: '＋ 放一点东西', letter: '＋ 写一封信', mood: '＋ 记一条今天', bloom: '＋ 记一个日子' };
   var listEl = document.getElementById('list');
   var hintEl = document.getElementById('hint');
   var whoEl = document.getElementById('who');
@@ -334,6 +351,23 @@
     } catch (e) { setHint('删除失败：' + e.message, true); }
   }
 
+  function setComposerOpen(open) {
+    if (!composerEl || !composeToggle) return;
+    composerEl.classList.toggle('collapsed', !open);
+    composeToggle.classList.toggle('open', !!open);
+    composeToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+    var title = composeToggle.querySelector('.ct-title');
+    if (title) title.textContent = open ? '收起' : (COMPOSE_LABELS[section] || '＋ 写一点');
+  }
+  composeToggle.addEventListener('click', function () {
+    var open = composerEl.classList.contains('collapsed');
+    setComposerOpen(open);
+    if (open) {
+      var first = composerEl.querySelector('input,textarea,button,select');
+      if (first) setTimeout(function () { first.focus(); }, 60);
+    }
+  });
+
   async function load() {
     setHint('');
     try {
@@ -349,6 +383,7 @@
         state.photos = (pair[1] || []).filter(function (p) { return p.section === 'bag'; });
       }
       renderList();
+      setComposerOpen(false);
     } catch (e) {
       listEl.textContent = '';
       var msg = String(e.message || e);
@@ -526,6 +561,7 @@
 
   setWho(state.who);
   buildComposer();
+  setComposerOpen(false);
   setWho(state.who);
   load();
 })();
