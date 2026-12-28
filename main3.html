@@ -23,7 +23,7 @@
   html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#04070e;color:var(--ink);font-family:var(--zh)}
   body{position:fixed;inset:0;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 
-  /* ---------- 固定场景 ---------- */
+  /* ---------- 固定背景 ---------- */
   #stage{position:fixed;inset:0;overflow:hidden;background:#04070e;z-index:0}
   #sky{position:absolute;left:50%;top:50%;width:150vmax;height:150vmax;object-fit:cover;
     transform:translate(-50%,-50%) rotate(0deg);transform-origin:50% 50%;
@@ -45,115 +45,134 @@
     background:
       radial-gradient(ellipse 120% 95% at 55% 50%, rgba(3,4,10,0) 42%, rgba(3,4,10,.40) 80%, rgba(3,4,10,.72) 100%),
       linear-gradient(90deg, rgba(3,4,10,.62) 0%, rgba(3,4,10,.18) 24%, rgba(3,4,10,0) 42%),
-      linear-gradient(180deg, rgba(3,4,10,.28) 0%, rgba(3,4,10,0) 24%, rgba(3,4,10,.62) 100%)}
+      linear-gradient(180deg, rgba(3,4,10,.22) 0%, rgba(3,4,10,0) 22%, rgba(3,4,10,.62) 100%)}
 
-  /* ---------- 固定品牌 ---------- */
   .brand-fixed{position:fixed;left:22px;top:calc(var(--sat) + 18px);z-index:25;pointer-events:none;
     font-family:var(--serif);font-size:12px;letter-spacing:.38em;color:rgba(255,226,190,.72)}
   .brand-fixed small{display:block;margin-top:5px;font-family:var(--zh);font-size:9px;letter-spacing:.28em;color:rgba(205,222,250,.44)}
 
-  /* ---------- 三屏滚动 ---------- */
-  #pager{position:relative;z-index:5;width:100%;height:100dvh;overflow-y:auto;scroll-snap-type:y mandatory;scroll-behavior:smooth;scrollbar-width:none;-ms-overflow-style:none}
-  #pager::-webkit-scrollbar{display:none}
-  .pg{position:relative;height:100dvh;min-height:100dvh;scroll-snap-align:start;scroll-snap-stop:always;
-    display:flex;align-items:center;justify-content:center;padding:calc(var(--sat) + 70px) 24px calc(var(--sab) + 60px)}
-  .pg-in{width:min(100%,820px)}
-  .kicker{font-family:var(--serif);font-size:11px;letter-spacing:.32em;color:rgba(255,222,180,.62);text-transform:uppercase;display:flex;align-items:center;gap:12px}
-  .kicker::after{content:'';height:1px;width:64px;background:linear-gradient(90deg,rgba(255,214,160,.4),transparent)}
-  .kicker span{font-family:var(--zh);font-size:10px;letter-spacing:.22em;color:rgba(205,222,250,.4)}
-  .pg h2{margin:14px 0 0;font-family:var(--zh);font-weight:400;font-size:clamp(24px,4.4vw,42px);letter-spacing:.1em;color:rgba(242,247,255,.94);line-height:1.4}
+  /* ---------- 左侧组件列 ---------- */
+  #homeWidgets{
+    position:fixed;left:clamp(46px, 6vw, 94px);top:50%;z-index:10;
+    width:min(32vw, 340px);transform:translateY(-50%);
+    display:flex;flex-direction:column;gap:14px;
+    transition:transform .62s cubic-bezier(.2,.75,.2,1),opacity .48s ease,filter .55s ease;
+    will-change:transform,filter,opacity;
+  }
+  body.fn-open #homeWidgets{transform:translateX(52vw) translateY(-50%);opacity:0;filter:blur(16px);pointer-events:none}
+  .glass{
+    background:linear-gradient(155deg, rgba(16,27,48,.66), rgba(5,9,18,.42));
+    border:1px solid rgba(190,215,255,.17);border-radius:20px;
+    -webkit-backdrop-filter:blur(18px) saturate(1.12);backdrop-filter:blur(18px) saturate(1.12);
+    box-shadow:0 20px 50px rgba(0,0,0,.24), inset 0 1px 0 rgba(255,255,255,.08);
+  }
+  .clock-card{padding:18px 20px 16px}
+  .kicker{font-family:var(--serif);font-size:10px;letter-spacing:.3em;color:rgba(255,222,180,.62);text-transform:uppercase;display:flex;align-items:center;gap:9px}
+  .kicker span{font-family:var(--zh);font-size:9px;letter-spacing:.2em;color:rgba(205,222,250,.42)}
+  .kicker::after{content:'';height:1px;flex:1;background:linear-gradient(90deg,rgba(255,214,160,.3),transparent)}
+  .clock-time{margin-top:10px;display:flex;align-items:baseline;gap:7px;font-family:var(--serif);font-weight:400;line-height:.9;color:rgba(244,249,255,.97);text-shadow:0 0 40px rgba(160,190,255,.18)}
+  .clock-time .hm{font-size:clamp(44px,5.6vw,68px);letter-spacing:.01em}
+  .clock-time .ss{font-size:clamp(17px,2vw,23px);color:rgba(225,236,255,.56)}
+  .clock-date{margin-top:12px;display:flex;align-items:center;gap:9px;font-size:11px;letter-spacing:.16em;color:rgba(225,236,255,.66)}
+  .clock-date .sep{width:16px;height:1px;background:rgba(255,214,160,.4)}
+  .clock-greet{margin:13px 0 0;font-size:13px;line-height:1.8;letter-spacing:.08em;color:rgba(255,232,198,.82)}
 
-  /* ---------- 第一屏：此刻 ---------- */
-  .time-in{text-align:left;max-width:760px}
-  .big-time{margin:16px 0 0;display:flex;align-items:baseline;gap:10px;font-family:var(--serif);font-weight:400;line-height:.86;color:rgba(243,248,255,.97);text-shadow:0 0 60px rgba(160,190,255,.2)}
-  .big-time .hm{font-size:clamp(82px,17vw,168px);letter-spacing:.01em}
-  .big-time .ss{font-size:clamp(25px,5vw,48px);color:rgba(225,236,255,.58);letter-spacing:.04em}
-  .today{margin-top:20px;display:flex;align-items:center;gap:12px;font-family:var(--zh);font-size:14px;letter-spacing:.18em;color:rgba(225,236,255,.7)}
-  .today .sep{width:22px;height:1px;background:rgba(255,214,160,.42)}
-  .greet{margin:22px 0 0;font-family:var(--zh);font-size:clamp(17px,2.5vw,22px);letter-spacing:.14em;color:rgba(255,230,195,.8)}
-  .whisper{margin:10px 0 0;font-family:var(--zh);font-size:12px;letter-spacing:.12em;color:rgba(205,222,250,.46)}
-  .time-line{margin-top:34px;width:min(72vw,360px);height:1px;background:linear-gradient(90deg,rgba(255,214,160,.5),rgba(190,215,255,.08),transparent)}
+  /* ---------- 相册轮播 ---------- */
+  .album-card{padding:14px 14px 13px}
+  .album-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:10px}
+  .album-head .title{font-size:12px;letter-spacing:.2em;color:rgba(255,236,206,.82)}
+  .album-head .count{font-family:var(--serif);font-size:11px;letter-spacing:.1em;color:rgba(205,222,250,.42)}
+  .album-frame{position:relative;overflow:hidden;border-radius:13px;border:1px solid rgba(190,215,255,.14);background:rgba(4,8,16,.4);aspect-ratio:16/11;cursor:pointer}
+  .album-frame img{display:block;width:100%;height:100%;object-fit:cover;transition:opacity .5s ease;background:#081220}
+  .album-frame img.swap{opacity:0}
+  .album-frame .empty{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:8px;text-align:center;padding:16px;color:rgba(215,229,252,.48);font-size:11px;line-height:1.8;letter-spacing:.08em;background:linear-gradient(155deg,rgba(15,25,45,.55),rgba(4,8,16,.5))}
+  .album-frame .empty b{font-weight:400;font-family:var(--serif);font-size:25px;color:rgba(255,222,180,.55)}
+  .album-cap{margin-top:9px;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:18px}
+  .album-cap .txt{font-size:11px;letter-spacing:.08em;color:rgba(220,233,255,.6);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .album-dots{display:flex;gap:5px;flex:0 0 auto}
+  .album-dots i{display:block;width:5px;height:5px;border-radius:50%;background:rgba(205,222,250,.25);transition:background .25s ease,width .25s ease}
+  .album-dots i.on{width:14px;border-radius:4px;background:rgba(255,222,180,.82)}
+  .album-note{margin:8px 0 0;font-size:10px;line-height:1.7;letter-spacing:.05em;color:rgba(205,222,250,.38)}
 
-  /* ---------- 第二屏：相册 ---------- */
-  .album-in{width:min(100%,840px)}
-  .album-stack{display:flex;align-items:flex-end;justify-content:center;gap:clamp(8px,2vw,20px);margin-top:26px;min-height:38vh}
-  .album-card{position:relative;flex:0 0 auto;width:clamp(106px,25vw,210px);padding:8px 8px 22px;background:#e8e1d1;color:#4b4135;border:0;border-radius:3px;cursor:pointer;
-    box-shadow:0 20px 38px rgba(0,0,0,.38);transition:transform .35s ease,box-shadow .35s ease;transform-origin:50% 100%}
-  .album-card:nth-child(1){transform:rotate(-5deg)}
-  .album-card:nth-child(2){transform:translateY(-12px) rotate(1deg)}
-  .album-card:nth-child(3){transform:rotate(5deg)}
-  .album-card:hover{transform:translateY(-8px) rotate(0deg);box-shadow:0 26px 48px rgba(0,0,0,.5)}
-  .album-card img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover;background:#0a1220}
-  .album-card span{display:block;margin-top:10px;font-family:var(--zh);font-size:11px;letter-spacing:.16em;text-align:center}
-  .album-note{margin:22px 0 0;font-family:var(--zh);font-size:11px;line-height:1.9;letter-spacing:.08em;color:rgba(215,229,252,.52)}
-  .to-memory{display:inline-flex;align-items:center;gap:10px;margin-top:12px;color:rgba(255,224,175,.8);font-family:var(--zh);font-size:12px;letter-spacing:.12em;text-decoration:none}
-  .to-memory span{font-family:var(--serif);font-size:17px}
+  /* ---------- 左侧纯图标箭头 ---------- */
+  #fnToggle{position:fixed;left:12px;top:50%;transform:translateY(-50%);z-index:80;
+    width:28px;height:58px;padding:0;border:0;background:transparent;color:rgba(255,235,208,.62);
+    display:flex;align-items:center;justify-content:center;cursor:pointer;
+    transition:color .25s ease,transform .25s ease;filter:drop-shadow(0 2px 8px rgba(0,0,0,.45))}
+  #fnToggle:hover{color:rgba(255,246,230,.96)}
+  #fnToggle:active{transform:translateY(-50%) scale(.9)}
+  #fnToggle svg{width:19px;height:32px;display:block;transition:transform .35s ease}
+  body.fn-open #fnToggle svg{transform:rotate(180deg)}
 
-  /* ---------- 第三屏：功能区 ---------- */
-  .func-in{width:min(100%,780px)}
-  .func-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:25px}
-  .func{position:relative;display:flex;flex-direction:column;justify-content:space-between;min-height:clamp(112px,16vh,146px);padding:18px 18px 15px;border-radius:18px;text-decoration:none;color:inherit;
-    background:linear-gradient(155deg,rgba(19,30,52,.7),rgba(5,9,18,.48));border:1px solid rgba(190,215,255,.18);
-    -webkit-backdrop-filter:blur(18px) saturate(1.1);backdrop-filter:blur(18px) saturate(1.1);
-    box-shadow:0 18px 42px rgba(0,0,0,.22);transition:transform .28s ease,background .28s ease,border-color .28s ease}
-  .func:hover{transform:translateY(-4px);background:linear-gradient(155deg,rgba(31,48,78,.78),rgba(8,13,25,.56));border-color:rgba(255,214,160,.34)}
-  .func .no{position:absolute;right:15px;top:14px;font-family:var(--serif);font-size:12px;letter-spacing:.08em;color:rgba(255,214,160,.42)}
-  .func .en{font-family:var(--serif);font-size:9px;letter-spacing:.24em;color:rgba(205,222,250,.44);text-transform:uppercase}
-  .func b{display:block;margin-top:6px;font-family:var(--zh);font-weight:400;font-size:23px;letter-spacing:.2em;color:rgba(242,247,255,.94)}
-  .func small{margin-top:8px;font-family:var(--zh);font-size:11px;letter-spacing:.08em;color:rgba(205,222,250,.52)}
-  .func .arr{margin-top:10px;font-family:var(--serif);font-size:16px;color:rgba(255,214,160,.62);align-self:flex-end}
-  .func.wide{grid-column:1/-1;min-height:clamp(92px,13vh,118px);flex-direction:row;align-items:center;gap:16px}
-  .func.wide .txt{display:flex;flex-direction:column}
-  .func.wide .arr{margin:0 0 0 auto;align-self:center}
-
-  /* ---------- 圆点 / 提示 ---------- */
-  #dots{position:fixed;right:16px;top:calc(var(--sat) + 78px);z-index:30;display:flex;flex-direction:column;gap:10px}
-  #dots button{width:24px;height:24px;padding:0;border:0;background:transparent;display:flex;align-items:center;justify-content:center;cursor:pointer}
-  #dots button::before{content:'';width:5px;height:5px;border-radius:50%;background:rgba(205,222,250,.28);transition:width .25s ease,height .25s ease,background .25s ease,box-shadow .25s ease}
-  #dots button.on::before{width:7px;height:7px;background:rgba(255,222,180,.9);box-shadow:0 0 12px rgba(255,214,160,.6)}
-  #swipeHint{position:fixed;left:50%;bottom:calc(var(--sab) + 18px);transform:translateX(-50%);z-index:28;pointer-events:none;
-    font-family:var(--zh);font-size:10px;letter-spacing:.24em;color:rgba(225,236,255,.42);white-space:nowrap;transition:opacity .35s ease}
-  #swipeHint.hide{opacity:0}
+  /* ---------- 功能区侧栏 ---------- */
+  #funcPanel{position:fixed;left:clamp(38px, 4vw, 58px);top:50%;z-index:60;
+    width:min(48vw, 560px);max-height:84vh;overflow-y:auto;
+    transform:translate(-26px,-50%);opacity:0;pointer-events:none;
+    transition:transform .62s cubic-bezier(.2,.75,.2,1),opacity .42s ease;
+    padding:22px 20px 18px;border-radius:24px;
+    background:linear-gradient(155deg, rgba(15,25,45,.76), rgba(5,9,18,.52));
+    border:1px solid rgba(190,215,255,.18);
+    -webkit-backdrop-filter:blur(22px) saturate(1.12);backdrop-filter:blur(22px) saturate(1.12);
+    box-shadow:0 28px 70px rgba(0,0,0,.42), inset 0 1px 0 rgba(255,255,255,.1);
+  }
+  body.fn-open #funcPanel{transform:translate(0,-50%);opacity:1;pointer-events:auto}
+  .panel-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding-bottom:10px;margin-bottom:12px;border-bottom:1px solid rgba(255,214,160,.14)}
+  .panel-brand{font-family:var(--serif);font-size:10px;letter-spacing:.34em;color:rgba(255,222,180,.65)}
+  .panel-sub{font-size:9px;letter-spacing:.16em;color:rgba(205,222,250,.42)}
+  .tiles{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+  .tile{display:flex;flex-direction:column;justify-content:space-between;min-height:115px;padding:14px 14px 12px;text-decoration:none;color:inherit;
+    border-radius:15px;border:1px solid rgba(190,215,255,.14);
+    background:linear-gradient(155deg,rgba(19,30,52,.56),rgba(5,9,18,.32));
+    transition:background .25s ease,border-color .25s ease,transform .25s ease}
+  .tile:hover{background:rgba(190,215,255,.10);border-color:rgba(255,214,160,.32);transform:translateY(-2px)}
+  .tile .no{font-family:var(--serif);font-size:10px;letter-spacing:.12em;color:rgba(255,214,160,.42)}
+  .tile .en{font-family:var(--serif);font-size:8px;letter-spacing:.24em;color:rgba(205,222,250,.38);text-transform:uppercase}
+  .tile .nm{margin-top:5px;font-size:20px;letter-spacing:.18em;color:rgba(242,247,255,.94)}
+  .tile .ds{margin-top:6px;font-size:10px;letter-spacing:.06em;color:rgba(205,222,250,.48)}
+  .tile .arrow{align-self:flex-end;margin-top:7px;font-family:var(--serif);font-size:15px;color:rgba(255,214,160,.55)}
+  .tile.wide{grid-column:1/-1;min-height:80px;flex-direction:row;align-items:center;gap:12px}
+  .tile.wide .txt{display:flex;flex-direction:column}
+  .tile.wide .arrow{margin:0 0 0 auto;align-self:center}
+  .panel-foot{margin:12px 0 0;font-size:10px;letter-spacing:.08em;line-height:1.7;color:rgba(205,222,250,.38)}
 
   /* ---------- 相册查看层 ---------- */
   #albumVeil{position:fixed;inset:0;z-index:750;display:flex;align-items:center;justify-content:center;padding:22px;background:rgba(2,5,12,.92);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);opacity:0;pointer-events:none;transition:opacity .25s ease}
   #albumVeil.on{opacity:1;pointer-events:auto}
   #albumVeil .card{position:relative;max-width:min(90vw,440px);text-align:center}
   #albumVeil img{display:block;max-width:100%;max-height:70vh;width:auto;height:auto;margin:0 auto;border-radius:6px;box-shadow:0 20px 60px rgba(0,0,0,.6);background:#0a1220}
-  #albumVeil .note{margin-top:14px;font-family:var(--zh);font-size:11px;line-height:1.8;letter-spacing:.06em;color:rgba(220,233,255,.55)}
+  #albumVeil .note{margin-top:14px;font-size:11px;line-height:1.8;letter-spacing:.06em;color:rgba(220,233,255,.55)}
   #albumVeil .x{position:absolute;right:-8px;top:-14px;width:34px;height:34px;border-radius:50%;border:1px solid rgba(210,225,255,.25);background:rgba(10,14,24,.78);color:rgba(240,247,255,.82);font-size:20px;line-height:1;cursor:pointer}
 
-  @media (max-width:420px){
+  @media (max-width:520px){
     .brand-fixed{left:14px;top:calc(var(--sat) + 12px);font-size:10px}
     .brand-fixed small{font-size:8px}
-    .pg{padding-left:18px;padding-right:18px}
-    .time-in .big-time{gap:6px}
-    .today{font-size:12px;gap:8px;margin-top:14px}
-    .greet{margin-top:18px}
-    .time-line{margin-top:26px}
-    .album-stack{gap:7px;min-height:31vh;margin-top:18px}
-    .album-card{width:clamp(88px,27vw,120px);padding:6px 6px 17px}
-    .album-card span{font-size:9px;margin-top:7px}
-    .func-grid{gap:9px;margin-top:18px}
-    .func{padding:14px 13px 12px;border-radius:15px;min-height:118px}
-    .func b{font-size:20px}
-    .func small{font-size:10px}
-    .func.wide{min-height:86px}
-    #dots{right:8px;top:calc(var(--sat) + 64px);gap:5px}
-    #dots button{width:20px;height:20px}
-    #swipeHint{font-size:9px;letter-spacing:.16em}
+    #homeWidgets{left:46px;right:14px;width:auto;gap:11px}
+    .clock-card{padding:14px 16px 13px}
+    .clock-time{margin-top:8px}
+    .clock-time .hm{font-size:clamp(42px,13vw,58px)}
+    .clock-greet{font-size:12px;margin-top:9px}
+    .clock-date{font-size:10px;margin-top:9px}
+    .album-card{padding:11px 11px 10px}
+    .album-frame{aspect-ratio:16/10}
+    .album-note{font-size:9px}
+    #fnToggle{left:7px;width:24px}
+    #funcPanel{left:36px;right:10px;width:auto;padding:16px 14px 14px;max-height:86vh;border-radius:20px}
+    .tiles{gap:8px}
+    .tile{min-height:104px;padding:11px 11px 10px}
+    .tile .nm{font-size:18px}
+    .tile .ds{font-size:9px}
+    .tile.wide{min-height:72px}
+    .panel-foot{font-size:9px}
   }
-  @media (max-height:620px){
-    .pg{padding-top:calc(var(--sat) + 48px);padding-bottom:calc(var(--sab) + 42px)}
-    .big-time .hm{font-size:clamp(68px,15vw,120px)}
-    .func{min-height:94px;padding-top:12px;padding-bottom:10px}
-    .func b{font-size:19px}
-    .func small{display:none}
-    .album-stack{min-height:27vh;margin-top:14px}
+  @media (max-height:680px){
+    .clock-card{padding-top:12px;padding-bottom:11px}
+    .clock-greet{margin-top:7px}
+    .album-note{display:none}
+    .album-frame{aspect-ratio:16/9}
   }
   @media (prefers-reduced-motion:reduce){
     #sky,#fg{animation:none}
-    #pager{scroll-behavior:auto}
+    #homeWidgets,#funcPanel,#fnToggle svg{transition:none}
   }
 </style>
 </head>
@@ -165,66 +184,54 @@
   <img id="fg" src="assets/fg-alpha.webp" alt="">
   <div id="veil"></div>
 </div>
-
 <div class="brand-fixed">STARLILY<small>星轨下的风雨兰</small></div>
 
-<main id="pager" aria-label="风雨兰主页">
-  <section class="pg" id="pgTime" aria-label="此刻">
-    <div class="pg-in time-in">
-      <div class="kicker">此刻 <span>RIGHT NOW</span></div>
-      <div class="big-time"><span class="hm" id="hm">--:--</span><span class="ss" id="ss">:--</span></div>
-      <div class="today"><span id="date">--月--日</span><span class="sep"></span><span id="week">星期</span></div>
-      <p class="greet" id="greet">你好。</p>
-      <p class="whisper">星轨在慢慢转。你也在。</p>
-      <div class="time-line"></div>
-    </div>
-  </section>
+<button id="fnToggle" type="button" aria-label="展开功能区" aria-expanded="false">
+  <svg viewBox="0 0 20 32" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5l10 11L5 27"></path></svg>
+</button>
 
-  <section class="pg" id="pgAlbum" aria-label="记忆相册">
-    <div class="pg-in album-in">
-      <div class="kicker">记忆相册 <span>MEMORY</span></div>
-      <h2>把日子，留成照片。</h2>
-      <div class="album-stack" id="albumStack" aria-label="相册"></div>
-      <p class="album-note" id="albumNote">相册还在等照片。把照片放进 photos/01.jpg–05.jpg，它们会出现在这里。</p>
-      <a class="to-memory" href="index.html"><span>✦</span> 去星河里走走</a>
-    </div>
-  </section>
+<section id="homeWidgets" aria-label="此刻与相册">
+  <div class="glass clock-card">
+    <div class="kicker">此刻 <span>RIGHT NOW</span></div>
+    <div class="clock-time"><span class="hm" id="hm">--:--</span><span class="ss" id="ss">:--</span></div>
+    <div class="clock-date"><span id="date">--月--日</span><span class="sep"></span><span id="week">星期</span></div>
+    <p class="clock-greet" id="greet">你好。</p>
+  </div>
 
-  <section class="pg" id="pgFunc" aria-label="功能区">
-    <div class="pg-in func-in">
-      <div class="kicker">去哪儿 <span>ROOMS</span></div>
-      <h2>挑一个地方，慢慢待着。</h2>
-      <div class="func-grid">
-        <a class="func" href="subpage.html?s=bag"><span class="no">I</span><span class="en">Bag</span><b>行囊</b><small>链接 · 图文 · 照片</small><span class="arr">›</span></a>
-        <a class="func" href="subpage.html?s=letter"><span class="no">II</span><span class="en">Letters</span><b>信纸</b><small>我的 · 她的</small><span class="arr">›</span></a>
-        <a class="func" href="subpage.html?s=mood"><span class="no">III</span><span class="en">Moment</span><b>动态</b><small>今天</small><span class="arr">›</span></a>
-        <a class="func" href="subpage.html?s=bloom"><span class="no">IV</span><span class="en">Blooms</span><b>花期</b><small>纪念日 · 约定</small><span class="arr">›</span></a>
-        <a class="func wide" href="index.html"><span class="no">V</span><span class="en">Memory</span><span class="txt"><b>记忆</b><small>星河</small></span><span class="arr">›</span></a>
-      </div>
+  <div class="glass album-card">
+    <div class="album-head"><span class="title">记忆相册</span><span class="count" id="albumCount">MEMORY</span></div>
+    <div class="album-frame" id="albumFrame" role="button" tabindex="0" aria-label="打开相册">
+      <img id="albumImg" alt="">
+      <div class="empty" id="albumEmpty" style="display:none"><b>✦</b><span>相册还空着<br>在「行囊」里标记一张照片吧</span></div>
     </div>
-  </section>
-</main>
+    <div class="album-cap"><span class="txt" id="albumTxt">还没有放进相册的照片</span><span class="album-dots" id="albumDots"></span></div>
+    <p class="album-note">在「行囊」的照片上点「放入首页」，就会出现在这里。</p>
+  </div>
+</section>
 
-<nav id="dots" aria-label="页面切换">
-  <button type="button" data-i="0" aria-label="此刻"></button>
-  <button type="button" data-i="1" aria-label="相册"></button>
-  <button type="button" data-i="2" aria-label="功能区"></button>
-</nav>
-<div id="swipeHint">向下滑动 · 继续</div>
+<aside id="funcPanel" aria-label="功能区" aria-hidden="true">
+  <div class="panel-head"><div class="panel-brand">STARLILY</div><div class="panel-sub">星轨下的风雨兰</div></div>
+  <nav class="tiles" aria-label="功能区入口">
+    <a class="tile" href="subpage.html?s=bag"><span class="no">I</span><span class="en">Bag</span><span class="nm">行囊</span><span class="ds">链接 · 图文 · 照片</span><span class="arrow">›</span></a>
+    <a class="tile" href="subpage.html?s=letter"><span class="no">II</span><span class="en">Letters</span><span class="nm">信纸</span><span class="ds">我的 · 她的</span><span class="arrow">›</span></a>
+    <a class="tile" href="subpage.html?s=mood"><span class="no">III</span><span class="en">Moment</span><span class="nm">动态</span><span class="ds">今天</span><span class="arrow">›</span></a>
+    <a class="tile" href="subpage.html?s=bloom"><span class="no">IV</span><span class="en">Blooms</span><span class="nm">花期</span><span class="ds">纪念日 · 约定</span><span class="arrow">›</span></a>
+    <a class="tile wide" href="index.html"><span class="no">V</span><span class="en">Memory</span><span class="txt"><span class="nm">记忆</span><span class="ds">星河</span></span><span class="arrow">›</span></a>
+  </nav>
+  <p class="panel-foot">轻触左侧箭头，回到此刻。</p>
+</aside>
 
 <div id="albumVeil" aria-hidden="true"><div class="card"><button class="x" type="button" aria-label="关闭相册">×</button><img alt=""><div class="note"></div></div></div>
 
+<script src="cloud2.js"></script>
 <script src="fullscreen.js"></script>
 <script>
 (function () {
   'use strict';
 
-  /* ---------- 此刻 ---------- */
-  var hm = document.getElementById('hm');
-  var ss = document.getElementById('ss');
-  var dateEl = document.getElementById('date');
-  var weekEl = document.getElementById('week');
-  var greetEl = document.getElementById('greet');
+  /* ---------- 时钟 ---------- */
+  var hm = document.getElementById('hm'), ss = document.getElementById('ss');
+  var dateEl = document.getElementById('date'), weekEl = document.getElementById('week'), greetEl = document.getElementById('greet');
   var WEEK = ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'];
   function pad(n) { return String(n).padStart(2, '0'); }
   function tick() {
@@ -236,122 +243,120 @@
     var h = d.getHours();
     greetEl.textContent = h < 5 ? '夜深了，还好吗？' : h < 11 ? '早安，今天也慢慢来。' : h < 14 ? '午安，记得好好吃饭。' : h < 18 ? '下午好，光正落在窗边。' : '晚上好，欢迎回到这里。';
   }
-  tick();
-  setInterval(tick, 1000);
+  tick(); setInterval(tick, 1000);
 
-  /* ---------- 相册 ---------- */
-  var stack = document.getElementById('albumStack');
-  var albumNote = document.getElementById('albumNote');
+  /* ---------- 功能区展开 ---------- */
+  var toggle = document.getElementById('fnToggle');
+  var panel = document.getElementById('funcPanel');
+  var open = false;
+  function setOpen(next) {
+    open = !!next;
+    document.body.classList.toggle('fn-open', open);
+    toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+    toggle.setAttribute('aria-label', open ? '收起功能区' : '展开功能区');
+    panel.setAttribute('aria-hidden', open ? 'false' : 'true');
+  }
+  toggle.addEventListener('click', function (e) { e.stopPropagation(); setOpen(!open); });
+
+  /* ---------- 相册轮播 ---------- */
+  var CLOUD = window.CLOUD2;
+  var imgEl = document.getElementById('albumImg');
+  var emptyEl = document.getElementById('albumEmpty');
+  var txtEl = document.getElementById('albumTxt');
+  var countEl = document.getElementById('albumCount');
+  var dotsEl = document.getElementById('albumDots');
+  var frame = document.getElementById('albumFrame');
+  var photos = [];
+  var current = 0;
+  var timer = null;
   var fallback = [
     { src: 'assets/sky-bg.jpg', cap: '星 河' },
     { src: 'assets/horizon-glow.jpg', cap: '风 雨' },
     { src: 'assets/fg-alpha.webp', cap: '花 期' }
   ];
-  var photos = fallback.slice();
-  var realCount = 0;
-  function renderStack() {
-    stack.innerHTML = '';
-    photos.forEach(function (p, i) {
-      var b = document.createElement('button');
-      b.type = 'button';
-      b.className = 'album-card';
-      b.setAttribute('aria-label', '查看照片：' + p.cap);
-      var img = document.createElement('img');
-      img.alt = p.cap;
-      img.src = p.src;
-      img.onerror = function () { img.style.opacity = '.25'; };
-      var cap = document.createElement('span');
-      cap.textContent = p.cap;
-      b.appendChild(img); b.appendChild(cap);
-      b.addEventListener('click', function () { openAlbum(i); });
-      stack.appendChild(b);
-    });
-    albumNote.textContent = realCount
-      ? '记忆相册 · 点一张照片，放大看。'
-      : '相册还在等照片。把照片放进 photos/01.jpg–05.jpg，它们会出现在这里。';
+  var isFallback = false;
+
+  function renderDots() {
+    dotsEl.innerHTML = '';
+    for (var i = 0; i < photos.length; i++) {
+      var d = document.createElement('i');
+      if (i === current) d.className = 'on';
+      dotsEl.appendChild(d);
+    }
   }
-  function probe(i) {
-    if (i >= 3) return;
-    var src = 'photos/' + pad(i + 1) + '.jpg';
-    var probeImg = new Image();
-    probeImg.onload = function () {
-      photos[i] = { src: src, cap: ['一', '二', '三'][i] + ' 张' };
-      realCount++;
-      renderStack();
-    };
-    probeImg.onerror = function () { probe(i + 1); };
-    probeImg.src = src;
+  function showPhoto(i, animate) {
+    if (!photos.length) return;
+    current = (i + photos.length) % photos.length;
+    var p = photos[current];
+    txtEl.textContent = p.cap || '记忆';
+    countEl.textContent = isFallback ? 'MEMORY' : (pad(current + 1) + ' / ' + pad(photos.length));
+    renderDots();
+    if (!animate) { imgEl.src = p.src; return; }
+    imgEl.classList.add('swap');
+    setTimeout(function () { imgEl.src = p.src; imgEl.classList.remove('swap'); }, 280);
   }
-  renderStack();
-  probe(0);
+  function startCarousel() {
+    clearInterval(timer);
+    if (photos.length > 1) timer = setInterval(function () { showPhoto(current + 1, true); }, 4500);
+  }
+  function setPhotos(list, fallbackMode) {
+    photos = list; isFallback = !!fallbackMode; current = 0;
+    if (photos.length) {
+      emptyEl.style.display = 'none';
+      imgEl.style.display = 'block';
+      showPhoto(0, false);
+      startCarousel();
+    } else {
+      clearInterval(timer);
+      imgEl.style.display = 'none';
+      emptyEl.style.display = 'flex';
+      txtEl.textContent = '还没有放进相册的照片';
+      countEl.textContent = 'MEMORY';
+      dotsEl.innerHTML = '';
+    }
+  }
+  frame.addEventListener('click', function () { if (photos.length) openAlbum(current); });
+  frame.addEventListener('keydown', function (e) { if ((e.key === 'Enter' || e.key === ' ') && photos.length) { e.preventDefault(); openAlbum(current); } });
+
+  async function loadAlbum() {
+    try {
+      var rows = await CLOUD.list('photos');
+      var memory = (rows || []).filter(function (p) { return p.section === 'memory' && p.path; });
+      if (memory.length) {
+        setPhotos(memory.map(function (p) {
+          return { src: CLOUD.publicPhoto(p.path), cap: p.caption || '记忆' };
+        }), false);
+      } else {
+        setPhotos(fallback, true);
+      }
+    } catch (e) {
+      // 没有网络/没有数据时，显示占位，不让首页空掉
+      setPhotos(fallback, true);
+    }
+  }
+  loadAlbum();
 
   /* ---------- 相册查看层 ---------- */
   var veil = document.getElementById('albumVeil');
   var veilImg = veil.querySelector('img');
   var veilNote = veil.querySelector('.note');
-  var realPhotos = [];
-  var albumIndex = 0;
+  var idx = 0;
   function openAlbum(i) {
-    realPhotos = photos.filter(function (p) { return p.real; }).map(function (p) { return p.src; });
-    // 照片按文件名加载；只有成功加载的 photos 才标记 real，占位也可以放大
-    var p = photos[i] || photos[0];
-    albumIndex = i;
-    veilImg.src = p.src;
-    veilNote.textContent = realCount ? '记忆相册 · 清楚一点' : '相册还在等照片：把照片放进 photos/01.jpg–05.jpg 就会出现在这里。';
-    veil.classList.add('on');
-    veil.setAttribute('aria-hidden', 'false');
+    if (!photos.length) return;
+    idx = i;
+    veilImg.src = photos[idx].src;
+    veilNote.textContent = isFallback ? '先放了三张占位图。去「行囊」上传照片，并在照片上点「放入首页」。' : '记忆相册 · 轻触照片看下一张';
+    veil.classList.add('on'); veil.setAttribute('aria-hidden', 'false');
   }
-  function closeAlbum() {
-    veil.classList.remove('on');
-    veil.setAttribute('aria-hidden', 'true');
-  }
+  function closeAlbum() { veil.classList.remove('on'); veil.setAttribute('aria-hidden', 'true'); }
   veil.addEventListener('click', function (e) {
     e.stopPropagation();
     if (e.target === veil || e.target.closest('.x')) closeAlbum();
-    else if (e.target === veilImg) {
-      var next = (albumIndex + 1) % photos.length;
-      openAlbum(next);
+    else if (e.target === veilImg && photos.length > 1) {
+      idx = (idx + 1) % photos.length; veilImg.src = photos[idx].src;
     }
   });
-  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeAlbum(); });
-
-  /* ---------- 三屏切换 ---------- */
-  var pager = document.getElementById('pager');
-  var dots = document.querySelectorAll('#dots button');
-  var hint = document.getElementById('swipeHint');
-  var active = -1;
-  function setActive(i) {
-    if (i === active) return;
-    active = i;
-    for (var k = 0; k < dots.length; k++) dots[k].classList.toggle('on', k === i);
-    hint.textContent = i === 0 ? '向下滑动 · 继续' : i === 1 ? '向下滑动 · 去功能区' : '向上滑动 · 回去';
-  }
-  for (var d = 0; d < dots.length; d++) {
-    (function (i) {
-      dots[i].addEventListener('click', function () {
-        pager.scrollTo({ top: pager.clientHeight * i, behavior: 'smooth' });
-      });
-    })(d);
-  }
-  var scrollRaf = 0;
-  pager.addEventListener('scroll', function () {
-    if (scrollRaf) return;
-    scrollRaf = requestAnimationFrame(function () {
-      scrollRaf = 0;
-      var i = Math.max(0, Math.min(2, Math.round(pager.scrollTop / pager.clientHeight)));
-      setActive(i);
-      if (pager.scrollTop > 24) hint.classList.add('hide');
-      else hint.classList.remove('hide');
-    });
-  }, { passive: true });
-  document.addEventListener('keydown', function (e) {
-    if (e.key === 'ArrowDown' || e.key === 'PageDown') { e.preventDefault(); pager.scrollTo({ top: pager.clientHeight * Math.min(2, active + 1), behavior: 'smooth' }); }
-    if (e.key === 'ArrowUp' || e.key === 'PageUp') { e.preventDefault(); pager.scrollTo({ top: pager.clientHeight * Math.max(0, active - 1), behavior: 'smooth' }); }
-  });
-  window.addEventListener('resize', function () {
-    pager.scrollTop = pager.clientHeight * active;
-  });
-  setActive(0);
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { if (veil.classList.contains('on')) closeAlbum(); else if (open) setOpen(false); } });
 })();
 </script>
 </body>

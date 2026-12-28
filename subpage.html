@@ -132,6 +132,12 @@
   .compose-toggle:active{background:rgba(190,215,255,.12);border-color:rgba(255,214,160,.34)}
   .compose-toggle.open{border-style:solid;color:rgba(255,235,208,.8);border-color:rgba(255,214,160,.3)}
   #composer.collapsed{display:none}
+
+  .mark-home{margin-top:10px;border:1px solid rgba(255,214,160,.26);background:rgba(8,12,24,.3);
+    color:rgba(255,238,210,.7);border-radius:999px;padding:7px 12px;
+    font:10px/1 inherit;letter-spacing:.1em;font-family:var(--zh);cursor:pointer}
+  .mark-home.on{color:rgba(255,214,160,.8);border-color:rgba(255,214,160,.5);background:rgba(255,214,160,.1)}
+  .mark-home:disabled{opacity:.45}
 </style>
 </head>
 <body>
@@ -197,6 +203,7 @@
     filter: 'all',
     rows: [],
     photos: [],
+    memoryPhotos: [],
     busy: false
   };
 
@@ -346,6 +353,31 @@
     img.src = photoUrl(r.path);
     it.appendChild(img);
     if (r.caption) it.appendChild(el('p', 'txt photo-cap', r.caption));
+    var mark = el('button', 'mark-home', '放入首页');
+    mark.type = 'button';
+    var isHome = (state.memoryPhotos || []).some(function (m) { return m.path === r.path; });
+    if (isHome) { mark.classList.add('on'); mark.textContent = '已放入'; }
+    mark.addEventListener('click', async function (e) {
+      e.stopPropagation();
+      mark.disabled = true;
+      try {
+        var existing = (state.memoryPhotos || []).filter(function (m) { return m.path === r.path; })[0];
+        if (existing) {
+          await CLOUD.del('photos', existing.id);
+          state.memoryPhotos = state.memoryPhotos.filter(function (m) { return m.id !== existing.id; });
+          mark.classList.remove('on'); mark.textContent = '放入首页';
+        } else {
+          var row = await CLOUD.add('photos', { section: 'memory', author: r.author || state.who, path: r.path, caption: r.caption || null });
+          if (Array.isArray(row)) row = row[0];
+          if (row) (state.memoryPhotos || (state.memoryPhotos = [])).push(row);
+          mark.classList.add('on'); mark.textContent = '已放入';
+        }
+      } catch (err) {
+        setHint('标记失败：' + (err.message || err), true);
+      }
+      mark.disabled = false;
+    });
+    it.appendChild(mark);
     return it;
   }
 
@@ -353,6 +385,13 @@
     try {
       await CLOUD.del(table, r.id);
       if (table === 'photos' && r.path) {
+        if (r.section === 'bag' && Array.isArray(state.memoryPhotos)) {
+          for (var mi = 0; mi < state.memoryPhotos.length; mi++) {
+            var mm = state.memoryPhotos[mi];
+            if (mm.path === r.path) { try { await CLOUD.del('photos', mm.id); } catch (e) {} }
+          }
+          state.memoryPhotos = state.memoryPhotos.filter(function (m) { return m.path !== r.path; });
+        }
         try { await CLOUD.delPhoto(r.path); } catch (e) {}
       }
       if (table === 'bag') state.rows = state.rows.filter(function (x) { return x.id !== r.id; });
@@ -392,6 +431,7 @@
         var pair = await Promise.all([CLOUD.list('bag'), CLOUD.list('photos')]);
         state.rows = (pair[0] || []);
         state.photos = (pair[1] || []).filter(function (p) { return p.section === 'bag'; });
+        state.memoryPhotos = (pair[1] || []).filter(function (p) { return p.section === 'memory'; });
       }
       renderList();
       setComposerOpen(false);
