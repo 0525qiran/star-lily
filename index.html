@@ -165,6 +165,7 @@
 <div id="letter"><div class="line" id="letterText"></div></div>
 
 <button id="menuBtn" aria-label="主界面">◈</button>
+<script src="cloud2.js"></script>
 <script>
 (function(){
 'use strict';
@@ -202,6 +203,36 @@ const TEXT_LINES = [
   '别怕，慢慢来。',
   '圣诞快乐。这句是认真的。'
 ];
+
+/* 云端草稿：memory-write.html 点「保存到云端草稿」后写进 bag 表（标题 __STARLILY_MEMORY_DRAFT__）。
+   下面这份静态文案只是兜底；连不上云或还没写过草稿时，就照旧显示。 */
+const PHOTO_SRC = [];
+async function loadMemoryDraft(){
+  var C = window.CLOUD2;
+  if (!C) return;
+  try {
+    var rows = await C.list('bag');
+    var row = (rows || []).filter(function(r){ return r.title === '__STARLILY_MEMORY_DRAFT__'; })[0];
+    if (!row) return;
+    var data = JSON.parse(row.note || '{}');
+    var pw = Array.isArray(data.photoWords) ? data.photoWords : [];
+    var tl = Array.isArray(data.textLines) ? data.textLines : [];
+    for (var i = 0; i < PHOTO_WORDS.length; i++){
+      var item = pw[i];
+      if (!item) continue;
+      if (typeof item.cap === 'string') PHOTO_WORDS[i].cap = item.cap;
+      if (typeof item.txt === 'string') PHOTO_WORDS[i].txt = item.txt;
+      if (item.path) PHOTO_SRC[i] = C.publicPhoto(item.path);
+    }
+    for (var j = 0; j < TEXT_LINES.length && j < tl.length; j++){
+      if (typeof tl[j] === 'string') TEXT_LINES[j] = tl[j];
+    }
+    // 先把照片拉进缓存，点开光点时不用等网络
+    for (var k = 0; k < PHOTO_WORDS.length; k++){
+      if (PHOTO_SRC[k]){ var pre = new Image(); pre.src = PHOTO_SRC[k]; }
+    }
+  } catch (e) {}
+}
 
 /* =====================================================================
    2. 参数
@@ -1578,6 +1609,7 @@ const GRADS = [
 ];
 
 function photoPath(i){
+  if (PHOTO_SRC[i]) return PHOTO_SRC[i];
   return 'photos/' + String(i + 1).padStart(2, '0') + '.jpg';
 }
 
@@ -1830,6 +1862,7 @@ try {
 } catch (e) {}
 
 requestAnimationFrame(frame);
+loadMemoryDraft();
 
 })();
 
