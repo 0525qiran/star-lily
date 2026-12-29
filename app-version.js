@@ -1,9 +1,8 @@
-/* 星轨下的风雨兰 · APK 更新清单（App 启动时加载这个文件对比版本）
-   发新版本时：把 versionCode / versionName 改成新包的值，apk 指向新 APK，再推送这个文件即可。 */
+/* TEMP test manifest: versionCode 3 (will be reverted to 2 after the emulator test) */
 window.__STARLILY_UPDATE__ = {
-  versionCode: 2,
-  versionName: "1.1",
+  versionCode: 3,
+  versionName: "1.2",
   apk: "https://0525qiran.github.io/star-lily/apk/starlily-debug-1.1.apk",
-  notes: "新增：横屏模式、首页相册轮播你的照片、App 内检查更新。下载后覆盖安装即可，数据保留。",
+  notes: "测试更新提示：新增功能与修复（临时清单，测试后改回 1.1）",
   publishedAt: "2026-12-29"
 };
