@@ -319,7 +319,7 @@
   .p-save:disabled{opacity:.5}
   .p-foot{margin:10px 0 0;font-size:9.5px;line-height:1.7;letter-spacing:.04em;color:rgba(205,222,250,.36)}
 
-  @media (max-width:979px){
+  @media (max-width:979px) and (orientation:portrait), (max-width:979px) and (orientation:landscape) and (min-height:561px), (max-width:640px) and (orientation:landscape) and (max-height:560px){
     #homeLayer{position:fixed;left:46px;right:14px;top:calc(var(--sat) + 230px);bottom:calc(var(--sab) + 72px);z-index:10;
       display:flex;flex-direction:column;gap:11px;padding-top:0;padding-right:2px;
       overflow-y:auto;overflow-x:hidden;scrollbar-width:none;pointer-events:auto}
@@ -333,7 +333,7 @@
     .brand-fixed{left:14px;top:calc(var(--sat) + 12px);font-size:10px}
     .brand-fixed small{font-size:8px}
   }
-  @media (min-width:521px) and (max-width:979px){
+  @media (min-width:521px) and (max-width:979px) and (orientation:portrait), (min-width:521px) and (max-width:979px) and (orientation:landscape) and (min-height:561px){
     #homeLayer{left:50%;right:auto;width:min(430px, calc(100vw - 92px));transform:translateX(-50%)}
   }
   @media (max-width:520px){
@@ -385,7 +385,7 @@
     .cal-day{height:20px}
   }
   /* ---------- 手机单列：顶部紧凑状态条 + 自然滚动 ---------- */
-  @media (max-width:640px), (orientation:landscape) and (max-height:560px) and (max-width:979px){
+  @media (max-width:640px){
     :root{--mobTop:calc(var(--sat) + 132px)}
     html{height:auto;min-height:100%;overflow-x:hidden;overflow-y:auto;scrollbar-width:none}
     html::-webkit-scrollbar{display:none}
@@ -444,33 +444,11 @@
     .imp-head{gap:10px}
     .cal-day{height:21px}
   }
-  /* ---------- 手机横屏（短屏）：顶部再收紧，左右双栏：左=此刻+相册，右=重要日子 ---------- */
-  @media (orientation:landscape) and (max-height:560px) and (max-width:979px){
-    :root{--mobTop:calc(var(--sat) + 106px)}
-    #rightDock{top:calc(var(--sat) + 42px);padding:5px 12px;border-radius:16px}
-    #rightDock .city-row{min-height:23px;padding:2px 0}
-    #rightDock .city-time,#rightDock .city-temp{font-size:13px}
-    #rightDock .days-card{flex:0 0 96px;margin-left:10px;padding-left:12px}
-    #rightDock .days-card .days-num{font-size:26px}
-    #fnToggle{top:calc(var(--sat) + 6px);right:10px;width:34px;height:34px}
-    #fnToggle svg{width:15px;height:15px}
-    #homeLayer{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);
-      grid-template-areas:"clock imp" "album imp";gap:12px;align-items:start;
-      padding:var(--mobTop) 14px calc(var(--sab) + 24px)}
-    #clockBanner{grid-area:clock}
-    #leftCol{display:contents}
-    .album-card{grid-area:album}
-    .imp-card{grid-area:imp}
-    .album-frame{aspect-ratio:16/8}
-    #funcPanel{top:var(--mobTop);max-height:calc(100vh - var(--mobTop) - var(--sab) - 26px);padding:13px 14px 12px;border-radius:18px}
-    .tiles{gap:9px}
-    .tile{min-height:80px;padding:9px 10px 8px}
-    .tile .nm{font-size:16px}
-    .tile.wide{min-height:56px}
-    .panel-foot{display:none}
-    body.fn-open #clockBanner{transform:translateY(-46px)}
-    body.fn-open #leftCol{transform:none}
-    body.fn-open .album-card,body.fn-open .imp-card{opacity:0;pointer-events:none}
+  /* ---------- 手机横屏（短屏）：直接沿用电脑版网页的三区布局，只微调各列宽度避免在窄横屏上相互压到 ---------- */
+  @media (orientation:landscape) and (max-height:560px) and (min-width:641px) and (max-width:979px){
+    #leftCol{left:16px;width:clamp(190px,30vw,250px)}
+    #clockBanner{width:clamp(230px,30vw,280px)}
+    #rightDock{right:14px;width:clamp(186px,18vw,214px)}
   }
   @media (prefers-reduced-motion:reduce){
     #sky,#fg{animation:none}
