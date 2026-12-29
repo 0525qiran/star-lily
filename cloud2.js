@@ -65,11 +65,11 @@ window.CLOUD2 = (function () {
       }
     },
 
-    async uploadPhoto(file) {
+    async uploadPhoto(file, dir) {
       const name = (file.name || 'photo').toLowerCase();
       const ext = (name.match(/\.([a-z0-9]+)$/) || [])[1] || 'jpg';
       const stamp = Date.now() + '-' + Math.random().toString(36).slice(2, 8);
-      const path = 'bag/' + stamp + '.' + ext;
+      const path = (dir || 'bag') + '/' + stamp + '.' + ext;
       const r = await fetch(URL + '/storage/v1/object/starlily/' + escPath(path), {
         method: 'POST',
         headers: {
