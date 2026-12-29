@@ -64,41 +64,45 @@
   }
   #hint.gone{opacity:0}
 
-  /* ---------- 照片卡（跟着光点走，毛玻璃浮在星空上） ---------- */
+  /* ---------- 照片卡：图片按自身比例完整显示，文字在右侧透明悬浮 ---------- */
   #card{position:fixed;inset:0;z-index:10;
     background:transparent;
     opacity:0;pointer-events:none;transition:opacity .34s ease}
   #card.show{opacity:1;pointer-events:auto}
-  .card-in{position:absolute;left:0;top:0;width:min(78vw,310px);
-    border-radius:16px;overflow:hidden;
-    background:linear-gradient(160deg,rgba(21,25,38,.82),rgba(8,10,16,.88));
-    backdrop-filter:blur(16px) saturate(118%);-webkit-backdrop-filter:blur(16px) saturate(118%);
-    border:1px solid rgba(255,206,130,.32);
-    box-shadow:inset 0 0 0 .5px rgba(255,222,172,.14),
-               0 0 90px rgba(255,175,70,.24),
-               0 26px 60px rgba(0,0,0,.70);
+  .card-in{position:absolute;left:0;top:0;width:auto;max-width:none;
+    display:flex;align-items:center;gap:clamp(12px,3.2vw,20px);
+    background:none;border:0;border-radius:0;box-shadow:none;overflow:visible;
     transform:scale(.92) translateY(8px);opacity:0;transform-origin:50% 50%;
     transition:transform .52s cubic-bezier(.2,.9,.25,1.06),opacity .30s ease}
   #card.show .card-in{transform:scale(1) translateY(0);opacity:1}
 
-  /* 照片区：比例自适应，不再写死 150px（小屏会显矮，大屏会显扁） */
-  .ph{position:relative;aspect-ratio:4/3;max-height:42vh;display:grid;place-items:center;
-    color:rgba(255,255,255,.35);background:#0d1220 center/cover no-repeat}
-  .ph::after{content:'';position:absolute;inset:0;pointer-events:none;
-    box-shadow:inset 0 -30px 40px -22px rgba(0,0,0,.85)}
-  .phn{font-family:var(--serif);font-size:clamp(34px,10vw,46px);font-weight:500;font-style:italic;
+  /* 照片：宽高由 JS 按原图比例算好，不再写死 4:3；背景铺满自身框 = 不裁切 */
+  .ph{position:relative;flex:0 0 auto;border-radius:14px;overflow:hidden;
+    display:grid;place-items:center;
+    color:rgba(255,255,255,.35);background:#0d1220 center/100% 100% no-repeat;
+    box-shadow:0 0 0 1px rgba(255,214,160,.26),
+               0 16px 44px rgba(0,0,0,.62),
+               0 0 64px rgba(255,170,70,.14)}
+  .ph::after{content:'';position:absolute;inset:0;pointer-events:none;border-radius:inherit;
+    box-shadow:inset 0 0 0 1px rgba(255,230,190,.14),
+               inset 0 -26px 36px -26px rgba(0,0,0,.55)}
+  .phn{font-family:var(--serif);font-size:clamp(30px,9vw,42px);font-weight:500;font-style:italic;
     color:rgba(255,214,150,.28);letter-spacing:.08em}
-  .bd{padding:13px 16px 15px}
-  .cap{font-size:clamp(10.5px,2.9vw,11.5px);letter-spacing:.17em;color:var(--gold);margin:0 0 7px}
-  .txt{margin:0;font-size:clamp(13.5px,3.7vw,15px);line-height:1.72;color:var(--ink);
-    min-height:2.7em;letter-spacing:.015em;text-wrap:pretty}
-  .bar{margin-top:12px;display:flex;justify-content:space-between;align-items:center;gap:10px}
-  .idx{font-family:var(--serif);font-size:12px;font-style:italic;font-weight:500;
-    letter-spacing:.2em;color:rgba(255,205,130,.38)}
-  .bar button{background:none;border:1px solid rgba(255,205,130,.30);color:rgba(255,222,175,.90);
-    font-size:clamp(11px,3vw,12px);letter-spacing:.18em;padding:6px 14px;border-radius:999px;
-    cursor:pointer;font-family:inherit}
-  .bar button:active{background:rgba(255,205,130,.12)}
+  /* 文字列：无底板，直接浮在星空上（文字阴影保证可读） */
+  .bd{flex:0 0 auto;min-width:0;display:flex;flex-direction:column;justify-content:center;
+    padding:4px 0;background:none;
+    text-shadow:0 1px 2px rgba(0,0,0,.92),0 2px 14px rgba(0,0,0,.78),0 0 26px rgba(0,0,0,.6)}
+  .idx{font-family:var(--serif);font-size:11.5px;font-style:italic;font-weight:500;
+    letter-spacing:.2em;color:rgba(255,205,130,.64);margin:0 0 10px}
+  .cap{font-size:clamp(10.5px,2.9vw,12px);letter-spacing:.17em;color:var(--gold);
+    margin:0 0 8px;text-shadow:0 1px 8px rgba(0,0,0,.92),0 0 18px rgba(0,0,0,.6)}
+  .txt{margin:0;font-size:clamp(13px,3.4vw,15.5px);line-height:1.8;color:#f5f1e9;
+    letter-spacing:.02em;text-wrap:pretty}
+  .bar{margin-top:14px;display:flex;align-items:center}
+  .bar button{background:rgba(8,12,22,.34);border:1px solid rgba(255,205,130,.36);color:rgba(255,232,200,.95);
+    font-size:clamp(11px,2.9vw,12px);letter-spacing:.18em;padding:6px 14px;border-radius:999px;
+    cursor:pointer;font-family:inherit;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+  .bar button:active{background:rgba(255,205,130,.16)}
 
   /* ---------- 文字浮层（不弹卡片） ---------- */
   #letter{position:fixed;inset:0;z-index:11;display:grid;place-items:center;
@@ -155,9 +159,10 @@
   <div class="card-in">
     <div class="ph" id="ph"></div>
     <div class="bd">
+      <div class="idx" id="idx"></div>
       <p class="cap" id="cap"></p>
       <p class="txt" id="txt"></p>
-      <div class="bar"><span class="idx" id="idx"></span><button id="close">收 起</button></div>
+      <div class="bar"><button id="close">收 起</button></div>
     </div>
   </div>
 </div>
@@ -207,6 +212,7 @@ const TEXT_LINES = [
 /* 云端草稿：memory-write.html 点「保存到云端草稿」后写进 bag 表（标题 __STARLILY_MEMORY_DRAFT__）。
    下面这份静态文案只是兜底；连不上云或还没写过草稿时，就照旧显示。 */
 const PHOTO_SRC = [];
+const PHOTO_DIM = {};   // 每张原图的真实宽高（CSS 像素无关），卡片按它算显示尺寸
 async function loadMemoryDraft(){
   var C = window.CLOUD2;
   if (!C) return;
@@ -227,9 +233,16 @@ async function loadMemoryDraft(){
     for (var j = 0; j < TEXT_LINES.length && j < tl.length; j++){
       if (typeof tl[j] === 'string') TEXT_LINES[j] = tl[j];
     }
-    // 先把照片拉进缓存，点开光点时不用等网络
+    // 先把照片拉进缓存，并记下真实宽高：点开光点时卡片能立刻算出正确比例
     for (var k = 0; k < PHOTO_WORDS.length; k++){
-      if (PHOTO_SRC[k]){ var pre = new Image(); pre.src = PHOTO_SRC[k]; }
+      if (!PHOTO_SRC[k]) continue;
+      (function (idx) {
+        var pre = new Image();
+        pre.onload = function () {
+          if (pre.naturalWidth && pre.naturalHeight) PHOTO_DIM[idx] = { w: pre.naturalWidth, h: pre.naturalHeight };
+        };
+        pre.src = PHOTO_SRC[idx];
+      })(k);
     }
   } catch (e) {}
 }
@@ -274,13 +287,13 @@ const PIXEL_BUDGET = DEV_WEAK ? 2.1e6 : 4.8e6;
    压到 1.8 等于先渲染 707px 再放大到 1080px —— 星点、文字边缘就是这么糊的。
    现在尽量贴着屏幕真实像素比走，只在超出像素预算时按比例降，
    真卡了再由帧率监测接力下调。 */
-const DPR_HI = 3.0;                    // 上限：贴着屏幕原生像素比（1080P 屏约 2.75）
+const DPR_HI = 4.0;                    // 上限：贴着屏幕原生像素比（1080P≈2.75，2K 屏≈3.5）
 /* 贴图的生成精度和"渲染分辨率"分开：贴图一次就按高清做，
    之后画布从低分辨率往上爬时，背景/星云不会跟着糊。 */
 const TEXQ = Math.max(1, Math.min(DEV_DPR, 2));
 const Q_MAX   = Math.min(DEV_DPR, DEV_WEAK ? 2.0 : DPR_HI);
-const Q_MIN   = Math.min(Q_MAX, 2.0);     // 清晰度地板：再卡也不低于 2.0
-const Q_START = Math.min(Q_MAX, 2.2);     // 起步档：一进来就不糊，再往上爬
+const Q_MIN   = Math.min(Q_MAX, 2.2);     // 清晰度地板：再卡也不低于 2.2
+const Q_START = Math.min(Q_MAX, 3.0);     // 起步档：尽量贴近 native，不够顺再降
 const Q_STEP  = 0.35;
 const Q_WIN   = 24;                       // 24 帧 ≈ 0.4 秒
 /* 进场先跑最低档：保证最开始几秒绝对不掉帧。
@@ -1595,6 +1608,7 @@ const phEl   = document.getElementById('ph');
 const capEl  = document.getElementById('cap');
 const txtEl  = document.getElementById('txt');
 const idxEl  = document.getElementById('idx');
+const bdEl   = cardIn.querySelector('.bd');
 const letter = document.getElementById('letter');
 const letterText = document.getElementById('letterText');
 const hint   = document.getElementById('hint');
@@ -1613,14 +1627,38 @@ function photoPath(i){
   return 'photos/' + String(i + 1).padStart(2, '0') + '.jpg';
 }
 
+/* 照片卡：按原图比例完整显示（不裁切），文字列在右侧透明叠加。
+   显示尺寸不超过原图的物理像素（1:1 落屏），小图不会被硬拉糊。 */
+function layoutPhotoCard(i, nw, nh){
+  const vw = W || window.innerWidth, vh = H || window.innerHeight;
+  const narrow = vw < 620;
+  const gap = narrow ? 13 : 20;
+  const tw = narrow ? Math.max(92, Math.min(118, vw * 0.28))
+                    : Math.max(150, Math.min(230, vw * 0.17));
+  const safeL = safeInset('l'), safeR = safeInset('r'), safeT = safeInset('t'), safeB = safeInset('b');
+  const maxW = Math.max(80, Math.min(vw - 24 - safeL - safeR - gap - tw, vw * (narrow ? 0.66 : 0.62)));
+  const maxH = Math.max(120, vh - 24 - safeT - safeB - (narrow ? 30 : 44));
+  const dpr = Math.max(1, window.devicePixelRatio || 1);
+  let iw, ih;
+  if (nw > 0 && nh > 0){
+    const capW = Math.min(maxW, nw / dpr);
+    const capH = Math.min(maxH, nh / dpr);
+    const s = Math.min(capW / nw, capH / nh);
+    iw = nw * s; ih = nh * s;
+  } else {
+    // 还没拿到尺寸：先按 4:3 占位，加载完再调整
+    iw = Math.min(maxW, 300); ih = iw * 0.75;
+    if (ih > maxH){ ih = maxH; iw = ih * 4 / 3; }
+  }
+  phEl.style.width = Math.round(iw) + 'px';
+  phEl.style.height = Math.round(ih) + 'px';
+  bdEl.style.width = Math.round(tw) + 'px';
+}
+
 /* 卡片中心对准被点的那颗星，并夹在屏幕内（含刘海/手势条安全区）；返回最终中心点 */
 function placeCard(px, py){
-  const cw = Math.min(W * 0.78, 310);
-  cardIn.style.width = cw + 'px';
-
-  // 量一次真实高度：照片区是 4:3 自适应，原来写死 0.62 倍会长边算错、贴边的卡被截
-  const ch = cardIn.offsetHeight || (cw * 0.75 + 150);
-
+  const cw = cardIn.offsetWidth || 280;
+  const ch = cardIn.offsetHeight || 300;
   const pl = 12 + safeInset('l'), pr = 12 + safeInset('r');
   const pt = 12 + safeInset('t'), pb = 12 + safeInset('b');
   const x = clamp(px - cw / 2, pl, Math.max(pl, W - cw - pr));
@@ -1637,13 +1675,27 @@ function openPhoto(i, p){
   idxEl.textContent = String(i + 1).padStart(2, '0') + ' / ' +
                       String(PHOTO_WORDS.length).padStart(2, '0');
 
-  // 先放占位，图能加载再换
-  phEl.style.background = GRADS[i % GRADS.length];
+  // 先按已知尺寸排好（预加载时记下的），没尺寸就先用 4:3 占位
+  const known = PHOTO_DIM[i];
   phEl.innerHTML = '<span class="phn">' + String(i + 1).padStart(2, '0') + '</span>';
+  phEl.style.background = GRADS[i % GRADS.length] + ' center/100% 100% no-repeat';
+  layoutPhotoCard(i, known ? known.w : 0, known ? known.h : 0);
+
   const im = new Image();
   im.onload = function(){
-    phEl.style.background = 'url(' + photoPath(i) + ') center/cover no-repeat';
+    if (im.naturalWidth && im.naturalHeight) PHOTO_DIM[i] = { w: im.naturalWidth, h: im.naturalHeight };
     phEl.innerHTML = '';
+    phEl.style.background = 'url("' + photoPath(i) + '") center/100% 100% no-repeat, ' + GRADS[i % GRADS.length];
+    const d = PHOTO_DIM[i];
+    layoutPhotoCard(i, d.w, d.h);
+    // 尺寸可能变了：重新贴到点击位置，并把光点的目标移到新卡中心
+    const tgt = placeCard(lastTouchX, lastTouchY);
+    if (focus) { focus.tx = tgt.x; focus.ty = tgt.y; }
+  };
+  im.onerror = function(){
+    layoutPhotoCard(i, 0, 0);
+    const tgt = placeCard(lastTouchX, lastTouchY);
+    if (focus) { focus.tx = tgt.x; focus.ty = tgt.y; }
   };
   im.src = photoPath(i);
 
@@ -1834,8 +1886,8 @@ try {
   const qs = new URLSearchParams(location.search);
   if (qs.get('low') === '1'){ DPR_TARGET = 1.0; qLocked = true; }
   const d = parseFloat(qs.get('dpr'));
-  if (isFinite(d) && d > 0){ DPR_TARGET = Math.min(3, d); qLocked = true; }
-  if (qs.get('high') === '1'){ DPR_TARGET = Math.min(DEV_DPR, 3); qLocked = true; }
+  if (isFinite(d) && d > 0){ DPR_TARGET = Math.min(DPR_HI, d); qLocked = true; }
+  if (qs.get('high') === '1'){ DPR_TARGET = Math.min(DEV_DPR, DPR_HI); qLocked = true; }
 } catch (e) {}
 
 resize();

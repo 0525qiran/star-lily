@@ -268,7 +268,7 @@
     st.className = 'p-state' + (kind ? ' ' + kind : '');
   }
 
-  // 手机原图常常几 MB、几千像素；先缩到最长边 1600px 再上传，快也省流量。
+  // 手机原图常常几 MB、几千像素；缩到最长边 2048px（质量 0.86）再上传：够清晰也不算大。
   function shrinkImage(file, maxSide, quality) {
     return new Promise(function (resolve, reject) {
       var url = URL.createObjectURL(file);
@@ -312,7 +312,7 @@
     renderThumb(row, i);
     setRowState(row, '正在压缩并上传…', '');
     try {
-      var blob = await shrinkImage(file, 1600, 0.82);
+      var blob = await shrinkImage(file, 2048, 0.86);
       var path = await CLOUD.uploadPhoto(blob, 'star');
       var old = row.dataset.path || '';
       row.dataset.path = path;
