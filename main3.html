@@ -385,7 +385,7 @@
     .cal-day{height:20px}
   }
   /* ---------- 手机单列：顶部紧凑状态条 + 自然滚动 ---------- */
-  @media (max-width:640px){
+  @media (max-width:640px), (orientation:landscape) and (max-height:560px) and (max-width:979px){
     :root{--mobTop:calc(var(--sat) + 132px)}
     html{height:auto;min-height:100%;overflow-x:hidden;overflow-y:auto;scrollbar-width:none}
     html::-webkit-scrollbar{display:none}
@@ -443,6 +443,34 @@
     .imp-card .birth-block{margin-top:7px;padding-top:6px}
     .imp-head{gap:10px}
     .cal-day{height:21px}
+  }
+  /* ---------- 手机横屏（短屏）：顶部再收紧，左右双栏：左=此刻+相册，右=重要日子 ---------- */
+  @media (orientation:landscape) and (max-height:560px) and (max-width:979px){
+    :root{--mobTop:calc(var(--sat) + 106px)}
+    #rightDock{top:calc(var(--sat) + 42px);padding:5px 12px;border-radius:16px}
+    #rightDock .city-row{min-height:23px;padding:2px 0}
+    #rightDock .city-time,#rightDock .city-temp{font-size:13px}
+    #rightDock .days-card{flex:0 0 96px;margin-left:10px;padding-left:12px}
+    #rightDock .days-card .days-num{font-size:26px}
+    #fnToggle{top:calc(var(--sat) + 6px);right:10px;width:34px;height:34px}
+    #fnToggle svg{width:15px;height:15px}
+    #homeLayer{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+      grid-template-areas:"clock imp" "album imp";gap:12px;align-items:start;
+      padding:var(--mobTop) 14px calc(var(--sab) + 24px)}
+    #clockBanner{grid-area:clock}
+    #leftCol{display:contents}
+    .album-card{grid-area:album}
+    .imp-card{grid-area:imp}
+    .album-frame{aspect-ratio:16/8}
+    #funcPanel{top:var(--mobTop);max-height:calc(100vh - var(--mobTop) - var(--sab) - 26px);padding:13px 14px 12px;border-radius:18px}
+    .tiles{gap:9px}
+    .tile{min-height:80px;padding:9px 10px 8px}
+    .tile .nm{font-size:16px}
+    .tile.wide{min-height:56px}
+    .panel-foot{display:none}
+    body.fn-open #clockBanner{transform:translateY(-46px)}
+    body.fn-open #leftCol{transform:none}
+    body.fn-open .album-card,body.fn-open .imp-card{opacity:0;pointer-events:none}
   }
   @media (prefers-reduced-motion:reduce){
     #sky,#fg{animation:none}

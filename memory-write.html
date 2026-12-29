@@ -96,6 +96,17 @@
     main{padding-left:24px;padding-right:24px}
     .bar{padding-left:24px;padding-right:24px}
   }
+  /* 手机横屏：顶栏和底部操作栏收紧，四个按钮排成一行，给编辑区省出高度 */
+  @media (orientation: landscape) and (max-height: 560px){
+    .top{padding:calc(7px + var(--sat)) 14px 7px}
+    .ttl h1{font-size:16px}
+    .ttl p{display:none}
+    main{padding-top:10px;padding-bottom:calc(76px + var(--sab))}
+    .bar{padding:7px 12px calc(7px + var(--sab))}
+    .bar-grid{grid-template-columns:repeat(4,1fr);gap:7px}
+    .btn{min-height:38px;padding:8px 6px;font-size:11.5px}
+    .tip{margin-bottom:8px;line-height:1.7}
+  }
 </style>
 </head>
 <body>
