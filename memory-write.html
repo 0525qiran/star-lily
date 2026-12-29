@@ -101,11 +101,11 @@
 <body>
 <header class="top">
   <a class="back" href="main3.html" aria-label="返回">‹</a>
-  <div class="ttl"><div class="overline">MEMORY WRITER</div><h1>记忆 · 星河文案</h1><p>先写文字，明天接入星河</p></div>
+  <div class="ttl"><div class="overline">MEMORY WRITER</div><h1>记忆 · 星河文案</h1><p>保存后回星河刷新即可看到</p></div>
   <a class="view" href="index.html">看星河</a>
 </header>
 <main>
-  <p class="tip">每张照片点左边的<b>「选照片」</b>从手机相册选，会自动压缩再上传；没选的照片仍留占位。下面每组写一个“小标题”和“一句话”，再写 12 条文字光点。文字会自动保存在这台手机上；写完点下面“保存到云端草稿”，明天我直接接着用。</p>
+  <p class="tip">每张照片点左边的<b>「选照片」</b>从手机相册选，会自动压缩再上传；没选的照片仍留占位。下面每组写一个“小标题”和“一句话”，再写 12 条文字光点。文字会自动保存在这台手机上；写完点下面“保存到云端草稿”，星河页刷新（或重新打开 App）后就会生效。</p>
   <div id="status" class="status" role="status"></div>
   <section class="block" aria-label="照片文案">
     <h2>照片与它们的话 <span>01 — 10</span></h2>
@@ -115,14 +115,14 @@
     <h2>文字光点 <span>12 条</span></h2>
     <div id="textFields"></div>
   </section>
-  <p class="tip">写完后记得点“保存到云端草稿”。如果想从头再来，可以点“恢复当前页”，那会把这里恢复成星河页现在用的旧文案。</p>
+  <p class="tip">写完后记得点“保存到云端草稿”，再回星河页刷新就能看到。想回到最初的示例文案，可以点“恢复默认旧文案”：它只改这份草稿，已上传的照片不会被删。</p>
 </main>
 <footer class="bar">
   <div class="bar-grid">
     <button type="button" class="btn primary" id="saveCloud">保存到云端草稿</button>
     <button type="button" class="btn" id="loadCloud">云端读取</button>
     <button type="button" class="btn" id="copyAll">复制全部</button>
-    <button type="button" class="btn" id="resetDefaults">恢复当前页</button>
+    <button type="button" class="btn" id="resetDefaults">恢复默认旧文案</button>
   </div>
 </footer>
 <script src="cloud2.js"></script>
@@ -471,10 +471,10 @@
   });
   resetBtn.addEventListener('click', function () {
     if (pendingUploads > 0) { setStatus('照片还在上传，稍等一下再恢复', true); return; }
-    if (!window.confirm('恢复为星河页现在使用的旧文案？本机草稿会被覆盖。')) return;
+    if (!window.confirm('恢复为最初的示例旧文案？当前填写的内容会被覆盖（云端草稿要再点“保存到云端草稿”才会变）；已上传的照片不会被删。')) return;
     apply(DEFAULTS);
     writeLocal(true);
-    setStatus('已恢复为当前星河页的文案');
+    setStatus('已恢复为默认旧文案 · 记得保存云端草稿');
   });
 
   // 照片：点缩略图按钮 -> 系统相册/相机选择 -> 压缩、上传、记进草稿
