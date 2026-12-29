@@ -520,7 +520,7 @@
         <div class="empty" id="albumEmpty" style="display:none"><b>✦</b><span>相册还空着<br>在「行囊」里标记一张照片吧</span></div>
       </div>
       <div class="album-cap"><span class="txt" id="albumTxt">还没有放进相册的照片</span><span class="album-dots" id="albumDots"></span></div>
-      <p class="album-note">在「行囊」的照片上点「放入首页」，就会出现在这里。</p>
+      <p class="album-note">默认轮播「记忆」里上传的照片；在「行囊」点「放入首页」的照片也会排在后面。</p>
     </div>
 
     <section class="glass imp-card" aria-label="重要的日子：农历生日、日历和纪念日">
@@ -1517,9 +1517,13 @@
     var veilImg = veil.querySelector('img');
     var veilNote = veil.querySelector('.note');
     veilImg.src = photos[i].src;
-    veilNote.textContent = isFallback ? '先放了三张占位图。去「行囊」上传照片，并在照片上点「放入首页」。' : '记忆相册 · 轻触照片看下一张';
+    veilNote.textContent = veilNoteFor(i);
     veil.classList.add('on'); veil.setAttribute('aria-hidden', 'false');
     veil.dataset.idx = String(i);
+  }
+  function veilNoteFor(i) {
+    if (isFallback) return '先放了三张占位图。去「行囊」上传照片，并在照片上点「放入首页」。';
+    return (photos[i].cap || '记忆') + ' · 轻触照片看下一张';
   }
   function closeAlbum() {
     var veil = $('albumVeil');
@@ -1537,24 +1541,45 @@
         var idx = (Number(veil.dataset.idx || 0) + 1) % photos.length;
         veil.dataset.idx = String(idx);
         veilImg.src = photos[idx].src;
+        veil.querySelector('.note').textContent = veilNoteFor(idx);
       }
     });
   })();
 
+  // 首页相册优先用「记忆」里上传的 10 张（顺序 01→10），再接上「行囊」里点「放入首页」的照片
+  function draftAlbumPhotos(rows) {
+    var draft = (rows || []).filter(function (r) { return r.title === '__STARLILY_MEMORY_DRAFT__'; })[0];
+    if (!draft) return [];
+    try {
+      var data = JSON.parse(draft.note || '{}');
+      var pw = Array.isArray(data.photoWords) ? data.photoWords : [];
+      return pw.filter(function (w) { return w && w.path; }).map(function (w) {
+        return { src: CLOUD.publicPhoto(w.path), cap: (w.cap || '').trim() || '记忆' };
+      });
+    } catch (e) { return []; }
+  }
+
   async function loadAlbum() {
-    var fallbackOk = false;
     if (CLOUD) {
       try {
-        var rows = await CLOUD.list('photos');
-        var memory = (rows || []).filter(function (p) { return p.section === 'memory' && p.path; });
-        if (memory.length) {
-          setPhotos(memory.map(function (p) {
-            return { src: CLOUD.publicPhoto(p.path), cap: p.caption || '记忆' };
-          }), false);
+        var results = await Promise.all([CLOUD.list('bag'), CLOUD.list('photos')]);
+        var list = [], seen = {};
+        draftAlbumPhotos(results[0]).forEach(function (p) {
+          if (p.src && !seen[p.src]) { seen[p.src] = true; list.push(p); }
+        });
+        (results[1] || []).filter(function (p) { return p.section === 'memory' && p.path; }).forEach(function (p) {
+          var src = CLOUD.publicPhoto(p.path);
+          if (seen[src]) return;
+          seen[src] = true;
+          list.push({ src: src, cap: p.caption || '记忆' });
+        });
+        if (list.length) {
+          // 先预加载，轮播换图时不闪白
+          list.forEach(function (p) { var pre = new Image(); pre.src = p.src; });
+          setPhotos(list, false);
           return;
         }
-        fallbackOk = true;
-      } catch (e) { fallbackOk = true; }
+      } catch (e) {}
     }
     setPhotos(fallback, true);
   }
