@@ -1668,6 +1668,75 @@ function placeCard(px, py){
   return { x: x + cw / 2, y: y + ch / 2 };
 }
 
+/* ---------------------------------------------------------------
+   点开内容：伪随机“洗牌袋”
+   一轮内 10 张照片 / 12 条话各出现一次（Fisher-Yates 打乱，不重复）；
+   一轮全部出现完后再重洗，新一轮第一张不会和上一轮最后一张相同。
+   进度存本机 localStorage，刷新/重开 App 会接着当前这一轮。
+   --------------------------------------------------------------- */
+const DECK_KEY = 'starlily-star-decks-v1';
+const DECKS = { photo: { order: [], pos: 0, last: -1 }, text: { order: [], pos: 0, last: -1 } };
+
+function shuffleDeck(n, avoidFirst){
+  const a = [];
+  for (let i = 0; i < n; i++) a.push(i);
+  for (let i = n - 1; i > 0; i--){
+    const j = Math.floor(Math.random() * (i + 1));
+    const t = a[i]; a[i] = a[j]; a[j] = t;
+  }
+  if (n > 1 && avoidFirst != null && a[0] === avoidFirst){
+    const j = 1 + Math.floor(Math.random() * (n - 1));
+    const t = a[0]; a[0] = a[j]; a[j] = t;
+  }
+  return a;
+}
+function validDeck(order, n){
+  if (!Array.isArray(order) || order.length !== n) return false;
+  const seen = {};
+  for (let i = 0; i < order.length; i++){
+    const v = order[i];
+    if (typeof v !== 'number' || v < 0 || v >= n || (v % 1) !== 0 || seen[v]) return false;
+    seen[v] = true;
+  }
+  return true;
+}
+function loadDecks(){
+  try {
+    const raw = JSON.parse(localStorage.getItem(DECK_KEY) || 'null');
+    if (!raw) return;
+    ['photo', 'text'].forEach(function (kind){
+      const src = raw[kind], dst = DECKS[kind];
+      const n = kind === 'photo' ? PHOTO_WORDS.length : TEXT_LINES.length;
+      if (!src || !validDeck(src.order, n)) return;
+      dst.order = src.order.slice();
+      dst.pos = Math.min(Math.max(0, Number(src.pos) | 0), n);
+      dst.last = (typeof src.last === 'number' && src.last >= 0 && src.last < n) ? src.last : -1;
+    });
+  } catch (e) {}
+}
+function saveDecks(){
+  try {
+    localStorage.setItem(DECK_KEY, JSON.stringify({
+      photo: { order: DECKS.photo.order, pos: DECKS.photo.pos, last: DECKS.photo.last },
+      text: { order: DECKS.text.order, pos: DECKS.text.pos, last: DECKS.text.last }
+    }));
+  } catch (e) {}
+}
+function drawContent(kind){
+  const d = DECKS[kind];
+  const n = kind === 'photo' ? PHOTO_WORDS.length : TEXT_LINES.length;
+  if (!n) return 0;
+  if (!validDeck(d.order, n) || d.pos >= n){
+    d.order = shuffleDeck(n, d.last);   // 新的一轮：重洗，避开上一轮最后一张
+    d.pos = 0;
+  }
+  const idx = d.order[d.pos++];
+  d.last = idx;
+  saveDecks();
+  return idx;
+}
+loadDecks();
+
 function openPhoto(i, p){
   const w = PHOTO_WORDS[i] || { cap:'', txt:'' };
   capEl.textContent = w.cap || ('第 ' + (i + 1) + ' 张');
@@ -1825,8 +1894,8 @@ window.addEventListener('pointerup', function(e){
   if (phase === 'sky'){
     const hit = pickAt(e.clientX, e.clientY);
     if (hit){
-      if (hit.kind === 'photo') openPhoto(hit.idx, hit);
-      else openLetter(hit.idx, hit);
+      if (hit.kind === 'photo') openPhoto(drawContent('photo'), hit);
+      else openLetter(drawContent('text'), hit);
     } else {
       startRetract();                                   // 点空白：收回成星系
     }
