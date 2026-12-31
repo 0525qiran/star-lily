@@ -156,6 +156,8 @@
   .city-title span{font-family:var(--zh);font-size:8.5px;letter-spacing:.16em;color:rgba(205,222,250,.42)}
   .city-gear{border:0;background:transparent;padding:2px 0;font:10px/1 inherit;letter-spacing:.12em;color:rgba(205,222,250,.56);cursor:pointer;font-family:var(--zh)}
   .city-gear:hover{color:rgba(255,238,214,.92)}
+  .city-tools{display:flex;align-items:center;gap:10px;flex:0 0 auto}
+  .city-gear:disabled{opacity:.55;cursor:default}
   .city-row{display:flex;align-items:center;gap:7px;width:100%;min-height:30px;padding:5px 0;border:0;border-radius:8px;
     background:transparent;color:inherit;font-family:var(--zh);text-align:left;cursor:pointer;appearance:none;-webkit-appearance:none}
   .city-row + .city-row{border-top:1px solid rgba(190,215,255,.08);border-radius:0}
@@ -332,6 +334,10 @@
   .disp-sw i{position:absolute;left:3px;top:50%;width:18px;height:18px;margin-top:-9px;border-radius:50%;background:rgba(205,220,248,.55);transition:left .25s ease,background .25s ease}
   .disp-sw[aria-checked="true"]{background:rgba(255,214,160,.28);border-color:rgba(255,214,160,.55)}
   .disp-sw[aria-checked="true"] i{left:25px;background:rgba(255,246,230,.95)}
+  /* 设置 · 这台设备（Y / L） */
+  .devwho{display:flex;gap:6px;flex:0 0 auto}
+  .devwho button{min-width:40px;padding:8px 12px;border-radius:999px;border:1px solid rgba(190,215,255,.2);background:rgba(4,8,16,.45);color:rgba(220,233,255,.7);font:12px/1 var(--zh);letter-spacing:.08em;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  .devwho button.on{border-color:rgba(255,214,160,.55);background:rgba(255,214,160,.16);color:#fff2dc}
   /* 设置 · 应用（网页里下载 APK；App 里换成检查更新） */
   .p-app{margin-top:12px}
   .app-go{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;padding:9px 15px;border-radius:999px;border:1px solid rgba(255,214,160,.5);background:rgba(255,214,160,.14);color:rgba(255,244,226,.94);font:11.5px/1 var(--zh);letter-spacing:.1em;text-decoration:none;cursor:pointer;white-space:nowrap;-webkit-tap-highlight-color:transparent}
@@ -426,7 +432,7 @@
       box-shadow:0 14px 36px rgba(0,0,0,.28), inset 0 1px 0 rgba(255,255,255,.06)}
     #rightDock .city-widget{flex:1;min-width:0;padding:0;border:0;border-radius:0;background:transparent;
       box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
-    #rightDock .city-head{display:none}
+    #rightDock .city-head{display:flex;margin-bottom:2px}
     #rightDock .city-row{min-height:27px;padding:3px 0}
     #rightDock .city-time,#rightDock .city-temp{font-size:14px}
     #rightDock .days-card{flex:0 0 104px;margin-left:10px;padding:0 0 0 12px;border:0;border-left:1px solid rgba(190,215,255,.12);border-radius:0;
@@ -634,7 +640,7 @@
   <div class="glass city-widget" id="cityWidget" aria-label="Y 和 L 两边的城市、时间与天气">
     <div class="city-head">
       <span class="city-title">双城 <span>Y / L</span></span>
-      <button class="city-gear" type="button" data-open-settings>设置</button>
+      <span class="city-tools"><button class="city-gear" id="locBtn" type="button" aria-label="用当前位置更新所在区域">定位</button><button class="city-gear" type="button" data-open-settings>设置</button></span>
     </div>
     <button class="city-row" id="rowY" type="button" aria-label="刷新 Y 的天气">
       <span class="who-orb y">Y</span>
@@ -703,6 +709,14 @@
         </div>
       </section>
     </div>
+    <section class="p-block p-display p-dev" aria-label="这台设备">
+      <div class="disp-row">
+        <div class="disp-txt"><b>这台设备</b><span>定位会更新到谁的城市；随笔、纪念日也记在这个人名下（只记在本机）</span></div>
+        <div class="devwho" id="devWho" role="group" aria-label="这台设备是">
+          <button type="button" data-devwho="me">Y</button><button type="button" data-devwho="her">L</button>
+        </div>
+      </div>
+    </section>
     <section class="p-block p-display" aria-label="显示">
       <div class="disp-row">
         <div class="disp-txt"><b>纯净模式</b><span>首页只留星空背景；轻触屏幕空白处，或再从这里关掉，就回来</span></div>
@@ -712,7 +726,7 @@
     <section class="p-block p-app" aria-label="应用">
       <div class="disp-row">
         <div class="disp-txt"><b>安卓 App</b><span id="appDesc">把星河装进手机，从桌面图标直接打开；覆盖安装不丢数据。iPhone 用 Safari「添加到主屏幕」即可</span></div>
-        <a class="app-go" id="appDownload" href="apk/starlily-debug-1.2.apk">下载 APK</a>
+        <a class="app-go" id="appDownload" href="apk/starlily-debug-1.3.apk">下载 APK</a>
         <button class="app-go" id="appCheck" type="button" style="display:none">检查更新</button>
       </div>
       <p class="app-msg" id="appMsg" role="status"></p>
@@ -722,7 +736,7 @@
       <button class="p-save" id="pSave" type="button">保存</button>
       <button class="p-cancel" type="button" data-close-settings>取消</button>
     </div>
-    <p class="p-foot">城市留空就显示“未设置”。农历生日按平月计算；如果生日在闰月，请选择对应的平月。城市只用来取天气和时区。</p>
+    <p class="p-foot">城市留空就显示“未设置”。农历生日按平月计算；如果生日在闰月，请选择对应的平月。城市只用来取天气和时区。首页双城卡片右上角点「定位」可按当前位置自动更新到城市 / 区（只存城市和区名，不存精确坐标）；手动改城市会清掉定位的区名。</p>
   </div>
 </div>
 
@@ -765,8 +779,8 @@
      ========================================================= */
   var PROFILE_TITLE = '__STARLILY_PROFILE__';
   var DEFAULT_PROFILE = {
-    y: { city: '重庆', lat: 29.56026, lon: 106.55771, tz: 'Asia/Shanghai', lunarMonth: null, lunarDay: null },
-    l: { city: '', lat: null, lon: null, tz: '', lunarMonth: null, lunarDay: null }
+    y: { city: '重庆', lat: 29.56026, lon: 106.55771, tz: 'Asia/Shanghai', lunarMonth: null, lunarDay: null, district: '', regionAt: '', regionSrc: '' },
+    l: { city: '', lat: null, lon: null, tz: '', lunarMonth: null, lunarDay: null, district: '', regionAt: '', regionSrc: '' }
   };
   var profile = { y: Object.assign({}, DEFAULT_PROFILE.y), l: Object.assign({}, DEFAULT_PROFILE.l) };
   var profileRowId = null;
@@ -787,6 +801,9 @@
       var mm = numOrNull(p.lunarMonth), dd = numOrNull(p.lunarDay);
       out.lunarMonth = (mm && mm % 1 === 0 && mm >= 1 && mm <= 12) ? mm : null;
       out.lunarDay = (dd && dd % 1 === 0 && dd >= 1 && dd <= 30) ? dd : null;
+      out.district = (typeof p.district === 'string') ? p.district : '';
+      out.regionAt = (typeof p.regionAt === 'string') ? p.regionAt : '';
+      out.regionSrc = (typeof p.regionSrc === 'string') ? p.regionSrc : '';
     }
     if (!out.city) { out.city = ''; out.lat = null; out.lon = null; out.tz = ''; }
     return out;
@@ -797,11 +814,13 @@
   }
 
   async function loadProfile() {
+    var loaded = false;
     if (CLOUD) {
       try {
         var rows = await CLOUD.list('bag');
         var row = (rows || []).filter(function (r) { return r.title === PROFILE_TITLE; })[0];
         if (row) {
+          loaded = true;
           profileRowId = row.id;
           try { profile = normalizeProfile(JSON.parse(row.note || '{}')); }
           catch (e) { profile = normalizeProfile(null); }
@@ -809,6 +828,7 @@
       } catch (e) { /* 云端暂时不可用时先用默认配置 */ }
     }
     onProfileChanged();
+    if (loaded) setTimeout(function () { autoLocate(); }, 1500);
   }
 
   async function saveProfile(next) {
@@ -919,9 +939,10 @@
   function renderCityRows() {
     ['y', 'l'].forEach(function (k) {
       var p = profile[k], els = whoState[k];
-      els.city.textContent = p.city || '未设置';
+      els.city.textContent = p.city ? (p.city + (p.district ? '·' + shortDistrict(p.district) : '')) : '未设置';
+      els.city.title = p.city ? placeLabel(p) : '';
       els.row.classList.toggle('is-unset', !p.city);
-      els.row.setAttribute('aria-label', p.city ? ('刷新 ' + whoName(k) + ' 在' + p.city + '的天气') : (whoName(k) + ' 还没设置城市，点一下去设置'));
+      els.row.setAttribute('aria-label', p.city ? ('刷新 ' + whoName(k) + ' 在' + placeLabel(p) + '的天气') : (whoName(k) + ' 还没设置城市，点一下去设置'));
       if (!p.city) {
         els.time.textContent = '--:--';
         els.temp.textContent = '—';
@@ -971,11 +992,11 @@
       var lo = daily.temperature_2m_min && daily.temperature_2m_min[0];
       if (hi != null && lo != null) bits.push('最高 ' + Math.round(hi) + '° / 最低 ' + Math.round(lo) + '°');
       if (cur.relative_humidity_2m != null) bits.push('湿度 ' + Math.round(Number(cur.relative_humidity_2m)) + '%');
-      els.row.title = p.city + ' · ' + bits.join(' · ');
+      els.row.title = placeLabel(p) + ' · ' + bits.join(' · ');
     } catch (e) {
       els.temp.textContent = '—';
       els.desc.textContent = '没回来';
-      els.row.title = p.city + ' 的天气暂时没回来，点一下重试';
+      els.row.title = placeLabel(p) + ' 的天气暂时没回来，点一下重试';
     }
   }
   function fetchAllWeather() { ['y', 'l'].forEach(loadWeatherFor); }
@@ -986,6 +1007,168 @@
       loadWeatherFor(k);
     });
   });
+
+  /* =========================================================
+     四·二、区域级定位（只到城市 / 区，不保存精确坐标）
+     位置 → 反查中文区域名 → 用城市中心坐标（open-meteo）取天气/时区。
+     只把「城市 + 区名 + 城市中心坐标」写进云端资料；设备坐标用完即丢。
+     每台设备只更新「这台设备」对应的那个人（设置里选 Y / L，存本机）。
+     ========================================================= */
+  var LOC_AT_KEY = 'starlily-loc-at';
+  var LOC_MIN_GAP = 30 * 60 * 1000;   // 30 分钟内不重复自动定位
+  var locBusy = false;
+
+  function placeLabel(p){ return (p.city || '') + (p.district ? ' ' + p.district : ''); }
+  function shortDistrict(d){
+    var s = String(d || '').trim();
+    return s.replace(/(特别行政区|自治县|自治州|区|县|市|旗)$/, '') || s;
+  }
+  function locNativeGeo(){
+    try {
+      var C = window.Capacitor;
+      if (!(C && C.isNativePlatform && C.isNativePlatform())) return null;
+      // Capacitor 原生 WebView 里 window.Capacitor 是原生注入的桥：插件挂在 Plugins 上
+      if (C.Plugins && C.Plugins.Geolocation && typeof C.Plugins.Geolocation.getCurrentPosition === 'function') return C.Plugins.Geolocation;
+      if (typeof C.registerPlugin === 'function'){
+        if (!window.__starlilyGeo) window.__starlilyGeo = C.registerPlugin('Geolocation');
+        return window.__starlilyGeo;
+      }
+    } catch (e) {}
+    return null;
+  }
+  function getDeviceCoords(maxAge){
+    var age = (typeof maxAge === 'number') ? maxAge : 300000;
+    return new Promise(function (resolve, reject) {
+      var nativeGeo = locNativeGeo();
+      if (nativeGeo && nativeGeo.getCurrentPosition){
+        nativeGeo.getCurrentPosition({ enableHighAccuracy: false, timeout: 9000, maximumAge: age }).then(function (r) {
+          if (!r || !r.coords) { reject({ code: 'unavailable' }); return; }
+          resolve({ latitude: r.coords.latitude, longitude: r.coords.longitude });
+        }, function (err) { reject(err || { code: 'unavailable' }); });
+        return;
+      }
+      if (!navigator.geolocation){ reject({ code: 'unavailable' }); return; }
+      navigator.geolocation.getCurrentPosition(function (pos) {
+        resolve({ latitude: pos.coords.latitude, longitude: pos.coords.longitude });
+      }, function (err) { reject(err || { code: 'unavailable' }); }, { enableHighAccuracy: false, timeout: 9000, maximumAge: age });
+    });
+  }
+  function isDeniedError(err){
+    if (!err) return false;
+    if (err.code === 1) return true;
+    var c = String(err.code || '');
+    return c === 'OS-PLUG-GLOC-0003' || c === 'OS-PLUG-GLOC-0009' || /denied|permission/i.test(String(err.message || ''));
+  }
+  function getIpCoords(){
+    function fromPair(lat, lon){
+      var la = Number(lat), lo = Number(lon);
+      if (lat == null || lon == null || !isFinite(la) || !isFinite(lo)) throw new Error('ip');
+      return { latitude: la, longitude: lo };
+    }
+    var chain = [
+      function () { return fetch('https://ipinfo.io/json').then(function (r) { if (!r.ok) throw new Error('ip'); return r.json(); }).then(function (j) {
+        var p = String(j.loc || '').split(',');
+        return fromPair(p[0], p[1]);
+      }); },
+      function () { return fetch('https://api.ip.sb/geoip').then(function (r) { if (!r.ok) throw new Error('ip'); return r.json(); }).then(function (j) {
+        return fromPair(j.latitude, j.longitude);
+      }); },
+      function () { return fetch('https://ipwho.is/').then(function (r) { if (!r.ok) throw new Error('ip'); return r.json(); }).then(function (j) {
+        if (!j || j.success === false) throw new Error('ip');
+        return fromPair(j.latitude, j.longitude);
+      }); }
+    ];
+    var i = 0;
+    function next(){
+      if (i >= chain.length) return Promise.reject(new Error('ip'));
+      return chain[i++]().catch(function () { return next(); });
+    }
+    return next();
+  }
+  function reverseRegion(lat, lon){
+    var u = 'https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=' + encodeURIComponent(lat) + '&longitude=' + encodeURIComponent(lon) + '&localityLanguage=zh-Hans';
+    return fetch(u).then(function (r) { if (!r.ok) throw new Error('reverse'); return r.json(); }).then(function (j) {
+      var province = String(j.principalSubdivision || '').trim();
+      var cityField = String(j.city || '').trim();
+      var locality = String(j.locality || '').trim();
+      var city = (cityField && cityField !== locality) ? cityField : (province || cityField);
+      var district = (locality && locality !== city) ? locality : '';
+      if (!city) throw new Error('no region');
+      return { city: city, district: district };
+    });
+  }
+  function geocodeCity(name){
+    var variants = [name];
+    var stripped = String(name || '').replace(/(特别行政区|市)$/, '');
+    if (stripped && stripped !== name) variants.push(stripped);
+    var i = 0;
+    function next(){
+      if (i >= variants.length) return Promise.reject(new Error('geocode'));
+      var q = variants[i++];
+      return geocode(q).catch(function () { return next(); });
+    }
+    return next();
+  }
+  function locateWhoKey(){ return defaultWriterWho() === 'her' ? 'l' : 'y'; }
+
+  async function locateAndUpdate(fresh){
+    if (locBusy) return { ok: false, reason: 'busy' };
+    locBusy = true;
+    try { localStorage.setItem(LOC_AT_KEY, String(Date.now())); } catch (e) {}
+    try {
+      var coords = null, src = 'geo';
+      try { coords = await getDeviceCoords(fresh ? 0 : 300000); }
+      catch (err) {
+        if (isDeniedError(err)) return { ok: false, reason: 'denied' };
+        coords = await getIpCoords(); src = 'ip';
+      }
+      var reg = await reverseRegion(coords.latitude, coords.longitude);
+      var g = await geocodeCity(reg.city);
+      if (!g || g.lat == null || g.lon == null) throw new Error('geocode');
+      var k = locateWhoKey();
+      var next = normalizeProfile(profile);
+      var p = next[k];
+      var dist = reg.district || '';
+      var changed = (p.city !== g.name) || ((p.district || '') !== dist) || (p.lat !== g.lat) || (p.lon !== g.lon) || (p.tz !== g.tz);
+      p.city = g.name; p.lat = g.lat; p.lon = g.lon; p.tz = g.tz || p.tz;
+      p.district = dist; p.regionAt = new Date().toISOString(); p.regionSrc = src;
+      await saveProfile(next);
+      return { ok: true, key: k, changed: changed, city: p.city, district: p.district, src: src };
+    } catch (e) {
+      return { ok: false, reason: (e && e.message) || 'error' };
+    } finally { locBusy = false; }
+  }
+  function locThrottled(){
+    try { var t = Number(localStorage.getItem(LOC_AT_KEY) || 0); return !!(t && Date.now() - t < LOC_MIN_GAP); } catch (e) { return false; }
+  }
+  function locWhoExplicit(){ return savedWriterWho() || timezoneWriterWho(); }
+  function autoLocate(){
+    if (locThrottled()) return;
+    if (document.visibilityState === 'hidden') return;
+    if (!locWhoExplicit()) return;   // 身份不明确（没选过 Y/L 且时区分不出）时不自动改任何人的城市
+    locateAndUpdate().catch(function () {});
+  }
+
+  var locBtn = $('locBtn');
+  if (locBtn){
+    locBtn.addEventListener('click', function (e) {
+      e.stopPropagation();
+      if (locBtn.disabled) return;
+      if (!locWhoExplicit()){
+        openSettings();
+        profileMsg.textContent = '先在「这台设备」里选 Y 还是 L，再点定位。';
+        return;
+      }
+      locBtn.disabled = true;
+      locBtn.textContent = '定位中…';
+      locateAndUpdate(true).then(function (r) {
+        if (r && r.ok) locBtn.textContent = r.changed ? '已更新' : '已是最新';
+        else if (r && r.reason === 'denied') locBtn.textContent = '没授权';
+        else locBtn.textContent = '没成功';
+        setTimeout(function () { locBtn.disabled = false; locBtn.textContent = '定位'; }, 1800);
+      });
+    });
+  }
 
   /* =========================================================
      五、农历生日倒计时
@@ -1456,6 +1639,7 @@
       fields[k].month.value = p.lunarMonth ? String(p.lunarMonth) : '';
       fields[k].day.value = p.lunarDay ? String(p.lunarDay) : '';
     });
+    paintDevWho();
     profileVeil.classList.add('on');
     profileVeil.setAttribute('aria-hidden', 'false');
     setTimeout(function () { try { fields.y.city.focus(); } catch (e) {} }, 80);
@@ -1510,6 +1694,7 @@
             return;
           }
         }
+        if (city !== (profile[k].city || '')) { person.district = ''; person.regionAt = ''; person.regionSrc = ''; }
       }
       profileMsg.textContent = '正在保存到云端…';
       await saveProfile(next);
@@ -1546,6 +1731,23 @@
     if (t && t.closest && t.closest('#profileVeil,#annVeil,#albumVeil,#fnToggle,#funcPanel')) return;
     setPure(false);
   });
+
+  /* 这台设备：Y / L（存本机 starlily-who；定位、随笔、纪念日都按这个记） */
+  var devWhoBox = $('devWho');
+  function paintDevWho() {
+    if (!devWhoBox) return;
+    var cur = defaultWriterWho();
+    var btns = devWhoBox.querySelectorAll('button');
+    for (var i = 0; i < btns.length; i++) btns[i].classList.toggle('on', btns[i].getAttribute('data-devwho') === cur);
+  }
+  if (devWhoBox) devWhoBox.addEventListener('click', function (e) {
+    var b = e.target && e.target.closest ? e.target.closest('button[data-devwho]') : null;
+    if (!b) return;
+    try { localStorage.setItem('starlily-who', b.getAttribute('data-devwho')); } catch (err) {}
+    paintDevWho();
+    renderDiary();
+  });
+  paintDevWho();
 
   /* 应用：网页里给下载链接；App 里换成「检查更新」 */
   var appNative = false;
