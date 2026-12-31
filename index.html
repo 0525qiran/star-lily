@@ -1824,34 +1824,59 @@ let dragging = false, dragLX = 0, dragLY = 0, dragVelX = 0;
    也就是 click 事件里调才稳。
    --------------------------------------------------------------------- */
 let fsDone = false;
+let burstWait = 0;   // 等全屏落定的定时器 id（0 = 没有在等）
 
 function isStandalone(){
   return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ||
          window.navigator.standalone === true;
 }
 
-function goFullscreen(){
-  if (fsDone || isStandalone()) return;
-  if (document.fullscreenElement || document.webkitFullscreenElement){ fsDone = true; return; }
+/* 返回 true = 已发起全屏请求（成败由 fullscreenchange / onFail 接着处理） */
+function goFullscreen(onFail){
+  if (fsDone || isStandalone()) return false;
+  if (document.fullscreenElement || document.webkitFullscreenElement){ fsDone = true; return false; }
   const el = document.documentElement;
   const req = el.requestFullscreen || el.webkitRequestFullscreen ||
               el.webkitRequestFullScreen || el.msRequestFullscreen;
-  if (!req) return;
+  if (!req) return false;
   try {
     const p = req.call(el, { navigationUI: 'hide' });
-    if (p && p.then) p.catch(function(){});
-  } catch (e) {}
+    if (p && p.then) p.catch(function(){ if (onFail) onFail(); });
+    return true;
+  } catch (e) { return false; }
+}
+
+/* 全屏真正生效的那一刻：如果正在等它炸开，下一帧按全屏后的尺寸 resize 再开始炸开。
+   这样「全屏」和「炸开」是同一个瞬间发生的，不会先全屏、停一下才放大。 */
+function onFullscreenEntered(){
+  if (!burstWait) return;
+  clearTimeout(burstWait);
+  burstWait = 0;
+  requestAnimationFrame(function(){
+    resize();
+    beginBurst();
+  });
 }
 
 document.addEventListener('fullscreenchange', function(){
-  if (document.fullscreenElement) fsDone = true;
+  if (document.fullscreenElement){ fsDone = true; onFullscreenEntered(); }
 });
 document.addEventListener('webkitfullscreenchange', function(){
-  if (document.webkitFullscreenElement) fsDone = true;
+  if (document.webkitFullscreenElement){ fsDone = true; onFullscreenEntered(); }
 });
 
-/* 用 click（手势已完成）而不是 pointerdown */
-cv.addEventListener('click', function(){ goFullscreen(); });
+/* 用 click（手势已完成）而不是 pointerdown；星系阶段在同一个 click 里请求全屏再炸开 */
+cv.addEventListener('click', function(e){
+  if (phase === 'galaxy'){
+    if (viewing) return;
+    if (performance.now() - downT > 600) return;
+    const dx = e.clientX - downX, dy = e.clientY - downY;
+    if (dx * dx + dy * dy > 24 * 24) return;
+    tapGalaxy();
+  } else {
+    goFullscreen();
+  }
+});
 
 cv.addEventListener('pointerdown', function(e){
   downX = e.clientX; downY = e.clientY;
@@ -1887,10 +1912,6 @@ window.addEventListener('pointerup', function(e){
   const dx = e.clientX - downX, dy = e.clientY - downY;
   if (dx * dx + dy * dy > 24 * 24) return;              // 拖过就不算点击
 
-  if (phase === 'galaxy'){
-    startBurst();
-    return;
-  }
   if (phase === 'sky'){
     const hit = pickAt(e.clientX, e.clientY);
     if (hit){
@@ -1902,12 +1923,27 @@ window.addEventListener('pointerup', function(e){
   }
 });
 
-function startBurst(){
+/* 真正开始炸开（相位切换到 burst） */
+function beginBurst(){
+  burstWait = 0;
+  if (phase !== 'galaxy') return;
   phase = 'burst';
   burstP = 0;
   flash = 1;
   userTilt = 0;
   yawVel = 0;
+}
+
+/* 点了一下星系：先请求全屏；等全屏生效的那一帧再开始炸开。
+   没有全屏可用（iPhone / 已全屏 / 已被拒绝）时，当场炸开。 */
+function tapGalaxy(){
+  if (phase !== 'galaxy' || burstWait) return;
+  const asked = goFullscreen(function(){
+    if (burstWait){ clearTimeout(burstWait); burstWait = 0; }
+    beginBurst();
+  });
+  if (!asked){ beginBurst(); return; }
+  burstWait = setTimeout(function(){ beginBurst(); }, 450);   // 兜底：全屏没回音也会炸开
 }
 
 function startRetract(){
