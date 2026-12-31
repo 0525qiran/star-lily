@@ -332,6 +332,12 @@
   .disp-sw i{position:absolute;left:3px;top:50%;width:18px;height:18px;margin-top:-9px;border-radius:50%;background:rgba(205,220,248,.55);transition:left .25s ease,background .25s ease}
   .disp-sw[aria-checked="true"]{background:rgba(255,214,160,.28);border-color:rgba(255,214,160,.55)}
   .disp-sw[aria-checked="true"] i{left:25px;background:rgba(255,246,230,.95)}
+  /* 设置 · 应用（网页里下载 APK；App 里换成检查更新） */
+  .p-app{margin-top:12px}
+  .app-go{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;padding:9px 15px;border-radius:999px;border:1px solid rgba(255,214,160,.5);background:rgba(255,214,160,.14);color:rgba(255,244,226,.94);font:11.5px/1 var(--zh);letter-spacing:.1em;text-decoration:none;cursor:pointer;white-space:nowrap;-webkit-tap-highlight-color:transparent}
+  .app-go:active{background:rgba(255,214,160,.28)}
+  .app-msg{margin:8px 0 0;font-size:10px;line-height:1.6;letter-spacing:.04em;color:rgba(215,229,252,.62)}
+  .app-msg:empty{display:none}
   /* 纯净模式：首页只留星空（轻触屏幕回来） */
   body.pure #leftCol,body.pure #clockBanner,body.pure #diaryCard,body.pure #rightDock,body.pure .brand-fixed{opacity:0;pointer-events:none;filter:blur(10px);transition:opacity .5s ease,filter .5s ease}
 
@@ -702,6 +708,14 @@
         <div class="disp-txt"><b>纯净模式</b><span>首页只留星空背景；轻触屏幕空白处，或再从这里关掉，就回来</span></div>
         <button class="disp-sw" id="pureToggle" type="button" role="switch" aria-checked="false" aria-label="纯净模式"><i></i></button>
       </div>
+    </section>
+    <section class="p-block p-app" aria-label="应用">
+      <div class="disp-row">
+        <div class="disp-txt"><b>安卓 App</b><span id="appDesc">把星河装进手机，从桌面图标直接打开；覆盖安装不丢数据。iPhone 用 Safari「添加到主屏幕」即可</span></div>
+        <a class="app-go" id="appDownload" href="apk/starlily-debug-1.2.apk">下载 APK</a>
+        <button class="app-go" id="appCheck" type="button" style="display:none">检查更新</button>
+      </div>
+      <p class="app-msg" id="appMsg" role="status"></p>
     </section>
     <p class="p-msg" id="profileMsg" role="status"></p>
     <div class="p-actions">
@@ -1532,6 +1546,33 @@
     if (t && t.closest && t.closest('#profileVeil,#annVeil,#albumVeil,#fnToggle,#funcPanel')) return;
     setPure(false);
   });
+
+  /* 应用：网页里给下载链接；App 里换成「检查更新」 */
+  var appNative = false;
+  try { appNative = !!(window.Capacitor && typeof window.Capacitor.isNativePlatform === 'function' && window.Capacitor.isNativePlatform()); } catch (e) {}
+  var appDl = $('appDownload'), appChk = $('appCheck'), appMsg = $('appMsg'), appDesc = $('appDesc');
+  if (appNative) {
+    if (appDl) appDl.style.display = 'none';
+    if (appChk) appChk.style.display = '';
+    if (appDesc) appDesc.textContent = '已安装安卓 App，从桌面图标打开就是全屏。有新版时启动会自动提示，也可以点这里手动检查';
+    if (appChk) appChk.addEventListener('click', function () {
+      appMsg.textContent = '正在检查…';
+      var s = document.createElement('script');
+      s.src = 'https://0525qiran.github.io/star-lily/app-version.js?t=' + Date.now();
+      s.onload = function () {
+        var rem = window.__STARLILY_UPDATE__, inf = window.__STARLILY_APP_INFO__;
+        if (!rem || !Number(rem.versionCode)) { appMsg.textContent = '暂时查不到更新信息，请稍后再试。'; return; }
+        if (inf && Number(rem.versionCode) > Number(inf.versionCode)) {
+          appMsg.textContent = '发现新版本 ' + (rem.versionName || ('v' + rem.versionCode)) + '，正在打开浏览器下载…';
+          try { window.open(rem.apk, '_system'); } catch (e) {}
+        } else {
+          appMsg.textContent = '已是最新版本' + (inf && inf.versionName ? '（' + inf.versionName + '）' : '') + '。';
+        }
+      };
+      s.onerror = function () { appMsg.textContent = '没网或取不到更新信息，请稍后再试。'; };
+      document.head.appendChild(s);
+    });
+  }
 
   /* =========================================================
      八、功能区展开
