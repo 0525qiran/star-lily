@@ -1,0 +1,40 @@
+/* YL 启动过场：星轨弧旋转 + 风雨兰轻摆（仅 App 内/调试时出现，见 launch.js） */
+#ylLaunch{
+  position:fixed;inset:0;z-index:99999;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:clamp(18px,4.5vh,34px);
+  background:radial-gradient(120% 95% at 50% 30%, #13294a 0%, #0a1730 44%, #030712 100%);
+  color:#ffe9cc;cursor:pointer;-webkit-tap-highlight-color:transparent;
+  opacity:1;transition:opacity .42s ease;will-change:opacity;
+  -webkit-user-select:none;user-select:none;overflow:hidden;
+}
+#ylLaunch.out{opacity:0;pointer-events:none}
+#ylLaunch.out.fast{transition-duration:.18s}
+#ylLaunch .yl-stage{position:relative;width:min(66vw,300px);aspect-ratio:1;animation:ylFadeIn .4s ease both}
+#ylLaunch .yl-arcs{position:absolute;inset:0;width:100%;height:100%;display:block;
+  transform-origin:50% 50%;animation:ylSpin 1.75s cubic-bezier(.38,0,.22,1) .5s both;will-change:transform}
+#ylLaunch .yl-lily{position:absolute;left:50%;bottom:5.4%;height:63%;width:auto;display:block;
+  transform:translateX(-50%);transform-origin:50% 96%;
+  animation:ylSway 1.3s ease-in-out .16s both;will-change:transform;
+  filter:drop-shadow(0 0 18px rgba(255,190,120,.22))}
+#ylLaunch .yl-word{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center}
+#ylLaunch .yl-name{font-family:"Cormorant Garamond","Times New Roman",Georgia,serif;font-size:clamp(30px,8.5vw,42px);
+  letter-spacing:.42em;padding-left:.42em;line-height:1;color:#ffe9cc;animation:ylRise .7s ease .42s both}
+#ylLaunch .yl-sub{font-family:var(--zh,"LXGW WenKai","Songti SC",serif);font-size:clamp(9.5px,2.6vw,11px);
+  letter-spacing:.34em;padding-left:.34em;color:rgba(205,222,250,.55);animation:ylRise .7s ease .62s both}
+#ylLaunch .yl-skip{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + 26px);text-align:center;
+  font-family:var(--zh,"LXGW WenKai","Songti SC",serif);font-size:10px;letter-spacing:.3em;color:rgba(205,222,250,.3);
+  animation:ylFadeIn .6s ease 1.1s both}
+@keyframes ylFadeIn{from{opacity:0}to{opacity:1}}
+@keyframes ylRise{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+@keyframes ylSpin{from{transform:rotate(0deg)}to{transform:rotate(100deg)}}
+@keyframes ylSway{
+  0%{transform:translateX(-50%) rotate(0deg)}
+  22%{transform:translateX(-50%) rotate(-2.3deg)}
+  48%{transform:translateX(-50%) rotate(1.8deg)}
+  72%{transform:translateX(-50%) rotate(-1deg)}
+  100%{transform:translateX(-50%) rotate(0deg)}
+}
+@media (prefers-reduced-motion: reduce){
+  #ylLaunch .yl-stage,#ylLaunch .yl-arcs,#ylLaunch .yl-lily,#ylLaunch .yl-name,#ylLaunch .yl-sub,#ylLaunch .yl-skip{animation:none !important}
+}
