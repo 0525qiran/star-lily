@@ -279,6 +279,10 @@
   .tile.wide{grid-column:1/-1;min-height:80px;flex-direction:row;align-items:center;gap:12px}
   .tile.wide .txt{display:flex;flex-direction:column}
   .tile.wide .arrow{margin:0 0 0 auto;align-self:center}
+  button.tile{width:100%;font:inherit;color:inherit;text-align:left;cursor:pointer;appearance:none;-webkit-appearance:none;-webkit-tap-highlight-color:transparent}
+  .tile.wide.tile-set{min-height:64px;padding-top:11px;padding-bottom:11px}
+  .tile-set .nm{font-size:17px}
+  .tile-set .ds{font-size:9.5px}
   .panel-foot{margin:12px 0 0;font-size:10px;letter-spacing:.08em;line-height:1.7;color:rgba(205,222,250,.38)}
   .foot-mobile{display:none}
 
@@ -318,6 +322,18 @@
   .p-cancel{border:1px solid rgba(190,215,255,.16);background:rgba(8,12,24,.35);color:rgba(220,233,255,.62)}
   .p-save:disabled{opacity:.5}
   .p-foot{margin:10px 0 0;font-size:9.5px;line-height:1.7;letter-spacing:.04em;color:rgba(205,222,250,.36)}
+  /* 设置 · 显示（纯净模式开关） */
+  .p-display{margin-top:12px}
+  .disp-row{display:flex;align-items:center;justify-content:space-between;gap:14px}
+  .disp-txt{min-width:0}
+  .disp-txt b{display:block;font-weight:400;font-size:12px;letter-spacing:.1em;color:rgba(238,245,255,.9)}
+  .disp-txt span{display:block;margin-top:4px;font-size:9.5px;line-height:1.6;letter-spacing:.04em;color:rgba(205,222,250,.5)}
+  .disp-sw{flex:0 0 auto;position:relative;width:46px;height:26px;padding:0;border-radius:999px;border:1px solid rgba(190,215,255,.24);background:rgba(4,8,16,.55);cursor:pointer;transition:background .25s ease,border-color .25s ease;-webkit-tap-highlight-color:transparent}
+  .disp-sw i{position:absolute;left:3px;top:50%;width:18px;height:18px;margin-top:-9px;border-radius:50%;background:rgba(205,220,248,.55);transition:left .25s ease,background .25s ease}
+  .disp-sw[aria-checked="true"]{background:rgba(255,214,160,.28);border-color:rgba(255,214,160,.55)}
+  .disp-sw[aria-checked="true"] i{left:25px;background:rgba(255,246,230,.95)}
+  /* 纯净模式：首页只留星空（轻触屏幕回来） */
+  body.pure #leftCol,body.pure #clockBanner,body.pure #diaryCard,body.pure #rightDock,body.pure .brand-fixed{opacity:0;pointer-events:none;filter:blur(10px);transition:opacity .5s ease,filter .5s ease}
 
   @media (max-width:979px) and (orientation:portrait), (max-width:979px) and (orientation:landscape) and (min-height:561px), (max-width:640px) and (orientation:landscape) and (max-height:560px){
     #homeLayer{position:fixed;left:46px;right:14px;top:calc(var(--sat) + 230px);bottom:calc(var(--sab) + 72px);z-index:10;
@@ -327,7 +343,7 @@
     #clockBanner{position:relative;left:auto;top:auto;width:100%;transform:none;flex:0 0 auto;pointer-events:auto}
     #leftCol{position:static;width:auto;max-height:none;overflow:visible;padding-right:0;gap:11px;flex:0 0 auto}
     body.fn-open #clockBanner{transform:translateY(-120px)}
-    body.fn-open #leftCol{transform:translateX(40px)}
+    body.fn-open #leftCol{transform:translateX(-40px)}
     body.fn-open #homeLayer{pointer-events:none}
     #rightDock{right:10px;top:calc(var(--sat) + 10px);width:clamp(198px, 52vw, 214px);gap:8px}
     .brand-fixed{left:14px;top:calc(var(--sat) + 12px);font-size:10px}
@@ -449,6 +465,80 @@
     #leftCol{left:16px;width:clamp(190px,30vw,250px)}
     #clockBanner{width:clamp(230px,30vw,280px)}
     #rightDock{right:14px;width:clamp(186px,18vw,214px)}
+  }
+  /* ---------- 电脑端（1280–1439）：给随笔让出空间 ---------- */
+  @media (min-width:1280px) and (max-width:1439px){
+    #clockBanner{width:clamp(280px,23vw,320px)}
+    #rightDock{width:clamp(190px,14vw,214px)}
+    #diaryCard{left:calc(50% + clamp(140px,12vw,170px) + 12px);right:calc(14px + clamp(190px,14vw,214px) + 12px);max-width:420px}
+  }
+  /* ---------- 宽屏电脑（≥1440）：单独一套更宽、更大的尺寸（不影响平板与手机） ---------- */
+  @media (min-width:1440px){
+    #leftCol{left:clamp(56px,5vw,110px);top:calc(var(--sat) + 94px);width:clamp(340px,26vw,460px);gap:16px}
+    .album-card{padding:16px 16px 15px}
+    .album-head{margin-bottom:12px}
+    .album-head .title{font-size:13px}
+    .album-head .count{font-size:12px}
+    .album-cap .txt{font-size:12px}
+    .album-note{font-size:10.5px}
+    .imp-card{padding:15px 16px 14px}
+    .kicker{font-size:11px}
+    .mini-link,.city-gear{font-size:11px}
+    .birth-lunar{font-size:11px}
+    .birth-next{font-size:10px}
+    .cal-day{height:26px}
+    .cal-day .d{font-size:12px}
+    .cal-week span{font-size:9px}
+    .cal-title{font-size:14px}
+    .cal-legend{font-size:9px}
+    .ann-head{margin-top:12px}
+    #clockBanner{width:clamp(300px,21vw,400px);padding:14px 18px 13px}
+    #clockBanner .clock-time .hm{font-size:clamp(48px,3.8vw,64px)}
+    #clockBanner .clock-time .ss{font-size:clamp(16px,1.5vw,22px)}
+    #clockBanner .clock-date{font-size:12px;margin-top:9px}
+    #diaryCard{left:calc(50% + clamp(160px,10.8vw,215px) + 16px);
+      right:calc(clamp(16px,1.5vw,36px) + clamp(214px,13vw,250px) + clamp(14px,1vw,20px));
+      max-width:560px;padding:14px 16px 13px}
+    #diaryCard .bubble{padding:8px 10px}
+    #diaryCard .bubble-text{font-size:12px}
+    #rightDock{right:clamp(16px,1.5vw,36px);width:clamp(214px,13vw,250px);gap:12px}
+    .city-widget,.days-card{padding:13px 15px 12px}
+    .city-name{font-size:12px}
+    .city-time,.city-temp{font-size:17px}
+    .city-desc{font-size:10px}
+    .city-row{min-height:34px}
+    .days-num{font-size:clamp(38px,3vw,48px)}
+    .days-unit{font-size:12px}
+    .days-since{font-size:9px}
+    .duo-orb{width:23px;height:23px;font-size:10px}
+    #funcPanel{left:clamp(44px,4vw,72px);width:min(46vw,680px);padding:26px 24px 22px}
+    .tiles{gap:12px}
+    .tile{min-height:130px;padding:17px 16px 14px}
+    .tile .no{font-size:11px}
+    .tile .en{font-size:9px}
+    .tile .nm{font-size:22px}
+    .tile .ds{font-size:11px}
+    .tile.wide{min-height:88px}
+    .tile.wide.tile-set{min-height:66px;padding-top:12px;padding-bottom:12px}
+    .tile-set .nm{font-size:19px}
+    .tile-set .ds{font-size:10.5px}
+    .panel-brand{font-size:11px}
+    .panel-sub{font-size:10px}
+    .panel-foot{font-size:11px}
+    .brand-fixed{left:clamp(22px,2vw,34px)}
+  }
+  /* ---------- 超大屏（≥1800）：再放大一档 ---------- */
+  @media (min-width:1800px){
+    #leftCol{width:clamp(400px,24vw,500px);gap:18px}
+    #clockBanner{width:clamp(360px,21vw,430px)}
+    #clockBanner .clock-time .hm{font-size:clamp(56px,3.6vw,68px)}
+    #diaryCard{left:calc(50% + clamp(160px,10.8vw,215px) + 16px);
+      right:calc(clamp(24px,1.8vw,44px) + clamp(230px,13.5vw,280px) + 20px)}
+    #rightDock{right:clamp(24px,1.8vw,44px);width:clamp(230px,13.5vw,280px);gap:14px}
+    #funcPanel{width:min(44vw,740px)}
+    .tiles{gap:13px}
+    .tile{min-height:138px}
+    .tile .nm{font-size:23px}
   }
   @media (prefers-reduced-motion:reduce){
     #sky,#fg{animation:none}
@@ -575,6 +665,7 @@
     <a class="tile" href="subpage.html?s=mood"><span class="no">III</span><span class="en">Moment</span><span class="nm">动态</span><span class="ds">今天</span><span class="arrow">›</span></a>
     <a class="tile" href="subpage.html?s=bloom"><span class="no">IV</span><span class="en">Blooms</span><span class="nm">花期</span><span class="ds">纪念日 · 约定</span><span class="arrow">›</span></a>
     <a class="tile wide" href="index.html"><span class="no">V</span><span class="en">Memory</span><span class="txt"><span class="nm">记忆</span><span class="ds">星河</span></span><span class="arrow">›</span></a>
+    <button class="tile wide tile-set" type="button" id="tileSettings" data-open-settings><span class="no">VI</span><span class="en">Settings</span><span class="txt"><span class="nm">设置</span><span class="ds">城市 · 生日 · 显示</span></span><span class="arrow">›</span></button>
   </nav>
   <p class="panel-foot"><span class="foot-desktop">轻触左侧箭头，回到此刻。</span><span class="foot-mobile">轻触右上角按钮，回到此刻。</span></p>
 </aside>
@@ -606,6 +697,12 @@
         </div>
       </section>
     </div>
+    <section class="p-block p-display" aria-label="显示">
+      <div class="disp-row">
+        <div class="disp-txt"><b>纯净模式</b><span>首页只留星空背景；轻触屏幕空白处，或再从这里关掉，就回来</span></div>
+        <button class="disp-sw" id="pureToggle" type="button" role="switch" aria-checked="false" aria-label="纯净模式"><i></i></button>
+      </div>
+    </section>
     <p class="p-msg" id="profileMsg" role="status"></p>
     <div class="p-actions">
       <button class="p-save" id="pSave" type="button">保存</button>
@@ -1416,6 +1513,26 @@
   var closers = document.querySelectorAll('[data-close-settings]');
   for (var ci = 0; ci < closers.length; ci++) closers[ci].addEventListener('click', closeSettings);
 
+  /* 纯净模式：首页只留星空（状态存在本机；轻触屏幕空白处回来） */
+  var pureKey = 'starlily-pure';
+  var pureSw = $('pureToggle');
+  function setPure(on, quiet) {
+    document.body.classList.toggle('pure', !!on);
+    if (pureSw) pureSw.setAttribute('aria-checked', on ? 'true' : 'false');
+    if (!quiet) { try { localStorage.setItem(pureKey, on ? '1' : '0'); } catch (e) {} }
+  }
+  if (pureSw) pureSw.addEventListener('click', function (e) {
+    e.stopPropagation();
+    setPure(!document.body.classList.contains('pure'));
+  });
+  try { setPure(localStorage.getItem(pureKey) === '1', true); } catch (e) {}
+  document.addEventListener('click', function (e) {
+    if (!document.body.classList.contains('pure')) return;
+    var t = e.target;
+    if (t && t.closest && t.closest('#profileVeil,#annVeil,#albumVeil,#fnToggle,#funcPanel')) return;
+    setPure(false);
+  });
+
   /* =========================================================
      八、功能区展开
      ========================================================= */
@@ -1430,6 +1547,8 @@
     panel.setAttribute('aria-hidden', open ? 'false' : 'true');
   }
   toggle.addEventListener('click', function (e) { e.stopPropagation(); setOpen(!open); });
+  var tileSet = $('tileSettings');
+  if (tileSet) tileSet.addEventListener('click', function () { setOpen(false); });
 
   /* =========================================================
      九、相册轮播
