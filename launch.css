@@ -35,6 +35,14 @@
   72%{transform:translateX(-50%) rotate(-1deg)}
   100%{transform:translateX(-50%) rotate(0deg)}
 }
+@media (max-height: 620px){
+  #ylLaunch{gap:10px}
+  #ylLaunch .yl-stage{width:min(60vw, 56vh, 280px)}
+  #ylLaunch .yl-word{gap:7px}
+  #ylLaunch .yl-name{font-size:clamp(24px, 7.5vh, 36px)}
+  #ylLaunch .yl-sub{font-size:9.5px}
+  #ylLaunch .yl-skip{bottom:calc(env(safe-area-inset-bottom,0px) + 10px)}
+}
 @media (prefers-reduced-motion: reduce){
   #ylLaunch .yl-stage,#ylLaunch .yl-arcs,#ylLaunch .yl-lily,#ylLaunch .yl-name,#ylLaunch .yl-sub,#ylLaunch .yl-skip{animation:none !important}
 }
