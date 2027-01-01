@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#050a18">
+<meta name="color-scheme" content="dark">
+<title>YL · 设备记录</title>
+<link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="assets/fonts/lxgw-wenkai/lxgwwenkai-regular.css">
+<link rel="stylesheet" href="assets/fonts/cormorant/cormorant.css">
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  :root{
+    --zh:"LXGW WenKai","Songti SC","STSong",serif;
+    --serif:"Cormorant Garamond","Times New Roman",serif;
+    --ink:#eef3ff; --muted:rgba(214,226,248,.58); --faint:rgba(205,222,250,.38);
+    --line:rgba(190,215,255,.16); --accent:#ffd6a0; --cool:#c7dcff;
+    --sat:env(safe-area-inset-top,0px); --sab:env(safe-area-inset-bottom,0px);
+  }
+  html,body{margin:0;min-height:100%;background:#050a18;color:var(--ink);font-family:var(--zh)}
+  body{background:
+    radial-gradient(900px 520px at 78% -8%, rgba(70,110,180,.24), rgba(5,10,24,0) 62%),
+    radial-gradient(700px 480px at 8% 104%, rgba(255,196,120,.08), rgba(5,10,24,0) 60%),
+    linear-gradient(180deg,#050a18,#070d1c 45%,#04070f);
+    min-height:100vh;padding:calc(var(--sat) + 26px) 18px calc(var(--sab) + 44px);-webkit-text-size-adjust:100%}
+  .wrap{max-width:780px;margin:0 auto}
+  a{color:inherit}
+  .back{display:inline-block;text-decoration:none;font-size:11.5px;letter-spacing:.1em;color:var(--muted);padding:7px 12px;border:1px solid var(--line);border-radius:999px;background:rgba(8,14,28,.4);transition:color .2s,border-color .2s}
+  .back:hover{color:#ffe9cc;border-color:rgba(255,214,160,.4)}
+  .eyebrow{margin-top:26px;font-family:var(--serif);font-size:10px;letter-spacing:.34em;color:rgba(255,222,180,.6)}
+  h1{margin:8px 0 0;font-weight:400;font-size:clamp(24px,6.4vw,32px);letter-spacing:.16em;color:rgba(242,247,255,.95)}
+  .lead{margin:12px 0 0;font-size:11.5px;line-height:1.9;letter-spacing:.04em;color:var(--muted);max-width:640px}
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:22px}
+  .stat{padding:14px 14px 12px;border-radius:16px;border:1px solid var(--line);background:linear-gradient(155deg,rgba(19,30,52,.55),rgba(5,9,18,.32))}
+  .stat .k{font-size:9.5px;letter-spacing:.22em;color:var(--faint)}
+  .stat .v{margin-top:8px;font-family:var(--serif);font-size:22px;line-height:1.1;color:rgba(244,249,255,.95)}
+  .stat .v.small{font-size:13px;font-family:var(--zh);letter-spacing:.04em;line-height:1.5;color:rgba(238,245,255,.86)}
+  .section{margin-top:26px}
+  .sec-title{display:flex;align-items:baseline;justify-content:space-between;gap:10px;font-size:12px;letter-spacing:.22em;color:rgba(255,232,198,.8);padding-bottom:9px;border-bottom:1px solid rgba(255,214,160,.14)}
+  .sec-title span{font-family:var(--serif);font-size:9px;letter-spacing:.28em;color:var(--faint)}
+  .devices{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+  .dev{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 12px;border-radius:13px;border:1px solid rgba(190,215,255,.11);background:rgba(8,14,28,.34)}
+  .dev .nm{font-size:12px;letter-spacing:.04em;color:rgba(238,245,255,.9)}
+  .dev .meta{font-size:10px;color:var(--faint);letter-spacing:.05em}
+  .chip{display:inline-block;padding:2px 8px;border-radius:999px;border:1px solid rgba(190,215,255,.2);font-size:9.5px;letter-spacing:.08em;color:rgba(214,228,252,.75);line-height:1.5;white-space:nowrap}
+  .chip.y{border-color:rgba(255,214,160,.36);background:rgba(255,214,160,.1);color:rgba(255,238,212,.9)}
+  .chip.l{border-color:rgba(188,212,255,.36);background:rgba(188,212,255,.1);color:rgba(226,238,255,.9)}
+  .chip.app{border-color:rgba(255,214,160,.28);color:rgba(255,232,200,.8)}
+  .chip.resume{border-color:rgba(190,215,255,.16);color:var(--faint)}
+  .list{margin-top:6px}
+  .day{margin-top:18px;font-family:var(--serif);font-size:11px;letter-spacing:.2em;color:rgba(255,222,180,.5)}
+  .row{display:flex;align-items:baseline;gap:12px;padding:10px 2px;border-bottom:1px solid rgba(190,215,255,.07)}
+  .row .tm{flex:0 0 86px;font-family:var(--serif);font-size:14px;letter-spacing:.03em;color:rgba(244,249,255,.9);white-space:nowrap}
+  .row .bd{flex:1;min-width:0;display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 8px}
+  .row .dev2{font-size:11px;letter-spacing:.03em;color:rgba(226,238,255,.8)}
+  .row .id{font-size:9.5px;letter-spacing:.08em;color:var(--faint)}
+  .empty{padding:26px 6px;font-size:12px;letter-spacing:.06em;color:var(--faint)}
+  button.refresh{border:1px solid var(--line);background:rgba(8,14,28,.4);color:var(--muted);font:10.5px/1 var(--zh);letter-spacing:.14em;padding:7px 13px;border-radius:999px;cursor:pointer}
+  button.refresh:hover{color:#ffe9cc;border-color:rgba(255,214,160,.4)}
+  .foot{margin-top:30px;font-size:10px;line-height:1.8;letter-spacing:.04em;color:var(--faint)}
+  @media (max-width:520px){
+    .stats{gap:8px}
+    .stat{padding:11px 10px 10px}
+    .stat .v{font-size:19px}
+    .row .tm{flex-basis:74px;font-size:13px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="main3.html">← 回到主界面</a>
+  <div class="eyebrow">YL · DEVICE LOG</div>
+  <h1>设备记录</h1>
+  <p class="lead">每次打开网页或 App（以及退到后台超过 30 分钟再回来看）会记一条：时间、设备、来源、打开的是哪一页。只记录设备信息与时间，不记录精确位置；最多保留最近 300 条。</p>
+
+  <section class="stats" aria-label="概览">
+    <div class="stat"><div class="k">记录</div><div class="v" id="sCount">—</div></div>
+    <div class="stat"><div class="k">设备</div><div class="v" id="sDev">—</div></div>
+    <div class="stat"><div class="k">最近打开</div><div class="v small" id="sLast">—</div></div>
+  </section>
+
+  <section class="section" aria-label="设备">
+    <div class="sec-title">设备 <span>DEVICES</span></div>
+    <div class="devices" id="devices"></div>
+  </section>
+
+  <section class="section" aria-label="最近记录">
+    <div class="sec-title"><span style="letter-spacing:.22em;font-family:var(--zh);font-size:12px;color:rgba(255,232,198,.8)">最近记录</span><button class="refresh" id="refresh" type="button">刷新</button></div>
+    <div class="list" id="list"></div>
+    <div class="empty" id="empty" hidden>还没有记录。打开一次网页或 App 之后，这里就会出现。</div>
+  </section>
+
+  <p class="foot">记录存放在云端隐藏数据行（__STARLILY_VISITS__）；设备编号是随机生成、只存在那台设备里的，清理浏览器数据后会变成新编号。此页面不写入任何记录。</p>
+</div>
+
+<script src="cloud2.js"></script>
+<script>
+(function () {
+  'use strict';
+  var C = window.CLOUD2, TITLE = '__STARLILY_VISITS__';
+  var $ = function (id) { return document.getElementById(id); };
+  var listEl = $('list'), emptyEl = $('empty'), devEl = $('devices');
+  var PADS = function (n) { return (n < 10 ? '0' : '') + n; };
+
+  function esc(s) { return String(s == null ? '' : s); }
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  function chip(text, cls) { return el('span', 'chip' + (cls ? ' ' + cls : ''), text); }
+  function whoLabel(w) { return w === 'me' ? 'Y' : w === 'her' ? 'L' : '—'; }
+  function dateOf(d) { return d.getFullYear() + ' 年 ' + (d.getMonth() + 1) + ' 月 ' + d.getDate() + ' 日'; }
+  function hhmm(d) { return PADS(d.getHours()) + ':' + PADS(d.getMinutes()); }
+  function full(d) { return dateOf(d) + ' ' + PADS(d.getHours()) + ':' + PADS(d.getMinutes()) + ':' + PADS(d.getSeconds()); }
+  function shortId(id) { return String(id || '').slice(0, 6) || '??????'; }
+  function parse(t) { var d = new Date(t); return isNaN(d.getTime()) ? null : d; }
+
+  function render(visits) {
+    visits = (visits || []).filter(function (v) { return v && v.t; }).sort(function (a, b) { return String(b.t).localeCompare(String(a.t)); });
+    listEl.innerHTML = ''; devEl.innerHTML = '';
+    $('sCount').textContent = String(visits.length);
+    if (!visits.length) {
+      emptyEl.hidden = false;
+      $('sDev').textContent = '0';
+      $('sLast').textContent = '—';
+      return;
+    }
+    emptyEl.hidden = true;
+
+    var byDev = {}, last = parse(visits[0].t);
+    visits.forEach(function (v) {
+      var k = v.did || '?';
+      if (!byDev[k]) byDev[k] = { did: k, label: v.label || '未知设备', who: {}, count: 0, last: null, lastT: '' };
+      var d = byDev[k];
+      d.count++;
+      if (v.label) d.label = v.label;
+      if (v.who) d.who[v.who] = (d.who[v.who] || 0) + 1;
+      var dt = parse(v.t);
+      if (dt && (!d.last || dt > d.last)) { d.last = dt; d.lastT = v.t; d.via = v.via; d.app = v.app || ''; }
+    });
+    var devs = Object.keys(byDev).map(function (k) { return byDev[k]; }).sort(function (a, b) { return b.count - a.count; });
+    $('sDev').textContent = String(devs.length);
+    $('sLast').textContent = last ? (dateOf(last).replace(/^\d+ 年 /, '') + ' ' + hhmm(last)) : '—';
+
+    devs.forEach(function (d) {
+      var row = el('div', 'dev');
+      row.appendChild(el('span', 'nm', d.label + (d.app ? ' ' + d.app : '')));
+      var whos = Object.keys(d.who).map(function (w) { return whoLabel(w); }).filter(function (x) { return x !== '—'; });
+      if (whos.length) row.appendChild(chip(whos.join(' / ') + ' 的设备', whos.indexOf('Y') !== -1 ? 'y' : 'l'));
+      if (!whos.length) row.appendChild(chip('未标注身份'));
+      row.appendChild(el('span', 'meta', '#' + shortId(d.did) + ' · ' + d.count + ' 次 · 最近 ' + (d.last ? (dateOf(d.last).replace(/^\d+ 年 /, '') + ' ' + hhmm(d.last)) : '—')));
+      devEl.appendChild(row);
+    });
+
+    var lastDay = '';
+    visits.forEach(function (v) {
+      var d = parse(v.t); if (!d) return;
+      var day = dateOf(d);
+      if (day !== lastDay) { lastDay = day; listEl.appendChild(el('div', 'day', day)); }
+      var row = el('div', 'row');
+      var tm = el('div', 'tm', hhmm(d)); tm.title = full(d);
+      row.appendChild(tm);
+      var bd = el('div', 'bd');
+      if (v.who) bd.appendChild(chip(whoLabel(v.who), v.who === 'me' ? 'y' : 'l'));
+      bd.appendChild(chip(v.via === 'app' ? ('App' + (v.app ? ' ' + v.app : '')) : '网页', v.via === 'app' ? 'app' : ''));
+      bd.appendChild(chip(v.page || '页面'));
+      if (v.ev === 'resume') bd.appendChild(chip('后台回来', 'resume'));
+      bd.appendChild(el('span', 'dev2', v.label || '未知设备'));
+      bd.appendChild(el('span', 'id', '#' + shortId(v.did)));
+      if (v.ua) { var d2 = el('span', 'id'); d2.textContent = ''; row.title = v.ua; }
+      row.appendChild(bd);
+      listEl.appendChild(row);
+    });
+  }
+
+  function load() {
+    $('sCount').textContent = '…';
+    C.list('bag', 100).then(function (rows) {
+      var row = (rows || []).filter(function (r) { return r && r.title === TITLE; })[0];
+      var data = { visits: [] };
+      if (row) { try { data = JSON.parse(row.note || '{}'); } catch (e) { data = { visits: [] }; } }
+      render(data.visits);
+    }).catch(function () {
+      $('sCount').textContent = '—';
+      emptyEl.hidden = false; emptyEl.textContent = '没取到记录（网络或云端暂时不可用），稍后再点刷新。';
+    });
+  }
+  $('refresh').addEventListener('click', load);
+  load();
+})();
+</script>
+</body>
+</html>
