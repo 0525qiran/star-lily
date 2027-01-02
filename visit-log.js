@@ -54,7 +54,7 @@
   }
   function pageName() {
     var p = (location.pathname || '').split('/').pop() || 'index.html';
-    if (p === 'index.html' || p === '') return '星河';
+    if (p === 'star.html' || p === 'index.html' || p === '') return '星河';
     if (p === 'main3.html') return '主界面';
     if (p === 'subpage.html') return '子页';
     if (p === 'memory-write.html') return '记忆写入';

@@ -182,7 +182,7 @@
 
   var params = new URLSearchParams(location.search);
   var section = params.get('s') || '';
-  if (section === 'memory') { location.replace('index.html'); return; }
+  if (section === 'memory') { location.replace('star.html'); return; }
   if (!SECTIONS[section]) { location.replace('main3.html'); return; }
 
   var info = SECTIONS[section];

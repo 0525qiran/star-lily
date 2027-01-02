@@ -2,7 +2,7 @@
   "name": "YL",
   "short_name": "YL",
   "description": "点开光点，看看我们一起的那些时候。",
-  "start_url": "./index.html",
+  "start_url": "./star.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
