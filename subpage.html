@@ -142,6 +142,10 @@
     font:10px/1 inherit;letter-spacing:.1em;font-family:var(--zh);cursor:pointer}
   .mark-home.on{color:rgba(255,214,160,.8);border-color:rgba(255,214,160,.5);background:rgba(255,214,160,.1)}
   .mark-home:disabled{opacity:.45}
+  .mood-photos{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:10px}
+  .mood-photos .mood-photo{display:block;border-radius:12px;overflow:hidden;background:rgba(8,12,24,.4);border:1px solid rgba(190,215,255,.1)}
+  .mood-photos .mood-photo:only-child{grid-column:1/-1}
+  .mood-photos img{display:block;width:100%;height:auto;max-height:260px;object-fit:cover}
 </style>
 </head>
 <body>
@@ -208,6 +212,7 @@
     rows: [],
     photos: [],
     memoryPhotos: [],
+    moodPhotos: [],
     busy: false
   };
 
@@ -290,6 +295,26 @@
     return e;
   }
 
+  function shrinkImage(file, maxSide, quality) {
+    return new Promise(function (resolve, reject) {
+      var url = URL.createObjectURL(file);
+      var img = new Image();
+      img.onload = function () {
+        try {
+          var w = img.naturalWidth || img.width, h = img.naturalHeight || img.height;
+          if (!w || !h) throw new Error('图片尺寸读取失败');
+          var scale = Math.min(1, maxSide / Math.max(w, h));
+          var cw = Math.max(1, Math.round(w * scale)), ch = Math.max(1, Math.round(h * scale));
+          var c = document.createElement('canvas'); c.width = cw; c.height = ch;
+          c.getContext('2d').drawImage(img, 0, 0, cw, ch);
+          c.toBlob(function (blob) { URL.revokeObjectURL(url); if (!blob) { reject(new Error('压缩失败')); return; } resolve(blob); }, 'image/jpeg', quality);
+        } catch (e) { URL.revokeObjectURL(url); reject(e); }
+      };
+      img.onerror = function () { URL.revokeObjectURL(url); reject(new Error('这张图浏览器打不开，换成 JPG/PNG')); };
+      img.src = url;
+    });
+  }
+
   function renderList() {
     listEl.textContent = '';
     if (section === 'letter') {
@@ -360,6 +385,17 @@
       it.appendChild(t);
     }
     it.appendChild(el('p', 'txt', r.text || ''));
+    var pics = (state.moodPhotos || []).filter(function (p) { return p.caption === '#m' + r.id; });
+    if (pics.length) {
+      var g = el('div', 'mood-photos');
+      pics.forEach(function (p) {
+        var a = el('a', 'mood-photo');
+        a.href = photoUrl(p.path); a.target = '_blank'; a.rel = 'noopener noreferrer';
+        var im = el('img'); im.loading = 'lazy'; im.alt = ''; im.src = photoUrl(p.path);
+        a.appendChild(im); g.appendChild(a);
+      });
+      it.appendChild(g);
+    }
     return it;
   }
 
@@ -413,6 +449,14 @@
   async function removeRow(table, r) {
     try {
       await CLOUD.del(table, r.id);
+      if (table === 'moments') {
+        var rel = (state.moodPhotos || []).filter(function (p) { return p.caption === '#m' + r.id; });
+        for (var ri = 0; ri < rel.length; ri++) {
+          try { await CLOUD.del('photos', rel[ri].id); } catch (e) {}
+          try { if (rel[ri].path) await CLOUD.delPhoto(rel[ri].path); } catch (e) {}
+        }
+        state.moodPhotos = (state.moodPhotos || []).filter(function (p) { return p.caption !== '#m' + r.id; });
+      }
       if (table === 'photos' && r.path) {
         if (r.section === 'bag' && Array.isArray(state.memoryPhotos)) {
           for (var mi = 0; mi < state.memoryPhotos.length; mi++) {
@@ -453,7 +497,9 @@
       if (section === 'letter') {
         state.rows = (await CLOUD.list('letters')) || [];
       } else if (section === 'mood') {
-        state.rows = (await CLOUD.list('moments')) || [];
+        var mp = await Promise.all([CLOUD.list('moments'), CLOUD.list('photos')]);
+        state.rows = (mp[0]) || [];
+        state.moodPhotos = (mp[1] || []).filter(function (p) { return p.section === 'moments'; });
       } else if (section === 'bloom') {
         state.rows = (await CLOUD.list('blooms')) || [];
       } else if (section === 'bag') {
@@ -582,9 +628,13 @@
         '<form id="moodForm">' +
           '<div class="field"><label>今天怎么样</label><textarea id="moodText" placeholder="今天……"></textarea></div>' +
           '<div class="field"><label>一句心情（可选）</label><input id="moodTag" type="text" placeholder="比如：有点累 / 很开心"></div>' +
+          '<div class="field"><label>配图（可选，最多 4 张）</label><input id="moodFile" type="file" accept="image/*" multiple style="display:none"><button type="button" class="btn ghost" id="moodPick">选照片</button><div class="file-name" id="moodFileName"></div></div>' +
           '<div class="btns"><button class="btn" id="writeLabel" type="submit">以「Y」写下</button></div>' +
         '</form>';
       var f = document.getElementById('moodForm');
+      var moodFile = document.getElementById('moodFile'), moodPick = document.getElementById('moodPick'), moodFileName = document.getElementById('moodFileName');
+      moodPick.addEventListener('click', function () { moodFile.click(); });
+      moodFile.addEventListener('change', function () { moodFileName.textContent = moodFile.files.length ? ('已选 ' + moodFile.files.length + ' 张（最多 4 张）') : ''; });
       f.addEventListener('submit', async function (ev) {
         ev.preventDefault();
         if (state.busy) return;
@@ -593,9 +643,25 @@
         if (!text) return setHint('还没有写内容', true);
         state.busy = true;
         try {
-          await CLOUD.add('moments', { author: state.who, text: text, mood: mood || null });
+          var mrow = await CLOUD.add('moments', { author: state.who, text: text, mood: mood || null });
+          if (Array.isArray(mrow)) mrow = mrow[0];
+          var mfiles = moodFile.files ? Array.prototype.slice.call(moodFile.files, 0, 4) : [];
+          if (mrow && mrow.id && mfiles.length) {
+            setHint('正在上传配图…');
+            for (var qi = 0; qi < mfiles.length; qi++) {
+              var qf = mfiles[qi];
+              if (!qf || !qf.type || qf.type.indexOf('image/') !== 0) continue;
+              if (qf.size > 20 * 1024 * 1024) continue;
+              try {
+                var qblob = await shrinkImage(qf, 2048, 0.86);
+                var qpath = await CLOUD.uploadPhoto(qblob, 'moments');
+                await CLOUD.add('photos', { section: 'moments', author: state.who, path: qpath, caption: '#m' + mrow.id });
+              } catch (pe) {}
+            }
+          }
           document.getElementById('moodText').value = '';
           document.getElementById('moodTag').value = '';
+          moodFile.value = ''; moodFileName.textContent = '';
           await load();
           setHint('');
         } catch (e) { setHint('保存失败：' + e.message, true); }

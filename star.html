@@ -214,6 +214,7 @@ const TEXT_LINES = [
 /* 云端草稿：memory-write.html 点「保存到云端草稿」后写进 bag 表（标题 __STARLILY_MEMORY_DRAFT__）。
    下面这份静态文案只是兜底；连不上云或还没写过草稿时，就照旧显示。 */
 const PHOTO_SRC = [];
+const PHOTO_EMPTY = [];   // 记忆展示里被清空的位置（草稿里 path 为空）
 const PHOTO_DIM = {};   // 每张原图的真实宽高（CSS 像素无关），卡片按它算显示尺寸
 async function loadMemoryDraft(){
   var C = window.CLOUD2;
@@ -230,7 +231,8 @@ async function loadMemoryDraft(){
       if (!item) continue;
       if (typeof item.cap === 'string') PHOTO_WORDS[i].cap = item.cap;
       if (typeof item.txt === 'string') PHOTO_WORDS[i].txt = item.txt;
-      if (item.path) PHOTO_SRC[i] = C.publicPhoto(item.path);
+      if (item.path) { PHOTO_SRC[i] = C.publicPhoto(item.path); PHOTO_EMPTY[i] = false; }
+      else { PHOTO_SRC[i] = ''; PHOTO_EMPTY[i] = true; }
     }
     for (var j = 0; j < TEXT_LINES.length && j < tl.length; j++){
       if (typeof tl[j] === 'string') TEXT_LINES[j] = tl[j];
@@ -1626,6 +1628,7 @@ const GRADS = [
 
 function photoPath(i){
   if (PHOTO_SRC[i]) return PHOTO_SRC[i];
+  if (PHOTO_EMPTY[i]) return '';
   return 'photos/' + String(i + 1).padStart(2, '0') + '.jpg';
 }
 
@@ -1745,6 +1748,17 @@ function openPhoto(i, p){
   txtEl.textContent = w.txt || '';
   idxEl.textContent = String(i + 1).padStart(2, '0') + ' / ' +
                       String(PHOTO_WORDS.length).padStart(2, '0');
+  if (PHOTO_EMPTY[i]){
+    capEl.textContent = '记忆展示 · 空位';
+    txtEl.textContent = '去「相册」里挑一张照片，点「选择加入记忆展示」就会到这里。';
+    phEl.innerHTML = '<span class="phn">' + String(i + 1).padStart(2, '0') + '</span>';
+    phEl.style.background = GRADS[i % GRADS.length] + ' center/100% 100% no-repeat';
+    layoutPhotoCard(i, 1600, 1200);
+    focusOn(p, placeCard(lastTouchX, lastTouchY));
+    setTimeout(function(){ card.classList.add('show'); }, 200);
+    hint.classList.add('gone');
+    return;
+  }
 
   // 先按已知尺寸排好（预加载时记下的），没尺寸就先用 4:3 占位
   const known = PHOTO_DIM[i];

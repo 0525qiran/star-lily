@@ -58,6 +58,7 @@
     if (p === 'main3.html') return '主界面';
     if (p === 'subpage.html') return '子页';
     if (p === 'memory-write.html') return '记忆写入';
+    if (p === 'album.html') return '相册';
     return p;
   }
   function tz() { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) { return ''; } }

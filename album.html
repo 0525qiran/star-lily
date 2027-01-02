@@ -1,0 +1,454 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#04070e">
+<title>YL · 相册</title>
+<link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="assets/fonts/lxgw-wenkai/lxgwwenkai-regular.css">
+<link rel="stylesheet" href="assets/fonts/cormorant/cormorant.css">
+<link rel="stylesheet" href="fullscreen.css">
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  :root{
+    --zh:"LXGW WenKai","Songti SC","STSong",serif;
+    --serif:"Cormorant Garamond","Times New Roman",serif;
+    --ink:#eef3ff; --muted:rgba(214,226,248,.6); --faint:rgba(205,222,250,.4);
+    --line:rgba(190,215,255,.16); --accent:#ffd6a0; --cool:#c7dcff;
+    --sat:env(safe-area-inset-top,0px); --sab:env(safe-area-inset-bottom,0px);
+  }
+  html,body{margin:0;min-height:100%;background:#050a16;color:var(--ink);font-family:var(--zh);-webkit-text-size-adjust:100%}
+  body{background:radial-gradient(900px 520px at 80% -8%, rgba(70,110,180,.22), rgba(5,10,22,0) 62%),radial-gradient(700px 480px at 6% 106%, rgba(255,196,120,.07), rgba(5,10,22,0) 60%),linear-gradient(180deg,#050a16,#070e1d 45%,#04070f);min-height:100vh;padding:calc(var(--sat) + 18px) 14px calc(var(--sab) + 90px)}
+  .wrap{max-width:900px;margin:0 auto}
+  a{color:inherit}
+  .back{display:inline-block;text-decoration:none;font-size:11.5px;letter-spacing:.1em;color:var(--muted);padding:7px 12px;border:1px solid var(--line);border-radius:999px;background:rgba(8,14,28,.4)}
+  .hd{margin-top:18px;display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap}
+  .eyebrow{font-family:var(--serif);font-size:10px;letter-spacing:.34em;color:rgba(255,222,180,.6)}
+  h1{margin:6px 0 0;font-weight:400;font-size:clamp(24px,6.2vw,30px);letter-spacing:.16em;color:rgba(242,247,255,.95)}
+  .lead{margin:10px 0 0;font-size:11px;line-height:1.8;letter-spacing:.03em;color:var(--faint)}
+  .actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:16px}
+  .btn{border:1px solid var(--line);background:rgba(8,14,28,.45);color:var(--muted);font:11.5px/1 var(--zh);letter-spacing:.08em;padding:9px 13px;border-radius:999px;cursor:pointer}
+  .btn:hover{color:#ffe9cc;border-color:rgba(255,214,160,.4)}
+  .btn.pri{border-color:rgba(255,214,160,.5);background:rgba(255,214,160,.14);color:#fff2dc}
+  .btn:disabled{opacity:.45;cursor:default}
+  .seltoggle{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:rgba(8,14,28,.45);padding:8px 12px;border-radius:999px;cursor:pointer;font-size:11.5px;letter-spacing:.06em;color:var(--muted);user-select:none}
+  .seltoggle input{display:none}
+  .seltoggle .sw{width:30px;height:17px;border-radius:999px;border:1px solid rgba(190,215,255,.26);background:rgba(4,8,16,.55);position:relative;transition:background .2s,border-color .2s}
+  .seltoggle .sw::after{content:'';position:absolute;left:2px;top:50%;width:11px;height:11px;margin-top:-5.5px;border-radius:50%;background:rgba(205,220,248,.55);transition:left .2s,background .2s}
+  .seltoggle input:checked + .sw{background:rgba(255,214,160,.3);border-color:rgba(255,214,160,.55)}
+  .seltoggle input:checked + .sw::after{left:15px;background:#fff6e6}
+  .seltoggle input:checked ~ .tx{color:#fff2dc}
+  .hint{min-height:16px;margin-top:10px;font-size:11px;letter-spacing:.04em;color:var(--muted)}
+  .hint.err{color:#ffb4a8}
+  .grid{position:relative;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px;padding:4px;border-radius:14px}
+  @media (max-width:420px){ .grid{grid-template-columns:repeat(2,1fr)} }
+  body.selmode .grid{background:rgba(255,214,160,.035);touch-action:none;user-select:none}
+  .tile{position:relative;border-radius:12px;overflow:hidden;border:1px solid rgba(190,215,255,.12);background:rgba(8,14,28,.4);cursor:pointer;aspect-ratio:1}
+  .tile img{display:block;width:100%;height:100%;object-fit:cover;pointer-events:none}
+  .tile .cap{position:absolute;left:0;right:0;bottom:0;padding:14px 8px 6px;font-size:10px;letter-spacing:.02em;color:rgba(240,246,255,.92);background:linear-gradient(180deg,rgba(4,7,14,0),rgba(4,7,14,.78));white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .tile .mem{position:absolute;left:6px;top:6px;padding:2px 7px;border-radius:999px;font-size:9px;letter-spacing:.08em;background:rgba(255,214,160,.86);color:#221a0c}
+  .tile .cb{display:none;position:absolute;right:6px;top:6px;width:22px;height:22px;border-radius:50%;border:1.5px solid rgba(255,255,255,.8);background:rgba(4,8,16,.45);align-items:center;justify-content:center;color:transparent;font-size:13px;line-height:1}
+  body.selmode .tile .cb{display:flex}
+  .tile.on{outline:2px solid rgba(255,214,160,.85);outline-offset:-2px}
+  .tile.on .cb{background:rgba(255,214,160,.95);border-color:rgba(255,214,160,.95);color:#221a0c}
+  .tile.on .mem{display:none}
+  .marquee{position:absolute;border:1px solid rgba(255,214,160,.8);background:rgba(255,214,160,.12);border-radius:6px;pointer-events:none;z-index:5;display:none}
+  .empty{margin-top:26px;padding:26px 8px;text-align:center;font-size:12px;letter-spacing:.05em;color:var(--faint);line-height:1.9}
+  .tray{position:fixed;left:0;right:0;bottom:0;z-index:40;display:none;align-items:center;gap:10px;justify-content:center;padding:10px 14px calc(var(--sab) + 10px);background:linear-gradient(180deg,rgba(4,8,16,.55),rgba(4,8,16,.94));border-top:1px solid rgba(190,215,255,.12);flex-wrap:wrap}
+  body.selmode .tray{display:flex}
+  .tray .cnt{font-size:12px;letter-spacing:.06em;color:rgba(240,246,255,.9)}
+  /* overlays */
+  .veil{position:fixed;inset:0;z-index:80;background:rgba(2,5,12,.86);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);display:none;align-items:center;justify-content:center;padding:16px}
+  .veil.on{display:flex}
+  .viewer{max-width:min(94vw,860px);max-height:88vh;display:flex;flex-direction:column;gap:10px;align-items:center}
+  .viewer img{max-width:100%;max-height:66vh;border-radius:12px;box-shadow:0 18px 50px rgba(0,0,0,.6);background:#0a1220}
+  .viewer .vt{font-size:12px;color:rgba(238,245,255,.9);letter-spacing:.04em;text-align:center;line-height:1.8;max-width:640px}
+  .viewer .vt b{display:block;font-weight:400;color:#ffe9cc;margin-bottom:4px;letter-spacing:.06em}
+  .viewer .vb{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+  .sheet{width:min(94vw,620px);max-height:88vh;overflow-y:auto;border-radius:18px;border:1px solid rgba(190,215,255,.18);background:linear-gradient(155deg,rgba(15,25,45,.94),rgba(5,9,18,.94));padding:16px 14px 14px}
+  .sheet h2{margin:0;font-weight:400;font-size:15px;letter-spacing:.14em;color:rgba(242,247,255,.94)}
+  .sheet .st{margin:8px 0 0;font-size:10.5px;line-height:1.8;color:var(--faint)}
+  .ed{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-top:1px solid rgba(190,215,255,.08);margin-top:10px}
+  .ed img{flex:0 0 auto;width:64px;height:64px;object-fit:cover;border-radius:9px;background:#0a1220}
+  .ed .fields{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}
+  .ed input,.ed textarea{width:100%;border-radius:9px;border:1px solid rgba(190,215,255,.16);background:rgba(4,8,16,.5);color:rgba(242,248,255,.92);font:12px/1.5 var(--zh);padding:8px 9px;outline:none;resize:vertical}
+  .ed input:focus,.ed textarea:focus{border-color:rgba(255,214,160,.45)}
+  .ed textarea{min-height:56px}
+  .sheet .sb{display:flex;gap:8px;justify-content:flex-end;margin-top:14px;flex-wrap:wrap}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="main3.html">← 回到主界面</a>
+  <div class="hd">
+    <div>
+      <div class="eyebrow">YL · ALBUM</div>
+      <h1>相册</h1>
+    </div>
+    <div class="actions">
+      <button class="btn pri" type="button" id="uploadBtn">上传照片</button>
+      <input id="fileInput" type="file" accept="image/*" multiple hidden>
+      <label class="seltoggle" for="selToggle"><input type="checkbox" id="selToggle"><span class="sw"></span><span class="tx">选择加入记忆展示</span></label>
+    </div>
+  </div>
+  <p class="lead">照片都放在这里。打开「选择加入记忆展示」后会出现多选和框选，可以给选中的照片写「标签」和「一段话」——它们会成为星河里的照片卡（最多 10 张，其余位置保持原样）。</p>
+  <div class="hint" id="hint" role="status"></div>
+  <div class="grid" id="grid">
+    <div class="marquee" id="marquee"></div>
+  </div>
+  <div class="empty" id="empty" hidden>相册还是空的。点「上传照片」放进第一张吧。</div>
+</div>
+
+<div class="tray" id="tray">
+  <span class="cnt" id="selCount">已选 0 / 10</span>
+  <button class="btn" type="button" id="clearSel">清空选择</button>
+  <button class="btn pri" type="button" id="nextBtn">下一步：标签与一段话</button>
+</div>
+
+<div class="veil" id="viewVeil">
+  <div class="viewer" id="viewer">
+    <img id="vImg" alt="">
+    <div class="vt" id="vTxt"></div>
+    <div class="vb">
+      <button class="btn" type="button" id="vClose">关闭</button>
+      <button class="btn" type="button" id="vDel">删除这张</button>
+    </div>
+  </div>
+</div>
+
+<div class="veil" id="editVeil">
+  <div class="sheet" id="sheet">
+    <h2>加入记忆展示</h2>
+    <p class="st" id="editSub"></p>
+    <div id="editList"></div>
+    <div class="sb">
+      <button class="btn" type="button" id="editCancel">先不弄了</button>
+      <button class="btn pri" type="button" id="editSave">加入记忆展示</button>
+    </div>
+  </div>
+</div>
+
+<script src="cloud2.js"></script>
+<script src="fullscreen.js"></script>
+<script src="visit-log.js"></script>
+<script>
+(function () {
+  'use strict';
+  var CLOUD = window.CLOUD2;
+  var ALBUM_TITLE = '__STARLILY_ALBUM__', DRAFT_TITLE = '__STARLILY_MEMORY_DRAFT__', MAX_MEM = 10;
+  var $ = function (id) { return document.getElementById(id); };
+  var grid = $('grid'), marquee = $('marquee'), hint = $('hint');
+  var albumRow = null, album = [];          // [{path, tag, txt, addedAt, by}]
+  var draftRow = null, draftData = {}, memoryPaths = {};
+  var selMode = false, selected = [];       // paths，按选择顺序
+  var busy = false, viewPath = null;
+
+  function setHint(t, err) { hint.textContent = t || ''; hint.classList.toggle('err', !!err); }
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  function pub(p) { return CLOUD.publicPhoto(p); }
+  function findAlbum(path) { for (var i = 0; i < album.length; i++) if (album[i].path === path) return album[i]; return null; }
+  function inMemory(path) { return !!memoryPaths[path]; }
+
+  function shrinkImage(file, maxSide, quality) {
+    return new Promise(function (resolve, reject) {
+      var url = URL.createObjectURL(file);
+      var img = new Image();
+      img.onload = function () {
+        try {
+          var w = img.naturalWidth || img.width, h = img.naturalHeight || img.height;
+          if (!w || !h) throw new Error('图片尺寸读取失败');
+          var scale = Math.min(1, maxSide / Math.max(w, h));
+          var cw = Math.max(1, Math.round(w * scale)), ch = Math.max(1, Math.round(h * scale));
+          var c = document.createElement('canvas'); c.width = cw; c.height = ch;
+          c.getContext('2d').drawImage(img, 0, 0, cw, ch);
+          c.toBlob(function (blob) {
+            URL.revokeObjectURL(url);
+            if (!blob) { reject(new Error('压缩失败')); return; }
+            resolve(blob);
+          }, 'image/jpeg', quality);
+        } catch (e) { URL.revokeObjectURL(url); reject(e); }
+      };
+      img.onerror = function () { URL.revokeObjectURL(url); reject(new Error('这张图浏览器打不开，换成 JPG/PNG')); };
+      img.src = url;
+    });
+  }
+
+  function parseNote(row) { try { return JSON.parse((row && row.note) || '{}') || {}; } catch (e) { return {}; } }
+
+  async function load() {
+    setHint('');
+    try {
+      var rows = (await CLOUD.list('bag', 100)) || [];
+      albumRow = rows.filter(function (r) { return r && r.title === ALBUM_TITLE; })[0] || null;
+      var ad = parseNote(albumRow);
+      album = Array.isArray(ad.photos) ? ad.photos.filter(function (p) { return p && p.path; }) : [];
+      draftRow = rows.filter(function (r) { return r && r.title === DRAFT_TITLE; })[0] || null;
+      draftData = draftRow ? parseNote(draftRow) : {};
+      memoryPaths = {};
+      (Array.isArray(draftData.photoWords) ? draftData.photoWords : []).forEach(function (w) { if (w && w.path) memoryPaths[w.path] = true; });
+      if (!draftRow) { // 草稿行还没建过：后面保存时会新建
+        draftData = { photoWords: [], textLines: [] };
+      }
+      render();
+    } catch (e) {
+      setHint('读取相册失败：' + (e.message || e), true);
+    }
+  }
+
+  async function saveAlbum() {
+    var note = JSON.stringify({ v: 1, photos: album });
+    if (albumRow) {
+      await CLOUD.patch('bag', albumRow.id, { note: note });
+    } else {
+      var r = await CLOUD.add('bag', { kind: 'note', title: ALBUM_TITLE, url: null, note: note, author: 'me' });
+      if (Array.isArray(r)) r = r[0];
+      albumRow = r || { id: null };
+    }
+  }
+  async function saveDraft() {
+    draftData.updatedAt = new Date().toISOString();
+    var note = JSON.stringify(draftData);
+    if (draftRow && draftRow.id) {
+      await CLOUD.patch('bag', draftRow.id, { note: note });
+    } else {
+      var r = await CLOUD.add('bag', { kind: 'note', title: DRAFT_TITLE, url: null, note: note, author: 'me' });
+      if (Array.isArray(r)) r = r[0];
+      draftRow = r || draftRow;
+    }
+  }
+
+  /* ---------- 渲染 ---------- */
+  function render() {
+    // 清掉除 marquee 之外的 tile
+    Array.prototype.slice.call(grid.querySelectorAll('.tile')).forEach(function (n) { n.remove(); });
+    $('empty').hidden = album.length > 0;
+    album.forEach(function (p) {
+      var t = el('div', 'tile' + (selected.indexOf(p.path) !== -1 ? ' on' : ''));
+      t.setAttribute('data-path', p.path);
+      var im = el('img'); im.alt = p.tag || ''; im.loading = 'lazy'; im.draggable = false; im.src = pub(p.path);
+      t.appendChild(im);
+      var capText = (p.tag || '').trim() || (p.txt || '').trim() || '';
+      if (capText) t.appendChild(el('span', 'cap', capText.length > 22 ? capText.slice(0, 22) + '…' : capText));
+      if (inMemory(p.path)) t.appendChild(el('span', 'mem', '记忆展示中'));
+      t.appendChild(el('span', 'cb', '✓'));
+      grid.appendChild(t);
+    });
+    $('selCount').textContent = '已选 ' + selected.length + ' / ' + MAX_MEM;
+    $('nextBtn').disabled = selected.length === 0;
+  }
+
+  /* ---------- 上传 ---------- */
+  $('uploadBtn').addEventListener('click', function () { $('fileInput').click(); });
+  $('fileInput').addEventListener('change', async function () {
+    var files = Array.prototype.slice.call($('fileInput').files || []);
+    if (!files.length) return;
+    if (busy) return;
+    busy = true;
+    $('uploadBtn').disabled = true;
+    var done = 0;
+    try {
+      for (var i = 0; i < files.length; i++) {
+        var f = files[i];
+        if (!f || !f.type || f.type.indexOf('image/') !== 0) { continue; }
+        if (f.size > 30 * 1024 * 1024) { setHint('「' + f.name + '」超过 30MB，跳过', true); continue; }
+        setHint('正在上传 ' + (i + 1) + ' / ' + files.length + ' …');
+        try {
+          var blob = await shrinkImage(f, 2048, 0.86);
+          var path = await CLOUD.uploadPhoto(blob, 'album');
+          album.unshift({ path: path, tag: '', txt: '', addedAt: new Date().toISOString(), by: localStorage.getItem('starlily-who') || '' });
+          done++;
+        } catch (e) { setHint('「' + f.name + '」上传失败：' + (e.message || e), true); }
+      }
+      if (done) {
+        await saveAlbum();
+        setHint('已上传 ' + done + ' 张');
+      } else if (!hint.textContent) setHint('没有可上传的图片', true);
+    } finally {
+      $('fileInput').value = '';
+      busy = false;
+      $('uploadBtn').disabled = false;
+      render();
+      setTimeout(function () { if (hint.textContent.indexOf('已上传') === 0) setHint(''); }, 2500);
+    }
+  });
+
+  /* ---------- 选择模式 ---------- */
+  $('selToggle').addEventListener('change', function () {
+    selMode = this.checked;
+    document.body.classList.toggle('selmode', selMode);
+    selected = [];
+    marquee.style.display = 'none';
+    if (selMode) setHint('在多选模式里：点照片勾选，或在空白处拖动框选（最多 10 张）');
+    else setHint('');
+    render();
+  });
+  $('clearSel').addEventListener('click', function () { selected = []; render(); });
+
+  function togglePath(path) {
+    var i = selected.indexOf(path);
+    if (i !== -1) { selected.splice(i, 1); render(); return; }
+    if (selected.length >= MAX_MEM) { setHint('最多选 ' + MAX_MEM + ' 张（星河只有 ' + MAX_MEM + ' 个照片位）', true); return; }
+    selected.push(path); setHint(''); render();
+  }
+
+  /* 框选 + 点击 */
+  var drag = null;
+  grid.addEventListener('pointerdown', function (e) {
+    if (!selMode || busy) return;
+    var tile = e.target.closest ? e.target.closest('.tile') : null;
+    var r = grid.getBoundingClientRect();
+    drag = { x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, moved: false, tile: tile, pid: e.pointerId, r: r };
+    try { grid.setPointerCapture(e.pointerId); } catch (err) {}
+  });
+  grid.addEventListener('pointermove', function (e) {
+    if (!drag) return;
+    drag.x = e.clientX; drag.y = e.clientY;
+    if (!drag.moved && (Math.abs(e.clientX - drag.x0) > 5 || Math.abs(e.clientY - drag.y0) > 5)) drag.moved = true;
+    if (drag.moved) {
+      e.preventDefault();
+      var x0 = Math.min(drag.x0, drag.x), y0 = Math.min(drag.y0, drag.y);
+      marquee.style.display = 'block';
+      marquee.style.left = (x0 - drag.r.left) + 'px';
+      marquee.style.top = (y0 - drag.r.top) + 'px';
+      marquee.style.width = Math.abs(drag.x - drag.x0) + 'px';
+      marquee.style.height = Math.abs(drag.y - drag.y0) + 'px';
+    }
+  });
+  function endDrag(e) {
+    if (!drag) return;
+    var d = drag; drag = null;
+    marquee.style.display = 'none';
+    if (d.moved) {
+      var x0 = Math.min(d.x0, d.x), y0 = Math.min(d.y0, d.y), x1 = Math.max(d.x0, d.x), y1 = Math.max(d.y0, d.y);
+      var tiles = grid.querySelectorAll('.tile');
+      for (var i = 0; i < tiles.length; i++) {
+        var b = tiles[i].getBoundingClientRect();
+        if (b.right > x0 && b.left < x1 && b.bottom > y0 && b.top < y1) {
+          var p = tiles[i].getAttribute('data-path');
+          if (p && selected.indexOf(p) === -1) {
+            if (selected.length >= MAX_MEM) { setHint('最多选 ' + MAX_MEM + ' 张', true); break; }
+            selected.push(p);
+          }
+        }
+      }
+      render();
+      setHint(selected.length ? '' : '框到的是空的，再试一下');
+    } else if (d.tile) {
+      togglePath(d.tile.getAttribute('data-path'));
+    }
+  }
+  grid.addEventListener('pointerup', endDrag);
+  grid.addEventListener('pointercancel', function () { drag = null; marquee.style.display = 'none'; });
+
+  /* ---------- 查看 / 删除 ---------- */
+  grid.addEventListener('click', function (e) {
+    if (selMode) return;
+    var tile = e.target.closest ? e.target.closest('.tile') : null;
+    if (!tile) return;
+    var path = tile.getAttribute('data-path');
+    var p = findAlbum(path); if (!p) return;
+    viewPath = path;
+    $('vImg').src = pub(path);
+    var vt = $('vTxt'); vt.textContent = '';
+    if (p.tag || p.txt) { var b = el('b', '', p.tag || '（无标签）'); vt.appendChild(b); vt.appendChild(document.createTextNode(p.txt || '')); }
+    else vt.textContent = '这张还没有标签和一段话（在「选择加入记忆展示」里可以写）';
+    $('viewVeil').classList.add('on');
+  });
+  $('vClose').addEventListener('click', function () { $('viewVeil').classList.remove('on'); viewPath = null; });
+  $('viewVeil').addEventListener('click', function (e) { if (e.target === $('viewVeil')) { $('viewVeil').classList.remove('on'); viewPath = null; } });
+  $('vDel').addEventListener('click', async function () {
+    if (!viewPath || busy) return;
+    if (!window.confirm('删除这张照片？文件会从云端删掉，并同时从「记忆展示」里移除。')) return;
+    busy = true;
+    var path = viewPath;
+    try {
+      try { await CLOUD.delPhoto(path); } catch (e) {}
+      album = album.filter(function (p) { return p.path !== path; });
+      await saveAlbum();
+      // 如果它在记忆草稿里，把这个位置清空
+      var changed = false;
+      (Array.isArray(draftData.photoWords) ? draftData.photoWords : []).forEach(function (w, i) {
+        if (w && w.path === path) { draftData.photoWords[i] = { cap: '', txt: '', path: '' }; changed = true; }
+      });
+      if (changed) { await saveDraft(); delete memoryPaths[path]; }
+      selected = selected.filter(function (x) { return x !== path; });
+      setHint('已删除');
+      $('viewVeil').classList.remove('on'); viewPath = null;
+      render();
+    } catch (e) { setHint('删除失败：' + (e.message || e), true); }
+    busy = false;
+  });
+
+  /* ---------- 编辑：标签 + 一段话 ---------- */
+  function oldWordFor(path) {
+    var pw = Array.isArray(draftData.photoWords) ? draftData.photoWords : [];
+    for (var i = 0; i < pw.length; i++) if (pw[i] && pw[i].path === path) return pw[i];
+    return null;
+  }
+  $('nextBtn').addEventListener('click', function () {
+    if (!selected.length) return;
+    var list = $('editList'); list.innerHTML = '';
+    $('editSub').textContent = '已选 ' + selected.length + ' 张。给每张写一个「标签」和「一段话」——它们会出现在星河/首页相册里的那张照片卡上。其余没选的记忆位置保持原样。';
+    selected.forEach(function (path) {
+      var p = findAlbum(path); if (!p) return;
+      var ow = oldWordFor(path);
+      var tag = p.tag || (ow && ow.cap) || '';
+      var txt = p.txt || (ow && ow.txt) || '';
+      var row = el('div', 'ed');
+      var im = el('img'); im.src = pub(path); im.alt = ''; row.appendChild(im);
+      var fs = el('div', 'fields');
+      var it = el('input'); it.type = 'text'; it.maxLength = 16; it.placeholder = '标签（短一点，比如：那天的雨 / 第一次合照）'; it.value = tag; it.setAttribute('data-field', 'tag');
+      var tx = el('textarea'); tx.placeholder = '一段话（写给这张照片的）'; tx.value = txt; tx.setAttribute('data-field', 'txt');
+      fs.appendChild(it); fs.appendChild(tx); row.appendChild(fs);
+      list.appendChild(row);
+    });
+    $('editVeil').classList.add('on');
+  });
+  $('editCancel').addEventListener('click', function () { $('editVeil').classList.remove('on'); });
+  $('editSave').addEventListener('click', async function () {
+    if (busy) return;
+    busy = true;
+    var saveBtn = $('editSave'); saveBtn.disabled = true;
+    try {
+      var rowsEls = $('editList').querySelectorAll('.ed');
+      var picked = [];
+      selected.forEach(function (path, i) {
+        var p = findAlbum(path); if (!p) return;
+        var rowEl = rowsEls[i];
+        var tag = rowEl ? ((rowEl.querySelector('[data-field="tag"]') || {}).value || '').trim() : '';
+        var txt = rowEl ? ((rowEl.querySelector('[data-field="txt"]') || {}).value || '').trim() : '';
+        picked.push({ path: path, tag: tag, txt: txt });
+        p.tag = tag; p.txt = txt;
+      });
+      // 新记忆列表：选中的放前面（按选择顺序），旧的其他照片补到 10 个（去重）
+      var pickedSet = {};
+      picked.forEach(function (x) { pickedSet[x.path] = true; });
+      var newWords = picked.map(function (x) { return { cap: x.tag, txt: x.txt, path: x.path }; });
+      var oldWords = Array.isArray(draftData.photoWords) ? draftData.photoWords : [];
+      oldWords.forEach(function (w) {
+        if (newWords.length >= MAX_MEM) return;
+        if (w && w.path && !pickedSet[w.path]) newWords.push({ cap: w.cap || '', txt: w.txt || '', path: w.path });
+      });
+      while (newWords.length < MAX_MEM) newWords.push({ cap: '', txt: '', path: '' });
+      draftData.photoWords = newWords;
+      await saveDraft();
+      await saveAlbum();
+      memoryPaths = {};
+      newWords.forEach(function (w) { if (w.path) memoryPaths[w.path] = true; });
+      $('editVeil').classList.remove('on');
+      $('selToggle').checked = false; selMode = false; document.body.classList.toggle('selmode', false); selected = [];
+      setHint('已加入记忆展示：' + picked.length + ' 张');
+      render();
+    } catch (e) {
+      setHint('保存失败：' + (e.message || e), true);
+      $('editVeil').classList.remove('on');
+    }
+    busy = false; saveBtn.disabled = false;
+  });
+
+  load();
+})();
+</script>
+</body>
+</html>
