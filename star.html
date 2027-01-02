@@ -172,6 +172,7 @@
 <div id="letter"><div class="line" id="letterText"></div></div>
 
 <button id="menuBtn" aria-label="主界面">◈</button>
+<script src="capacitor.js"></script>
 <script src="cloud2.js"></script>
 <script>
 (function(){
@@ -2050,9 +2051,19 @@ loadMemoryDraft();
     if (mb) mb.addEventListener('click', function(){ location.href = 'main3.html'; });
   })();
 
+  /* 手机系统返回键：回到上一级（主界面会回到功能区预览） */
+  (function(){
+    function ylStarBack() { if (window.history.length > 1) { window.history.back(); } else { location.href = 'main3.html'; } }
+    try {
+      var CapT = window.Capacitor;
+      if (CapT && CapT.isNativePlatform && CapT.isNativePlatform() && CapT.registerPlugin) CapT.registerPlugin('App').addListener('backButton', function () { ylStarBack(); });
+    } catch (e) {}
+  })();
+
 </script>
 <script src="fullscreen.js"></script>
 <script src="visit-log.js"></script>
 <script src="app-update.js"></script>
+<script src="orientation-ask.js"></script>
 </body>
 </html>

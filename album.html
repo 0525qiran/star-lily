@@ -29,7 +29,11 @@
   h1{margin:6px 0 0;font-weight:400;font-size:clamp(24px,6.2vw,30px);letter-spacing:.12em;color:rgba(242,247,255,.95);max-width:60vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .sub{margin-top:6px;font-size:10.5px;letter-spacing:.05em;color:var(--faint)}
   .lead{margin:10px 0 0;font-size:11px;line-height:1.8;letter-spacing:.03em;color:var(--faint)}
-  .actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:14px}
+  .topbar{display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .topleft{display:flex;align-items:center;gap:8px}
+  .topbtns{display:flex;align-items:center;gap:8px}
+  #infoBtn{width:34px;height:34px;padding:0;font:16px/1 var(--serif);border-radius:50%}
+  .actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:12px}
   .btn{border:1px solid var(--line);background:rgba(8,14,28,.45);color:var(--muted);font:11.5px/1 var(--zh);letter-spacing:.08em;padding:9px 13px;border-radius:999px;cursor:pointer}
   .btn:hover{color:#ffe9cc;border-color:rgba(255,214,160,.4)}
   .btn.pri{border-color:rgba(255,214,160,.5);background:rgba(255,214,160,.14);color:#fff2dc}
@@ -44,20 +48,19 @@
   .hint{min-height:16px;margin-top:10px;font-size:11px;letter-spacing:.04em;color:var(--muted)}
   .hint.err{color:#ffb4a8}
   /* 二级相册（分类）卡片 */
-  .albums{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:16px}
+  .albums{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin-top:16px}
   @media (min-width:700px){ .albums{grid-template-columns:repeat(3,1fr)} }
-  .albcard{position:relative;border-radius:14px;overflow:hidden;border:1px solid rgba(190,215,255,.12);background:rgba(8,14,28,.42);cursor:pointer;-webkit-user-select:none;user-select:none;touch-action:manipulation}
-  .albcard .cov{aspect-ratio:4/3;position:relative;overflow:hidden;background:linear-gradient(150deg,#0c1830,#131a2c);display:flex;align-items:center;justify-content:center}
+  .albcard{position:relative;border-radius:16px;overflow:hidden;border:1px solid rgba(190,215,255,.12);background:rgba(8,14,28,.42);cursor:pointer;-webkit-user-select:none;user-select:none;touch-action:manipulation}
+  .albcard .cov{aspect-ratio:1;position:relative;overflow:hidden;background:linear-gradient(150deg,#0c1830,#131a2c);display:flex;align-items:center;justify-content:center}
   .albcard .cov img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none;-webkit-user-drag:none}
   .covempty{font-size:10.5px;letter-spacing:.16em;color:rgba(205,222,250,.4)}
-  .albmore{position:absolute;right:8px;top:8px;z-index:2;width:28px;height:28px;border-radius:50%;border:1px solid rgba(255,255,255,.18);background:rgba(4,8,16,.5);color:rgba(240,246,255,.9);font-size:15px;line-height:1;cursor:pointer;padding:0}
-  .albmeta{padding:9px 10px 11px}
-  .albname{font-size:12.5px;letter-spacing:.06em;color:rgba(242,247,255,.94);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .albsub{margin-top:3px;font-size:10px;letter-spacing:.08em;color:var(--faint)}
+  .albmeta{padding:10px 12px 12px}
+  .albname{font-size:13.5px;letter-spacing:.06em;color:rgba(242,247,255,.94);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .albsub{margin-top:3px;font-size:10.5px;letter-spacing:.08em;color:var(--faint)}
   /* 照片网格：预览干净，只有图 */
   .grid{position:relative;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px;padding:4px;border-radius:14px}
   @media (max-width:420px){ .grid{grid-template-columns:repeat(2,1fr)} }
-  body.selmode .grid{background:rgba(255,214,160,.035);touch-action:none;user-select:none}
+  body.selmode .grid{background:rgba(255,214,160,.035);-webkit-user-select:none;user-select:none}
   .tile{position:relative;border-radius:12px;overflow:hidden;border:1px solid rgba(190,215,255,.12);background:rgba(8,14,28,.4);cursor:pointer;aspect-ratio:1;-webkit-user-select:none;user-select:none}
   .tile img{display:block;width:100%;height:100%;object-fit:cover;pointer-events:none;-webkit-user-drag:none}
   .tile .cb{display:none;position:absolute;right:6px;top:6px;width:22px;height:22px;border-radius:50%;border:1.5px solid rgba(255,255,255,.8);background:rgba(4,8,16,.45);align-items:center;justify-content:center;color:transparent;font-size:13px;line-height:1}
@@ -130,23 +133,25 @@
 </head>
 <body>
 <div class="wrap">
-  <a class="back" href="main3.html">← 回到主界面</a>
-  <div class="hd">
-    <div>
-      <div class="eyebrow">YL · ALBUM</div>
-      <h1 id="pageTitle">相册</h1>
-      <div class="sub" id="pageSub"></div>
-    </div>
-    <div class="actions">
-      <button class="btn pri" type="button" id="newAlbumBtn">＋ 新建相册</button>
+  <div class="topbar">
+    <span class="topleft">
+      <a class="back" id="backMain" href="main3.html">← 回到主界面</a>
       <button class="btn" type="button" id="backToAlbums" hidden>← 全部相册</button>
-      <button class="btn pri" type="button" id="uploadBtn" hidden>上传照片</button>
-      <input id="fileInput" type="file" accept="image/*" multiple hidden>
-      <button class="btn" type="button" id="albumSetBtn" hidden>相册设置</button>
-      <label class="seltoggle" id="selLabel" for="selToggle" hidden><input type="checkbox" id="selToggle"><span class="sw"></span><span class="tx">选择加入记忆展示</span></label>
-    </div>
+    </span>
+    <span class="topbtns">
+      <button class="btn pri" type="button" id="newAlbumBtn">＋ 新建相册</button>
+      <button class="btn" type="button" id="infoBtn" aria-label="相册说明" title="相册说明">!</button>
+    </span>
   </div>
-  <p class="lead">相册按小相册收好，封面默认取第一张，可在相册设置里更换。点开照片全屏查看、可放大，<b style="font-weight:400;color:rgba(238,245,255,.7)">上滑</b>才显示文字；长按照片或相册进入设置。打开「选择加入记忆展示」后可选照片写标签和一段话（最多 10 张，其余位置保持原样）。　<a href="memory-write.html" style="color:rgba(190,215,255,.72);border-bottom:1px solid rgba(190,215,255,.25);text-decoration:none">旧版「记忆文案」编辑页 →</a></p>
+  <div class="hd">
+    <h1 id="pageTitle">相册</h1>
+  </div>
+  <div class="actions" id="actionsRow" hidden>
+    <button class="btn pri" type="button" id="uploadBtn" hidden>上传照片</button>
+    <input id="fileInput" type="file" accept="image/*" multiple hidden>
+    <button class="btn" type="button" id="albumSetBtn" hidden>相册设置</button>
+    <label class="seltoggle" id="selLabel" for="selToggle" hidden><input type="checkbox" id="selToggle"><span class="sw"></span><span class="tx">选择加入记忆展示</span></label>
+  </div>
   <div class="hint" id="hint" role="status"></div>
   <div class="albums" id="albumList"></div>
   <div class="grid" id="grid" hidden>
@@ -163,9 +168,12 @@
 <div class="tray" id="trayMgr">
   <span class="cnt" id="mgrCount">已选 0 张</span>
   <button class="btn" type="button" id="mgrMove">移到相册…</button>
+  <button class="btn" type="button" id="mgrNew">新建相册…</button>
   <button class="btn" type="button" id="mgrSave">保存到手机</button>
+  <button class="btn" type="button" id="mgrShare">分享</button>
+  <button class="btn" type="button" id="mgrMemo">备注</button>
   <button class="btn" type="button" id="mgrDel">删除</button>
-  <button class="btn" type="button" id="mgrCancel">取消多选</button>
+  <button class="btn" type="button" id="mgrCancel">取消</button>
 </div>
 
 <!-- 全屏查看器 -->
@@ -173,16 +181,6 @@
   <div class="vstage" id="vStage">
     <img id="vImg" alt="" draggable="false">
   </div>
-  <div class="vtop">
-    <button class="vibtn" type="button" id="vClose" aria-label="关闭">×</button>
-    <span class="vcount" id="vCount"></span>
-    <span style="width:38px"></span>
-  </div>
-  <div class="vnav">
-    <button type="button" id="vPrev" aria-label="上一张">‹</button>
-    <button type="button" id="vNext" aria-label="下一张">›</button>
-  </div>
-  <div class="vhint" id="vHint">上滑看文字 · 左右滑动翻页 · 双指 / 双击放大 · 长按更多</div>
   <div class="vinfo" id="vInfo" aria-hidden="true">
     <b id="vInfoTag"></b>
     <p id="vInfoTxt"></p>
@@ -190,30 +188,17 @@
   </div>
 </div>
 
-<!-- 照片设置（长按 / 查看器里长按） -->
-<div class="sheetwrap" id="photoVeil">
+<!-- 相册说明（顶栏 ! 按钮） -->
+<div class="sheetwrap" id="infoVeil">
   <div class="sheet">
-    <h2>照片设置</h2>
-    <p class="st" id="pSub">长按进入设置：备注、相册分类、封面、保存、分享都在这里。</p>
-    <div class="acts">
-      <button class="act" type="button" id="pMemoBtn">添加备注</button>
-      <div id="pMemoEdit" hidden style="margin-top:8px">
-        <textarea id="pMemo" placeholder="给这张照片写点备注（只在这里和上滑信息里显示）" maxlength="200"></textarea>
-        <div class="sb"><button class="btn pri" type="button" id="pMemoSave">保存备注</button></div>
-      </div>
-      <button class="act" type="button" id="pCover">设为本相册封面</button>
-      <button class="act" type="button" id="pMove">移到相册…</button>
-      <button class="act" type="button" id="pSave">保存到手机相册</button>
-      <button class="act" type="button" id="pShare">分享给 QQ / 微信好友</button>
-      <button class="act" type="button" id="pMulti">多选</button>
-      <button class="act danger" type="button" id="pDel">删除这张</button>
-    </div>
-    <p class="st" id="pStatus" role="status"></p>
-    <div class="sb"><button class="btn" type="button" id="pClose">关闭</button></div>
+    <h2>相册说明</h2>
+    <p class="st">照片按小相册收好；封面默认第一张，可在相册设置里更换。<br>点开照片全屏查看，双指 / 双击放大，上滑显示文字。<br>长按照片直接进入多选，底部显示可以执行的操作。<br>打开「选择加入记忆展示」后可选照片写标签和一段话（最多 10 张）。</p>
+    <p class="st"><a href="memory-write.html" style="color:rgba(190,215,255,.72);border-bottom:1px solid rgba(190,215,255,.25);text-decoration:none">旧版「记忆文案」编辑页 →</a></p>
+    <div class="sb"><button class="btn" id="infoClose" type="button">关闭</button></div>
   </div>
 </div>
 
-<!-- 相册设置（长按相册卡片 / ⋯ / 相册页「相册设置」） -->
+<!-- 相册设置（长按相册卡片 / 相册页「相册设置」） -->
 <div class="sheetwrap" id="albumVeil">
   <div class="sheet">
     <h2 id="aTitle">相册设置</h2>
@@ -260,6 +245,16 @@
   </div>
 </div>
 
+<!-- 给选中的照片加备注 -->
+<div class="sheetwrap" id="memoVeil">
+  <div class="sheet">
+    <h2>备注</h2>
+    <p class="st" id="memoSub"></p>
+    <textarea id="memoText" maxlength="200" placeholder="写点备注（上滑照片时显示）"></textarea>
+    <div class="sb"><button class="btn" id="memoCancel" type="button">取消</button><button class="btn pri" id="memoSaveBtn" type="button">保存备注</button></div>
+  </div>
+</div>
+
 <!-- 记忆展示编辑（标签 + 一段话；「已在记忆展示中」只在这里显示） -->
 <div class="veil" id="editVeil">
   <div class="sheet" id="sheet">
@@ -274,6 +269,7 @@
 </div>
 
 <script src="capacitor.js"></script>
+<script src="orientation-ask.js"></script>
 <script src="cloud2.js"></script>
 <script src="fullscreen.js"></script>
 <script src="visit-log.js"></script>
@@ -286,7 +282,7 @@
   var grid = $('grid'), marquee = $('marquee'), hint = $('hint'), albumList = $('albumList');
   var albumRow = null, draftRow = null, draftData = {}, memoryPaths = {};
   var albums = [], photos = [];              // albums [{id,name,cover,memo,createdAt}] ; photos [{path,tag,txt,memo,addedAt,by,alb}]
-  var level = 1, curAlb = DEF_ALB;
+  var level = 1, curAlb = DEF_ALB, hashEntry = false;
   var selMode = false, selKind = '', selected = [];   // selKind: 'mem' | 'manage'
   var busy = false, suppressClick = false;
 
@@ -388,17 +384,23 @@
     if (!getAlb(id)) return;
     exitSel(true);
     if (location.hash === '#a/' + encodeURIComponent(id)) { level = 2; curAlb = id; render(); return; }
+    hashEntry = true;
     location.hash = '#a/' + encodeURIComponent(id);
   }
   function backToAlbums() {
     exitSel(true);
-    if (location.hash) location.hash = '';
-    else { level = 1; render(); }
+    if (location.hash && hashEntry) { hashEntry = false; window.history.back(); return; }
+    if (location.hash) {
+      try { window.history.replaceState(null, '', location.pathname + location.search); } catch (e) { location.hash = ''; }
+      syncFromHash(); render();
+      try { window.scrollTo(0, 0); } catch (e) {}
+    } else { level = 1; render(); }
   }
   $('backToAlbums').addEventListener('click', function (e) { e.preventDefault(); backToAlbums(); });
   var pendingManageAlb = null;
   window.addEventListener('hashchange', function () {
     exitSel(true); syncFromHash();
+    if (level === 1) hashEntry = false;
     try { window.scrollTo(0, 0); } catch (e) {}
     if (pendingManageAlb && level === 2 && curAlb === pendingManageAlb) { pendingManageAlb = null; enterManage([]); }
     else render();
@@ -426,7 +428,7 @@
     selMode = true; selKind = 'manage'; selected = (initial || []).filter(function (x) { return !!findPhoto(x); });
     document.body.classList.add('selmode', 'selmanage');
     render();
-    setHint(selected.length ? '多选中：点照片加选 / 取消，或在空白处拖动框选' : '多选中：点照片勾选，或在空白处拖动框选');
+    setHint(selected.length ? '已选 ' + selected.length + ' 张：点照片加选 / 取消；长按后拖动可框选' : '点照片勾选；长按后拖动可框选');
   }
 
   /* ---------- 渲染 ---------- */
@@ -434,12 +436,13 @@
     var l2 = level === 2 && !!getAlb(curAlb);
     var a = l2 ? getAlb(curAlb) : null;
     $('newAlbumBtn').hidden = l2;
+    $('backMain').hidden = l2;
     $('backToAlbums').hidden = !l2;
+    $('actionsRow').hidden = !l2;
     $('uploadBtn').hidden = !l2;
     $('albumSetBtn').hidden = !l2;
     $('selLabel').hidden = !l2;
     $('pageTitle').textContent = l2 ? a.name : '相册';
-    $('pageSub').textContent = l2 ? (photosOf(curAlb).length + ' 张 · 点开看全屏，长按照片进入设置') : '按主题分成小相册 · 封面默认第一张，可长按相册设置';
     albumList.hidden = !!l2;
     grid.hidden = !l2;
     Array.prototype.slice.call(grid.querySelectorAll('.tile')).forEach(function (n) { n.remove(); });
@@ -459,6 +462,8 @@
     $('mgrCount').textContent = '已选 ' + selected.length + ' 张';
     $('mgrMove').disabled = !selected.length;
     $('mgrSave').disabled = !selected.length;
+    $('mgrShare').disabled = !selected.length;
+    $('mgrMemo').disabled = !selected.length;
     $('mgrDel').disabled = !selected.length;
   }
   function renderAlbums() {
@@ -470,11 +475,10 @@
       if (cp) {
         var im = el('img'); im.alt = ''; im.loading = 'lazy'; im.draggable = false; im.src = pub(cp); cov.appendChild(im);
       } else cov.appendChild(el('span', 'covempty', '空相册'));
-      var more = el('button', 'albmore', '⋯'); more.type = 'button'; more.setAttribute('aria-label', '相册设置');
       var meta = el('div', 'albmeta');
       meta.appendChild(el('div', 'albname', a.name));
       meta.appendChild(el('div', 'albsub', count + ' 张'));
-      card.appendChild(cov); card.appendChild(more); card.appendChild(meta);
+      card.appendChild(cov); card.appendChild(meta);
       albumList.appendChild(card);
     });
   }
@@ -547,7 +551,6 @@
   /* ---------- 一级：相册卡片交互（点开 / 长按设置 / ⋯） ---------- */
   var albPress = null, suppressAlbClick = false;
   albumList.addEventListener('pointerdown', function (e) {
-    if (e.target.closest && e.target.closest('.albmore')) return;
     var card = e.target.closest ? e.target.closest('.albcard') : null;
     if (!card) return;
     if (e.button !== undefined && e.button !== 0 && e.pointerType === 'mouse') return;
@@ -568,7 +571,6 @@
   albumList.addEventListener('pointerleave', endAlbPress);
   albumList.addEventListener('click', function (e) {
     if (suppressAlbClick) return;
-    if (e.target.closest && e.target.closest('.albmore')) return;
     var card = e.target.closest ? e.target.closest('.albcard') : null;
     if (!card) return;
     enterAlbum(card.getAttribute('data-alb'));
@@ -594,15 +596,28 @@
     selected.push(path); setHint(''); render();
   }
 
-  var drag = null, tilePress = null;
+  var drag = null, tilePress = null, selPress = null;
+  function cancelSelPress() { if (selPress) { if (selPress.timer) clearTimeout(selPress.timer); selPress = null; } }
   grid.addEventListener('pointerdown', function (e) {
     if (grid.hidden) return;
     var tile = e.target.closest ? e.target.closest('.tile') : null;
     if (selMode) {
       if (busy) return;
       var r = grid.getBoundingClientRect();
-      drag = { x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, moved: false, tile: tile, pid: e.pointerId, r: r };
-      try { grid.setPointerCapture(e.pointerId); } catch (err) {}
+      if (e.pointerType === 'mouse') {
+        drag = { x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, moved: false, tile: tile, pid: e.pointerId, r: r, touch: false };
+        try { grid.setPointerCapture(e.pointerId); } catch (err) {}
+      } else {
+        /* 触摸：轻点=勾选；按住约 0.3 秒后再拖动=框选；直接滑动=页面滚动（不抢） */
+        selPress = { x: e.clientX, y: e.clientY, tile: tile, pid: e.pointerId, timer: null, armed: false };
+        selPress.timer = setTimeout(function () {
+          if (!selPress) return;
+          selPress.armed = true; selPress.timer = null;
+          drag = { x0: selPress.x, y0: selPress.y, x: selPress.x, y: selPress.y, moved: false, tile: selPress.tile, pid: selPress.pid, r: grid.getBoundingClientRect(), touch: true };
+          try { grid.setPointerCapture(selPress.pid); } catch (err) {}
+          setHint('已开始框选：拖动到要选的照片上，松手完成');
+        }, 320);
+      }
       return;
     }
     if (!tile) return;
@@ -613,16 +628,21 @@
       tilePress = null;
       suppressClick = true; setTimeout(function () { suppressClick = false; }, 700);
       if (!findPhoto(path)) return;
-      openViewer(path);
-      openPhotoSheet();
+      enterManage([path]);
     }, 520);
   });
+  grid.addEventListener('touchmove', function (e) {
+    if (drag && drag.touch) { try { e.preventDefault(); } catch (err) {} }
+  }, { passive: false });
   grid.addEventListener('pointermove', function (e) {
+    if (selPress && !selPress.armed && (Math.abs(e.clientX - selPress.x) > 8 || Math.abs(e.clientY - selPress.y) > 8)) {
+      cancelSelPress();
+    }
     if (drag) {
       drag.x = e.clientX; drag.y = e.clientY;
       if (!drag.moved && (Math.abs(e.clientX - drag.x0) > 5 || Math.abs(e.clientY - drag.y0) > 5)) drag.moved = true;
       if (drag.moved) {
-        e.preventDefault();
+        if (!drag.touch) { try { e.preventDefault(); } catch (err) {} }
         var x0 = Math.min(drag.x0, drag.x), y0 = Math.min(drag.y0, drag.y);
         marquee.style.display = 'block';
         marquee.style.left = (x0 - drag.r.left) + 'px';
@@ -660,10 +680,15 @@
   }
   grid.addEventListener('pointerup', function () {
     if (tilePress) { clearTimeout(tilePress.timer); tilePress = null; }
+    if (selPress) {
+      var sp = selPress; cancelSelPress();
+      if (!sp.armed && sp.tile) { togglePath(sp.tile.getAttribute('data-path')); }
+    }
     endDrag();
   });
   grid.addEventListener('pointercancel', function () {
     if (tilePress) { clearTimeout(tilePress.timer); tilePress = null; }
+    cancelSelPress();
     drag = null; marquee.style.display = 'none';
   });
   grid.addEventListener('click', function (e) {
@@ -678,7 +703,7 @@
   /* ---------- 全屏查看器：铺满、文字默认隐藏、上滑显示、双指/双击/滚轮放大、左右滑翻页 ---------- */
   var vVeil = $('viewVeil'), vStage = $('vStage'), vImg = $('vImg'), vInfo = $('vInfo');
   var viewer = { open: false, list: [], idx: 0, scale: 1, tx: 0, ty: 0 };
-  var pts = {}, g = null, lastTap = { t: 0, x: 0, y: 0 }, hintTimer = null;
+  var pts = {}, g = null, lastTap = { t: 0, x: 0, y: 0 };
 
   function viewPhoto() { return viewer.list[viewer.idx] || null; }
   function openViewer(path) {
@@ -693,7 +718,7 @@
   function closeViewer() {
     viewer.open = false; g = null; pts = {};
     vVeil.classList.remove('on'); vVeil.setAttribute('aria-hidden', 'true');
-    hideInfo(); closePhotoSheet();
+    hideInfo();
   }
   function applyZoom() {
     vImg.style.transform = 'translate(-50%,-50%) translate(' + viewer.tx + 'px,' + viewer.ty + 'px) scale(' + viewer.scale + ')';
@@ -718,20 +743,12 @@
     var p = viewPhoto(); if (!p) return;
     resetZoom();
     vImg.src = pub(p.path); vImg.alt = '';
-    $('vCount').textContent = (viewer.idx + 1) + ' / ' + viewer.list.length;
-    if (resetInfo !== false) { hideInfo(); flashViewerHint(); }
+    if (resetInfo !== false) hideInfo();
   }
   function navigateViewer(dir) {
     if (viewer.list.length < 2) return;
     viewer.idx = (viewer.idx + dir + viewer.list.length) % viewer.list.length;
     showViewerPhoto(true);
-  }
-  function flashViewerHint() {
-    var h = $('vHint');
-    if (vInfo.classList.contains('on')) return;
-    h.classList.add('on');
-    if (hintTimer) clearTimeout(hintTimer);
-    hintTimer = setTimeout(function () { h.classList.remove('on'); }, 2400);
   }
   function showInfo() {
     var p = viewPhoto(); if (!p) return;
@@ -740,20 +757,21 @@
     var memoEl = $('vInfoMemo');
     if ((p.memo || '').trim()) { memoEl.hidden = false; memoEl.textContent = '备注：' + p.memo.trim(); } else memoEl.hidden = true;
     vInfo.classList.add('on'); vInfo.setAttribute('aria-hidden', 'false');
-    $('vHint').classList.remove('on');
   }
   function hideInfo() { vInfo.classList.remove('on'); vInfo.setAttribute('aria-hidden', 'true'); }
 
   vStage.addEventListener('pointerdown', function (e) {
-    if (!viewer.open || $('photoVeil').classList.contains('on')) return;
+    if (!viewer.open) return;
     try { vStage.setPointerCapture(e.pointerId); } catch (err) {}
     pts[e.pointerId] = { x: e.clientX, y: e.clientY };
     var ids = Object.keys(pts);
     if (ids.length === 1) {
       g = { type: 'one', x0: e.clientX, y0: e.clientY, tx0: viewer.tx, ty0: viewer.ty, moved: false, timer: null, lp: false };
       g.timer = setTimeout(function () {
-        if (g && g.type === 'one' && !g.moved && Object.keys(pts).length === 1 && viewer.open && !$('photoVeil').classList.contains('on')) {
-          g.lp = true; openPhotoSheet();
+        if (g && g.type === 'one' && !g.moved && Object.keys(pts).length === 1 && viewer.open) {
+          g.lp = true;
+          var vp = viewPhoto();
+          if (vp) { var vpath = vp.path; closeViewer(); enterManage([vpath]); }
         }
       }, 520);
     } else if (ids.length === 2) {
@@ -813,7 +831,7 @@
       var dx = e.clientX - gg.x0, dy = e.clientY - gg.y0;
       if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.3) navigateViewer(dx < 0 ? 1 : -1);
       else if (dy < -55 && Math.abs(dy) > Math.abs(dx) * 1.2) showInfo();
-      else if (dy > 55 && Math.abs(dy) > Math.abs(dx) * 1.2) hideInfo();
+      else if (dy > 55 && Math.abs(dy) > Math.abs(dx) * 1.2) { if (vInfo.classList.contains('on')) hideInfo(); else closeViewer(); }
     }
   }
   vStage.addEventListener('pointerup', endPointer);
@@ -823,9 +841,6 @@
     e.preventDefault();
     zoomAt(viewer.scale * Math.exp(-e.deltaY * 0.0015), e.clientX - window.innerWidth / 2, e.clientY - window.innerHeight / 2);
   }, { passive: false });
-  $('vClose').addEventListener('click', closeViewer);
-  $('vPrev').addEventListener('click', function () { navigateViewer(-1); });
-  $('vNext').addEventListener('click', function () { navigateViewer(1); });
 
   /* ---------- 选相册 / 选封面 ---------- */
   var pickCtx = null;
@@ -899,62 +914,31 @@
   }
   $('newAlbumBtn').addEventListener('click', function () { openNewAlbum(null); });
 
-  /* ---------- 照片设置（长按） ---------- */
-  function openPhotoSheet() {
-    var p = viewPhoto(); if (!p) return;
-    $('pMemo').value = p.memo || '';
-    $('pMemoEdit').hidden = true;
-    $('pStatus').textContent = '';
-    $('pMemoBtn').textContent = (p.memo || '').trim() ? '修改备注' : '添加备注';
-    $('photoVeil').classList.add('on');
+  /* ---------- 备注（多选后底部「备注」） ---------- */
+  function openMemoSheet() {
+    if (!selected.length) return;
+    var first = findPhoto(selected[0]);
+    $('memoText').value = first && first.memo ? first.memo : '';
+    $('memoSub').textContent = '给选中的 ' + selected.length + ' 张照片写备注（上滑照片时显示）';
+    $('memoVeil').classList.add('on');
+    setTimeout(function () { try { $('memoText').focus(); } catch (e) {} }, 80);
   }
-  function closePhotoSheet() { $('photoVeil').classList.remove('on'); }
-  $('pClose').addEventListener('click', closePhotoSheet);
-  $('photoVeil').addEventListener('click', function (e) { if (e.target === $('photoVeil')) closePhotoSheet(); });
-  $('pMemoBtn').addEventListener('click', function () {
-    var box = $('pMemoEdit'); box.hidden = !box.hidden;
-    if (!box.hidden) setTimeout(function () { try { $('pMemo').focus(); } catch (e) {} }, 60);
+  function closeMemoSheet() { $('memoVeil').classList.remove('on'); }
+  $('memoCancel').addEventListener('click', closeMemoSheet);
+  $('memoVeil').addEventListener('click', function (e) { if (e.target === $('memoVeil')) closeMemoSheet(); });
+  $('memoSaveBtn').addEventListener('click', async function () {
+    if (!selected.length) { closeMemoSheet(); return; }
+    var val = ($('memoText').value || '').trim();
+    selected.forEach(function (path) { var p = findPhoto(path); if (p) p.memo = val; });
+    try { await saveAlbum(); } catch (e) { setHint('保存失败：' + (e.message || e), true); return; }
+    closeMemoSheet();
+    setHint(val ? ('备注已保存：' + selected.length + ' 张') : '备注已清空');
   });
-  $('pMemoSave').addEventListener('click', async function () {
-    var p = viewPhoto(); if (!p) return;
-    p.memo = ($('pMemo').value || '').trim();
-    $('pStatus').textContent = '正在保存…';
-    try { await saveAlbum(); } catch (e) { $('pStatus').textContent = '保存失败：' + (e.message || e); return; }
-    $('pMemoBtn').textContent = p.memo ? '修改备注' : '添加备注';
-    $('pStatus').textContent = p.memo ? '备注已保存（上滑照片可以看到）' : '备注已清空';
-  });
-  $('pCover').addEventListener('click', async function () {
-    var p = viewPhoto(); if (!p) return;
-    var a = getAlb(p.alb) || getAlb(curAlb); if (!a) return;
-    a.cover = p.path;
-    try { await saveAlbum(); } catch (e) { $('pStatus').textContent = '保存失败：' + (e.message || e); return; }
-    render();
-    $('pStatus').textContent = '已设为「' + a.name + '」的封面';
-  });
-  $('pMove').addEventListener('click', function () {
-    var p = viewPhoto(); if (!p) return;
-    openPicker('move', [p.path], p.alb);
-  });
-  $('pSave').addEventListener('click', async function () {
-    var p = viewPhoto(); if (!p) return;
-    var msg = await savePaths([p.path], $('pStatus'));
-    if (msg) $('pStatus').textContent = msg;
-  });
-  $('pShare').addEventListener('click', async function () {
-    var p = viewPhoto(); if (!p) return;
-    await sharePhotoStatus(p.path, $('pStatus'));
-  });
-  $('pMulti').addEventListener('click', function () {
-    var p = viewPhoto(); if (!p) return;
-    var path = p.path;
-    closePhotoSheet(); closeViewer();
-    enterManage([path]);
-  });
-  $('pDel').addEventListener('click', async function () {
-    var p = viewPhoto(); if (!p) return;
-    var n = await deletePaths([p.path]);
-    if (n > 0) { closePhotoSheet(); closeViewer(); setHint('已删除'); render(); }
-  });
+
+  /* ---------- 相册说明（顶栏 !） ---------- */
+  $('infoBtn').addEventListener('click', function () { $('infoVeil').classList.add('on'); });
+  $('infoClose').addEventListener('click', function () { $('infoVeil').classList.remove('on'); });
+  $('infoVeil').addEventListener('click', function (e) { if (e.target === $('infoVeil')) $('infoVeil').classList.remove('on'); });
 
   /* ---------- 相册设置 ---------- */
   var albSheetId = DEF_ALB;
@@ -1007,7 +991,7 @@
     var id = albSheetId; closeAlbumSheet();
     pendingManageAlb = id;
     if (level === 2 && curAlb === id) { pendingManageAlb = null; enterManage([]); }
-    else { location.hash = '#a/' + encodeURIComponent(id); }
+    else { hashEntry = true; location.hash = '#a/' + encodeURIComponent(id); }
   });
   $('aDel').addEventListener('click', async function () {
     var id = albSheetId; if (id === DEF_ALB) return;
@@ -1024,12 +1008,25 @@
   });
   $('mgrCancel').addEventListener('click', function () { exitSel(); setHint(''); });
   $('mgrMove').addEventListener('click', function () { if (selected.length) openPicker('move', selected.slice(), curAlb); });
+  $('mgrNew').addEventListener('click', function () {
+    if (!selected.length) return;
+    var paths = selected.slice();
+    openNewAlbum(function (id) { movePathsTo(paths, id); });
+  });
   $('mgrSave').addEventListener('click', async function () {
     if (!selected.length) return;
     setHint('正在保存 ' + selected.length + ' 张…');
     var msg = await savePaths(selected.slice(), null);
     if (msg) setHint(msg);
   });
+  $('mgrShare').addEventListener('click', async function () {
+    if (!selected.length) return;
+    var paths = selected.slice();
+    setHint('正在准备分享…');
+    var r = await shareOnePhoto(paths[0], 'YL · 相册' + (paths.length > 1 ? '（' + paths.length + ' 张）' : ''));
+    setHint(shareMsg(r));
+  });
+  $('mgrMemo').addEventListener('click', openMemoSheet);
   $('mgrDel').addEventListener('click', async function () {
     if (!selected.length) return;
     var n = await deletePaths(selected.slice());
@@ -1050,7 +1047,7 @@
     if (!n) { setHint('这些照片已经在这个相册里了'); return; }
     try { await saveAlbum(); } catch (e) { setHint('移动失败：' + (e.message || e), true); return; }
     selected = []; exitSel(true);
-    closePhotoSheet(); closeViewer();
+    closeViewer();
     setHint('已移到「' + t.name + '」：' + n + ' 张');
     render();
   }
@@ -1255,18 +1252,37 @@
       if ($('newVeil').classList.contains('on')) { $('newVeil').classList.remove('on'); newCb = null; }
       else if ($('pickVeil').classList.contains('on')) closePicker();
       else if ($('albumVeil').classList.contains('on')) closeAlbumSheet();
-      else if ($('photoVeil').classList.contains('on')) closePhotoSheet();
+      else if ($('infoVeil').classList.contains('on')) $('infoVeil').classList.remove('on');
+      else if ($('memoVeil').classList.contains('on')) closeMemoSheet();
       else if ($('editVeil').classList.contains('on')) $('editVeil').classList.remove('on');
-      else if (viewer.open) closeViewer();
+      else if (viewer.open) { if (vInfo.classList.contains('on')) hideInfo(); else closeViewer(); }
       return;
     }
-    if (!viewer.open || $('photoVeil').classList.contains('on')) return;
+    if (!viewer.open) return;
     if (e.key === 'ArrowLeft') navigateViewer(-1);
     else if (e.key === 'ArrowRight') navigateViewer(1);
     else if (e.key === '+' || e.key === '=') zoomAt(viewer.scale * 1.25, 0, 0);
     else if (e.key === '-') zoomAt(viewer.scale / 1.25, 0, 0);
     else if (e.key === '0') resetZoom();
   });
+
+  /* 手机系统返回键：弹层 → 查看器/信息 → 多选 → 二级相册 → 上一级（主界面回到功能区预览） */
+  function ylAlbumBack() {
+    if ($('newVeil').classList.contains('on')) { $('newVeil').classList.remove('on'); newCb = null; return; }
+    if ($('pickVeil').classList.contains('on')) { closePicker(); return; }
+    if ($('albumVeil').classList.contains('on')) { closeAlbumSheet(); return; }
+    if ($('infoVeil').classList.contains('on')) { $('infoVeil').classList.remove('on'); return; }
+    if ($('memoVeil').classList.contains('on')) { closeMemoSheet(); return; }
+    if ($('editVeil').classList.contains('on')) { $('editVeil').classList.remove('on'); return; }
+    if (viewer.open) { if (vInfo.classList.contains('on')) { hideInfo(); return; } closeViewer(); return; }
+    if (document.body.classList.contains('selmem') || document.body.classList.contains('selmanage')) { exitSel(); setHint(''); return; }
+    if (level === 2) { backToAlbums(); return; }
+    if (window.history.length > 1) { window.history.back(); } else { location.href = 'main3.html'; }
+  }
+  try {
+    var CapA = window.Capacitor;
+    if (CapA && CapA.isNativePlatform && CapA.isNativePlatform() && CapA.registerPlugin) CapA.registerPlugin('App').addListener('backButton', function () { ylAlbumBack(); });
+  } catch (e) {}
 
   load();
 })();

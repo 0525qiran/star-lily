@@ -392,6 +392,8 @@
     #funcPanel{left:36px;right:10px;width:auto;top:calc(var(--sat) + 214px);transform:translateY(-16px);
       padding:16px 14px 14px;max-height:calc(100vh - var(--sat) - var(--sab) - 286px);border-radius:20px}
     body.fn-open #funcPanel{transform:translateY(0)}
+    body.fn-open #rightDock, body.fn-open .brand-fixed{opacity:1;pointer-events:auto}
+    body.fn-open #funcPanel{top:var(--mobTop);max-height:calc(100vh - var(--mobTop) - var(--sab) - 84px)}
     .tiles{gap:8px}
     .tile{min-height:104px;padding:11px 11px 10px}
     .tile .nm{font-size:18px}
@@ -418,7 +420,7 @@
   }
   /* ---------- 手机单列：顶部紧凑状态条 + 自然滚动 ---------- */
   @media (max-width:640px){
-    :root{--mobTop:calc(var(--sat) + 132px)}
+    :root{--mobTop:calc(var(--sat) + 50px + var(--dockH, 96px) + 12px)}
     html{height:auto;min-height:100%;overflow-x:hidden;overflow-y:auto;scrollbar-width:none}
     html::-webkit-scrollbar{display:none}
     body{position:relative;inset:auto;width:100%;height:auto;min-height:100vh;overflow:visible}
@@ -731,7 +733,7 @@
     <section class="p-block p-app" aria-label="应用">
       <div class="disp-row">
         <div class="disp-txt"><b>安卓 App</b><span id="appDesc">把星河装进手机，从桌面图标直接打开；覆盖安装不丢数据。iPhone 用 Safari「添加到主屏幕」即可</span></div>
-        <a class="app-go" id="appDownload" href="apk/starlily-debug-1.9.apk">下载 APK</a>
+        <a class="app-go" id="appDownload" href="apk/starlily-debug-1.10.apk">下载 APK</a>
         <button class="app-go" id="appCheck" type="button" style="display:none">检查更新</button>
       </div>
       <p class="app-msg" id="appMsg" role="status"></p>
@@ -766,6 +768,7 @@
   </div>
 </div>
 
+<script src="capacitor.js"></script>
 <script src="cloud2.js"></script>
 <script src="lunar.js"></script>
 <script src="fullscreen.js"></script>
@@ -1797,11 +1800,29 @@
   toggle.addEventListener('click', function (e) { e.stopPropagation(); setOpen(!open); });
   var tileSet = $('tileSettings');
   if (tileSet) tileSet.addEventListener('click', function () { setOpen(false); });
-  /* 点任何 tile 跳转前先收起功能区（返回时看到的是主页面，不是展开的功能区） */
-  panel.addEventListener('click', function (e) { var a = e.target.closest ? e.target.closest('a.tile') : null; if (a) setOpen(false); });
-  /* 手机返回键/bfcache 恢复时，强制收起功能区，直接显示主页面 */
-  window.addEventListener('pageshow', function (e) { if (e.persisted) setOpen(false); });
-  window.addEventListener('popstate', function () { if (open) setOpen(false); });
+  /* 进入功能区页面时记一个标记：返回主界面时据此重新展开功能区（功能区预览），而不是落在时钟主界面 */
+  function consumeReturnFlag() { try { var f = sessionStorage.getItem('yl-return-fn') === '1'; if (f) sessionStorage.removeItem('yl-return-fn'); return f; } catch (e) { return false; } }
+  panel.addEventListener('click', function (e) { var a = e.target.closest ? e.target.closest('a.tile') : null; if (a) { try { sessionStorage.setItem('yl-return-fn', '1'); } catch (err) {} setOpen(false); } });
+  function handleHistoryReturn() { if (consumeReturnFlag()) setOpen(true); }
+  window.addEventListener('pageshow', function (e) { if (e.persisted) handleHistoryReturn(); });
+  window.addEventListener('popstate', function () { handleHistoryReturn(); });
+  if (consumeReturnFlag()) setOpen(true);
+
+  /* 手机系统返回键：先关弹层 → 收起功能区 → 回到带时钟的主界面才退出应用 */
+  function ylMainBack() {
+    if ($('profileVeil').classList.contains('on')) { closeSettings(); return; }
+    if ($('annVeil').classList.contains('on')) { closeAnniversary(); return; }
+    if ($('albumVeil').classList.contains('on')) { closeAlbum(); return; }
+    if (open) { setOpen(false); return; }
+    try {
+      var C = window.Capacitor;
+      if (C && C.isNativePlatform && C.isNativePlatform() && C.registerPlugin) { C.registerPlugin('App').exitApp(); return; }
+    } catch (e) {}
+  }
+  try {
+    var CapB = window.Capacitor;
+    if (CapB && CapB.isNativePlatform && CapB.isNativePlatform() && CapB.registerPlugin) CapB.registerPlugin('App').addListener('backButton', function () { ylMainBack(); });
+  } catch (e) {}
 
   /* =========================================================
      九、相册轮播
@@ -1975,6 +1996,26 @@
   updateDays();
   setInterval(function () { updateDays(); updateBirthdays(false); renderAnniversaries(); followDiaryDay(); renderCalendar(); }, 60000);
   setInterval(fetchAllWeather, 900000);
+  /* 手机端：顶部天气框（#rightDock）是固定悬浮的，首页内容起始线与功能区面板都按它的实际高度往下排，避免和其他方框重叠 */
+  function syncDockTop() {
+    var dock = document.getElementById('rightDock');
+    if (!dock) return;
+    try {
+      if (window.matchMedia && window.matchMedia('(max-width:640px)').matches) {
+        var h = Math.ceil(dock.getBoundingClientRect().height || 0);
+        if (h > 0) document.documentElement.style.setProperty('--dockH', h + 'px');
+      } else {
+        document.documentElement.style.removeProperty('--dockH');
+      }
+    } catch (e) {}
+  }
+  syncDockTop();
+  window.addEventListener('resize', syncDockTop);
+  window.addEventListener('orientationchange', function () { setTimeout(syncDockTop, 250); });
+  if (window.ResizeObserver) { try { new ResizeObserver(syncDockTop).observe(document.getElementById('rightDock')); } catch (e) {} }
+  setTimeout(syncDockTop, 600);
+  setTimeout(syncDockTop, 2000);
+
   loadProfile();
   loadAlbum();
   loadMoments();
@@ -1986,5 +2027,6 @@
 </script>
 <script src="visit-log.js"></script>
 <script src="app-update.js"></script>
+<script src="orientation-ask.js"></script>
 </body>
 </html>

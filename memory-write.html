@@ -111,7 +111,7 @@
 </head>
 <body>
 <header class="top">
-  <a class="back" href="main3.html" aria-label="返回">‹</a>
+  <a class="back" id="backBtn" href="main3.html" aria-label="返回">‹</a>
   <div class="ttl"><div class="overline">MEMORY WRITER</div><h1>记忆 · 星河文案</h1><p>保存后回星河刷新即可看到</p></div>
   <a class="view" href="star.html">看星河</a>
 </header>
@@ -136,6 +136,7 @@
     <button type="button" class="btn" id="resetDefaults">恢复默认旧文案</button>
   </div>
 </footer>
+<script src="capacitor.js"></script>
 <script src="cloud2.js"></script>
 <script>
 (function () {
@@ -528,7 +529,18 @@
   }
 })();
 </script>
+<script>
+(function(){
+  function ylMwLeave() { if (window.history.length > 1) { window.history.back(); } else { location.href = 'main3.html'; } }
+  var b = document.getElementById('backBtn'); if (b) b.addEventListener('click', function (e) { e.preventDefault(); ylMwLeave(); });
+  try {
+    var CapM = window.Capacitor;
+    if (CapM && CapM.isNativePlatform && CapM.isNativePlatform() && CapM.registerPlugin) CapM.registerPlugin('App').addListener('backButton', function () { ylMwLeave(); });
+  } catch (e) {}
+})();
+</script>
 <script src="visit-log.js"></script>
 <script src="app-update.js"></script>
+<script src="orientation-ask.js"></script>
 </body>
 </html>
