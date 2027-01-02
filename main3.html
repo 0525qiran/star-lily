@@ -137,7 +137,7 @@
   .album-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:10px}
   .album-head .title{font-size:12px;letter-spacing:.2em;color:rgba(255,236,206,.82)}
   .album-head .count{font-family:var(--serif);font-size:11px;letter-spacing:.1em;color:rgba(205,222,250,.42)}
-  .album-frame{position:relative;overflow:hidden;border-radius:13px;border:1px solid rgba(190,215,255,.14);background:rgba(4,8,16,.4);aspect-ratio:16/11;cursor:pointer}
+  .album-frame{position:relative;overflow:hidden;touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-user-drag:none;border-radius:13px;border:1px solid rgba(190,215,255,.14);background:rgba(4,8,16,.4);aspect-ratio:16/11;cursor:pointer}
   .album-frame img{display:block;width:100%;height:100%;object-fit:cover;transition:opacity .5s ease;background:#081220}
   .album-frame img.swap{opacity:0}
   .album-frame .empty{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:8px;text-align:center;padding:16px;color:rgba(215,229,252,.48);font-size:11px;line-height:1.8;letter-spacing:.08em;background:linear-gradient(155deg,rgba(15,25,45,.55),rgba(4,8,16,.5))}
@@ -359,6 +359,8 @@
     body.fn-open #clockBanner{transform:translateY(-120px)}
     body.fn-open #leftCol{transform:translateX(-40px)}
     body.fn-open #homeLayer{pointer-events:none}
+    body.fn-open #rightDock, body.fn-open .brand-fixed{opacity:0;pointer-events:none}
+    body.fn-open #funcPanel{top:calc(var(--sat) + 54px);max-height:calc(100vh - var(--sat) - var(--sab) - 70px)}
     #rightDock{right:10px;top:calc(var(--sat) + 10px);width:clamp(198px, 52vw, 214px);gap:8px}
     .brand-fixed{left:14px;top:calc(var(--sat) + 12px);font-size:10px}
     .brand-fixed small{font-size:8px}
@@ -598,7 +600,7 @@
     <div class="glass album-card">
       <div class="album-head"><span class="title">记忆相册</span><span class="count" id="albumCount">MEMORY</span></div>
       <div class="album-frame" id="albumFrame" role="button" tabindex="0" aria-label="打开相册">
-        <img id="albumImg" alt="">
+        <img id="albumImg" alt="" draggable="false">
         <div class="empty" id="albumEmpty" style="display:none"><b>✦</b><span>相册还空着<br>在「行囊」里标记一张照片吧</span></div>
       </div>
       <div class="album-cap"><span class="txt" id="albumTxt">还没有放进相册的照片</span><span class="album-dots" id="albumDots"></span></div>
@@ -729,7 +731,7 @@
     <section class="p-block p-app" aria-label="应用">
       <div class="disp-row">
         <div class="disp-txt"><b>安卓 App</b><span id="appDesc">把星河装进手机，从桌面图标直接打开；覆盖安装不丢数据。iPhone 用 Safari「添加到主屏幕」即可</span></div>
-        <a class="app-go" id="appDownload" href="apk/starlily-debug-1.7.apk">下载 APK</a>
+        <a class="app-go" id="appDownload" href="apk/starlily-debug-1.8.apk">下载 APK</a>
         <button class="app-go" id="appCheck" type="button" style="display:none">检查更新</button>
       </div>
       <p class="app-msg" id="appMsg" role="status"></p>
@@ -1645,7 +1647,7 @@
     paintDevWho();
     profileVeil.classList.add('on');
     profileVeil.setAttribute('aria-hidden', 'false');
-    setTimeout(function () { try { fields.y.city.focus(); } catch (e) {} }, 80);
+    // 不再自动聚焦城市输入框：手机上会立刻弹出键盘挡住设置内容
   }
   function closeSettings() {
     profileVeil.classList.remove('on');
@@ -1795,6 +1797,11 @@
   toggle.addEventListener('click', function (e) { e.stopPropagation(); setOpen(!open); });
   var tileSet = $('tileSettings');
   if (tileSet) tileSet.addEventListener('click', function () { setOpen(false); });
+  /* 点任何 tile 跳转前先收起功能区（返回时看到的是主页面，不是展开的功能区） */
+  panel.addEventListener('click', function (e) { var a = e.target.closest ? e.target.closest('a.tile') : null; if (a) setOpen(false); });
+  /* 手机返回键/bfcache 恢复时，强制收起功能区，直接显示主页面 */
+  window.addEventListener('pageshow', function (e) { if (e.persisted) setOpen(false); });
+  window.addEventListener('popstate', function () { if (open) setOpen(false); });
 
   /* =========================================================
      九、相册轮播
@@ -1872,8 +1879,31 @@
     var veil = $('albumVeil');
     veil.classList.remove('on'); veil.setAttribute('aria-hidden', 'true');
   }
-  frame.addEventListener('click', function () { if (photos.length) openAlbum(current); });
+  var suppressClick = false;
+  frame.addEventListener('click', function () { if (suppressClick) { suppressClick = false; return; } if (photos.length) openAlbum(current); });
   frame.addEventListener('keydown', function (e) { if ((e.key === 'Enter' || e.key === ' ') && photos.length) { e.preventDefault(); openAlbum(current); } });
+  /* 手动滑动：左右滑切换照片（轻点仍是打开大图）；滑动后重置自动轮播 */
+  var swipe = null;
+  frame.addEventListener('dragstart', function (e) { e.preventDefault(); });
+  frame.addEventListener('pointerdown', function (e) { if (!photos.length) return; swipe = { x: e.clientX, y: e.clientY, t: performance.now() }; });
+  frame.addEventListener('pointermove', function (e) {
+    if (!swipe) return;
+    var dx = e.clientX - swipe.x, dy = e.clientY - swipe.y;
+    if (Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy)) { try { e.preventDefault(); } catch (err) {} }
+  }, { passive: false });
+  frame.addEventListener('pointerup', function (e) {
+    if (!swipe) return;
+    var dx = e.clientX - swipe.x, dy = e.clientY - swipe.y;
+    swipe = null;
+    if (!photos.length) return;
+    if (Math.abs(dx) > 30 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+      showPhoto(current + (dx < 0 ? 1 : -1), true);
+      startCarousel();
+      suppressClick = true;
+      setTimeout(function () { suppressClick = false; }, 400);
+    }
+  });
+  frame.addEventListener('pointercancel', function () { swipe = null; });
   (function () {
     var veil = $('albumVeil');
     var veilImg = veil.querySelector('img');
